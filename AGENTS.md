@@ -19,6 +19,12 @@ GitHub Pages — it is generated, not hand-edited.
   `docs/site_libs/`. Check `git status` after rendering and revert anything unrelated to your
   edit (`git checkout -- <file>`, `rm` for new untracked lib files) so the diff stays scoped to
   the actual change.
+- Quarto does **not** execute `.ipynb` chapters; it renders the outputs already stored in the
+  notebook. After changing a notebook's code, execute it first (e.g.
+  `jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.kernel_name=python3 file.ipynb`
+  from the notebook's own directory) and then `quarto render` it. Notebooks that write files as a
+  side effect (e.g. `lags/lags_TA.ipynb` rewrites the `hummus*_warped.wav` files) will dirty
+  those files; restore them with `git checkout --` if they're unrelated to your change.
 - Treat `docs/` as build output: if you edit a `.qmd`, re-render it so the corresponding
   `docs/**/*.html` stays in sync, but don't hand-edit files under `docs/` directly.
 - Adding, removing, or reordering a chapter in `_quarto.yml`'s book nav changes the sidebar that

@@ -195,6 +195,21 @@ function gaussian(rng) {
 Give each distinct synthetic series its own fixed seed so switching between examples doesn't
 reshuffle ones you aren't looking at.
 
+## Checking a widget in a real browser
+
+There is no Node on this machine, but there is Google Chrome, and `websocket-client` is installed
+in the Python env. To see a widget (including after clicks/drags), serve the rendered site with
+`python3 -m http.server --bind 127.0.0.1 <port>` from `docs/`, then drive headless Chrome over the
+DevTools protocol: launch it with `--headless=new --remote-debugging-port=<p>
+--remote-allow-origins=http://127.0.0.1:<p> --user-data-dir=<scratch dir>`, connect to the page's
+websocket, `Page.navigate`, run actions with `Runtime.evaluate` (e.g. `.click()`, setting a
+slider's `value` and dispatching `input`), set `Emulation.setEmulatedMedia` with
+`prefers-color-scheme: dark` to check dark mode, and `Page.captureScreenshot` with a `clip` from
+the widget's `getBoundingClientRect()` and `captureBeyondViewport: true`. Gotchas: the plain
+`--screenshot` CLI flag produced blank images for Quarto pages, and `--headless=old` hangs.
+For pure-JS math without a browser, `osascript -l JavaScript file.js` works (no `console.log`;
+return a value from the last expression instead).
+
 ## Deciding which pattern to use
 
 | | Pattern A (inline) | Pattern B (lab) |
