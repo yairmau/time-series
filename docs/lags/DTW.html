@@ -930,7 +930,18 @@ window.Quarto = {
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
-  <li><a href="#causality" id="toc-causality" class="nav-link active" data-scroll-target="#causality"><span class="header-section-number">47.1</span> causality</a></li>
+  <li><a href="#the-algorithm-in-three-steps" id="toc-the-algorithm-in-three-steps" class="nav-link active" data-scroll-target="#the-algorithm-in-three-steps"><span class="header-section-number">47.1</span> the algorithm in three steps</a></li>
+  <li><a href="#a-first-example" id="toc-a-first-example" class="nav-link" data-scroll-target="#a-first-example"><span class="header-section-number">47.2</span> a first example</a></li>
+  <li><a href="#try-it-yourself" id="toc-try-it-yourself" class="nav-link" data-scroll-target="#try-it-yourself"><span class="header-section-number">47.3</span> try it yourself</a></li>
+  <li><a href="#a-longer-example" id="toc-a-longer-example" class="nav-link" data-scroll-target="#a-longer-example"><span class="header-section-number">47.4</span> a longer example</a></li>
+  <li><a href="#reading-a-lag-from-the-warping-path" id="toc-reading-a-lag-from-the-warping-path" class="nav-link" data-scroll-target="#reading-a-lag-from-the-warping-path"><span class="header-section-number">47.5</span> reading a lag from the warping path</a></li>
+  <li><a href="#series-of-different-lengths" id="toc-series-of-different-lengths" class="nav-link" data-scroll-target="#series-of-different-lengths"><span class="header-section-number">47.6</span> series of different lengths</a></li>
+  <li><a href="#adding-constraints" id="toc-adding-constraints" class="nav-link" data-scroll-target="#adding-constraints"><span class="header-section-number">47.7</span> adding constraints</a>
+  <ul class="collapse">
+  <li><a href="#an-example-where-it-really-matters" id="toc-an-example-where-it-really-matters" class="nav-link" data-scroll-target="#an-example-where-it-really-matters"><span class="header-section-number">47.7.1</span> an example where it really matters</a></li>
+  <li><a href="#the-speed-bonus" id="toc-the-speed-bonus" class="nav-link" data-scroll-target="#the-speed-bonus"><span class="header-section-number">47.7.2</span> the speed bonus</a></li>
+  <li><a href="#other-kinds-of-constraints" id="toc-other-kinds-of-constraints" class="nav-link" data-scroll-target="#other-kinds-of-constraints"><span class="header-section-number">47.7.3</span> other kinds of constraints</a></li>
+  </ul></li>
   </ul>
 </nav>
     </div>
@@ -956,228 +967,197 @@ window.Quarto = {
 </header>
 
 
-<p>There are beautiful explanations our there of how the Dynamic Time Warping algorithm works. An excellent source is <a href="https://www.theaidream.com/post/dynamic-time-warping-dtw-algorithm-in-time-series" target="_blank">this tutorial</a>.</p>
+<p>Cross-correlation answers the question “by how much should I shift <span class="math inline">Y</span>, <em>as a whole</em>, to make it look like <span class="math inline">X</span>?”. It gives one number. But what if <span class="math inline">Y</span> runs late at some moments and early at others? What if <span class="math inline">Y</span> is a slower or faster version of <span class="math inline">X</span>, like the same sentence spoken by two different people?</p>
+<p><strong>Dynamic Time Warping (DTW)</strong> doesn’t shift the whole series. Instead, it finds the best way to <em>match each point</em> of one series with a point of the other, allowing time to stretch and compress locally.</p>
+<p><img src="DTW_illustration.png" class="img-fluid"></p>
 
 <div class="no-row-height column-margin column-container"><div class="">
-<p>I also used as sources for this lecture the following pages:</p>
+<p>Source: <a href="https://en.wikipedia.org/wiki/File:DTW_illustration.png">Wikimedia</a></p>
+<p>Sources for this lecture, and further reading:</p>
 <ul>
-<li><p><a href="https://medium.com/walmartglobaltech/time-series-similarity-using-dynamic-time-warping-explained-9d09119e48ec" target="_blank">Abhishek Mishra’s Medium page</a></p></li>
-<li><p><a href="https://rtavenar.github.io/blog/dtw.html" target="_blank">Romain Tavenard’s DTW tutorial</a></p></li>
+<li><a href="https://www.theaidream.com/post/dynamic-time-warping-dtw-algorithm-in-time-series" target="_blank">this tutorial</a></li>
+<li><a href="https://medium.com/walmartglobaltech/time-series-similarity-using-dynamic-time-warping-explained-9d09119e48ec" target="_blank">Abhishek Mishra’s Medium page</a></li>
+<li><a href="https://rtavenar.github.io/blog/dtw.html" target="_blank">Romain Tavenard’s DTW tutorial</a></li>
+<li><a href="https://www.audiolabs-erlangen.de/media/pages/fau/professor/mueller/publications/225d056498-1492348761/2007_Mueller_DTW-Chapter04-IR_Springer.pdf" target="_blank">Meinard Müller: Dynamic Time Warping, Chapter 4 of Information Retrieval for Music and Motion</a></li>
+<li><a href="https://www.audiolabs-erlangen.de/resources/MIR/FMP/C3/C3S2_DTWbasic.html" target="_blank">International Audio Laboratories Erlangen</a></li>
+<li>Other good sources: <a href="https://www.psb.ugent.be/cbd/papers/gentxwarper/DTWalgorithm.htm">GenTχWarper</a>, <a href="https://pub.towardsai.net/dynamic-time-warping-explained-fbb24c1e079b">Vatsal</a>, <a href="http://mirlab.org/jang/books/dcpr/dpDtw.asp">Roger Jang</a>, <a href="http://practicalquant.blogspot.com/2012/10/mining-time-series-with-trillions-of.html">The Practical Quant</a>, <a href="https://ealizadeh.com/blog/introduction-to-dynamic-time-warping/">Essi Alizadeh</a>, <a href="https://netman.aiops.org/~peidan/ANM2017/11.DependencyDiscovery/LectureCoverage/DTW.pdf">Elena Tsiporkova</a></li>
 </ul>
-<p>Other good sources: <a href="https://www.psb.ugent.be/cbd/papers/gentxwarper/DTWalgorithm.htm">GenTχWarper</a>, <a href="https://pub.towardsai.net/dynamic-time-warping-explained-fbb24c1e079b">Vatsal</a>, <a href="http://mirlab.org/jang/books/dcpr/dpDtw.asp">Roger Jang</a>, <a href="https://www.audiolabs-erlangen.de/resources/MIR/FMP/C3/C3S2_DTWbasic.html">International Audio Laboratories Erlangen</a>, <a href="http://practicalquant.blogspot.com/2012/10/mining-time-series-with-trillions-of.html">The Practical Quant</a>, <a href="https://www.audiolabs-erlangen.de/media/pages/fau/professor/mueller/publications/225d056498-1492348761/2007_Mueller_DTW-Chapter04-IR_Springer.pdf">Meinard Müller: Dynamic Time Warping, Chapter 4 of Information Retrieval for Music and Motion</a>, <a href="https://ealizadeh.com/blog/introduction-to-dynamic-time-warping/">Essi Alizadeh</a>, <a href="https://netman.aiops.org/~peidan/ANM2017/11.DependencyDiscovery/LectureCoverage/DTW.pdf">Elena Tsiporkova</a></p>
-</div></div><div id="cell-2" class="cell">
+</div></div><section id="the-algorithm-in-three-steps" class="level2" data-number="47.1">
+<h2 data-number="47.1" class="anchored" data-anchor-id="the-algorithm-in-three-steps"><span class="header-section-number">47.1</span> the algorithm in three steps</h2>
+<p>Given two series <span class="math inline">P</span> (length <span class="math inline">N_1</span>) and <span class="math inline">Q</span> (length <span class="math inline">N_2</span>, not necessarily equal to <span class="math inline">N_1</span>):</p>
+<ol type="1">
+<li><strong>Local cost.</strong> Build a matrix with the distance between every point of <span class="math inline">P</span> and every point of <span class="math inline">Q</span>: <span class="math display">
+C[i,j] = |P[i] - Q[j]|.
+</span></li>
+<li><strong>Accumulated cost.</strong> Build a second matrix where each cell holds the cost of the <em>cheapest way to get there</em> from the start <span class="math inline">(0,0)</span>, moving only up, right, or diagonally: <span class="math display">
+D[i,j] = C[i,j] + \min\big(D[i-1,j-1],\; D[i-1,j],\; D[i,j-1]\big).
+</span> The value in the last corner, <span class="math inline">D[N_1-1, N_2-1]</span>, is the <strong>DTW distance</strong> between the two series.</li>
+<li><strong>Backtrack.</strong> Starting from the last corner, walk back to <span class="math inline">(0,0)</span>, always stepping to the cheapest of the three neighbors. This is the <strong>warping path</strong>: a list of pairs <span class="math inline">(i,j)</span> saying “<span class="math inline">P[i]</span> is matched with <span class="math inline">Q[j]</span>”.</li>
+</ol>
+<p>The rules for moving through the matrix guarantee that the matching is sensible: the first points are matched with each other, the last points are matched with each other, and time never runs backwards (if <span class="math inline">P[i]</span> is matched with <span class="math inline">Q[j]</span>, then <span class="math inline">P[i+1]</span> can’t be matched with an earlier point of <span class="math inline">Q</span>).</p>
+<div id="c002" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T13:13:30.952988Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T13:13:30.952888Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T13:13:32.664836Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T13:13:32.664365Z&quot;}" data-execution_count="1">
 <details class="code-fold">
 <summary>import stuff</summary>
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb1-2"><a href="#cb1-2"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
-<span id="cb1-3"><a href="#cb1-3"></a><span class="im">import</span> matplotlib <span class="im">as</span> mpl</span>
-<span id="cb1-4"><a href="#cb1-4"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="cb1-5"><a href="#cb1-5"></a><span class="im">from</span> pandas.plotting <span class="im">import</span> register_matplotlib_converters</span>
-<span id="cb1-6"><a href="#cb1-6"></a>register_matplotlib_converters()  <span class="co"># datetime converter for a matplotlib</span></span>
-<span id="cb1-7"><a href="#cb1-7"></a><span class="im">import</span> seaborn <span class="im">as</span> sns</span>
-<span id="cb1-8"><a href="#cb1-8"></a>sns.set_theme(style<span class="op">=</span><span class="st">"ticks"</span>, font_scale<span class="op">=</span><span class="fl">1.5</span>)</span>
-<span id="cb1-9"><a href="#cb1-9"></a><span class="im">import</span> matplotlib.gridspec <span class="im">as</span> gridspec</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb1-3"><a href="#cb1-3"></a><span class="im">import</span> seaborn <span class="im">as</span> sns</span>
+<span id="cb1-4"><a href="#cb1-4"></a>sns.set_theme(style<span class="op">=</span><span class="st">"ticks"</span>, font_scale<span class="op">=</span><span class="fl">1.5</span>)</span>
+<span id="cb1-5"><a href="#cb1-5"></a><span class="im">import</span> matplotlib.gridspec <span class="im">as</span> gridspec</span>
+<span id="cb1-6"><a href="#cb1-6"></a><span class="im">from</span> scipy <span class="im">import</span> signal</span>
+<span id="cb1-7"><a href="#cb1-7"></a><span class="im">import</span> math</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 </div>
-<div id="cell-3" class="cell" data-execution_count="2">
-<details class="code-fold">
-<summary>define functions for calculating DTW</summary>
-<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1"></a><span class="kw">def</span> fill_dtw_cost_matrix(abs_diff):</span>
-<span id="cb2-2"><a href="#cb2-2"></a>    N1, N2 <span class="op">=</span> abs_diff.shape</span>
-<span id="cb2-3"><a href="#cb2-3"></a>    cost_matrix <span class="op">=</span> abs_diff.copy()  <span class="co"># make a copy</span></span>
-<span id="cb2-4"><a href="#cb2-4"></a>    <span class="co"># prepend row full of nan</span></span>
-<span id="cb2-5"><a href="#cb2-5"></a>    cost_matrix <span class="op">=</span> np.vstack([np.full(N1, np.nan), cost_matrix])</span>
-<span id="cb2-6"><a href="#cb2-6"></a>    <span class="co"># prepend col full of nan</span></span>
-<span id="cb2-7"><a href="#cb2-7"></a>    cost_matrix <span class="op">=</span> np.hstack([np.full((N2<span class="op">+</span><span class="dv">1</span>,<span class="dv">1</span>), np.nan), cost_matrix])</span>
-<span id="cb2-8"><a href="#cb2-8"></a>    <span class="co"># make origin zero</span></span>
-<span id="cb2-9"><a href="#cb2-9"></a>    cost_matrix[<span class="dv">0</span>, <span class="dv">0</span>] <span class="op">=</span> <span class="dv">0</span></span>
-<span id="cb2-10"><a href="#cb2-10"></a>    <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, N1<span class="op">+</span><span class="dv">1</span>):</span>
-<span id="cb2-11"><a href="#cb2-11"></a>        <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, N2<span class="op">+</span><span class="dv">1</span>):</span>
-<span id="cb2-12"><a href="#cb2-12"></a>            south     <span class="op">=</span> cost_matrix[i<span class="op">-</span><span class="dv">1</span>, j  ]</span>
-<span id="cb2-13"><a href="#cb2-13"></a>            west      <span class="op">=</span> cost_matrix[i  , j<span class="op">-</span><span class="dv">1</span>]</span>
-<span id="cb2-14"><a href="#cb2-14"></a>            southwest <span class="op">=</span> cost_matrix[i<span class="op">-</span><span class="dv">1</span>, j<span class="op">-</span><span class="dv">1</span>]</span>
-<span id="cb2-15"><a href="#cb2-15"></a>            <span class="co"># print(([south, west, southwest]))</span></span>
-<span id="cb2-16"><a href="#cb2-16"></a>            <span class="co"># print(np.nanmin([south, west, southwest]))</span></span>
-<span id="cb2-17"><a href="#cb2-17"></a>            cost_matrix[i, j] <span class="op">=</span> cost_matrix[i, j] <span class="op">+</span> np.nanmin([south, west, southwest])</span>
-<span id="cb2-18"><a href="#cb2-18"></a>    <span class="cf">return</span> cost_matrix</span>
-<span id="cb2-19"><a href="#cb2-19"></a></span>
-<span id="cb2-20"><a href="#cb2-20"></a><span class="kw">def</span> find_min_path(m):</span>
-<span id="cb2-21"><a href="#cb2-21"></a>    N1, N2 <span class="op">=</span> m.shape</span>
-<span id="cb2-22"><a href="#cb2-22"></a>    path<span class="op">=</span>[[N1<span class="op">-</span><span class="dv">1</span>, N2<span class="op">-</span><span class="dv">1</span>]]</span>
-<span id="cb2-23"><a href="#cb2-23"></a>    i,j <span class="op">=</span> path[<span class="op">-</span><span class="dv">1</span>][<span class="dv">0</span>], path[<span class="op">-</span><span class="dv">1</span>][<span class="dv">1</span>]</span>
-<span id="cb2-24"><a href="#cb2-24"></a>    <span class="cf">while</span> <span class="va">True</span>:</span>
-<span id="cb2-25"><a href="#cb2-25"></a>        south <span class="op">=</span> m[i<span class="op">-</span><span class="dv">1</span>, j]</span>
-<span id="cb2-26"><a href="#cb2-26"></a>        west <span class="op">=</span> m[i, j<span class="op">-</span><span class="dv">1</span>]</span>
-<span id="cb2-27"><a href="#cb2-27"></a>        southwest <span class="op">=</span> m[i<span class="op">-</span><span class="dv">1</span>, j<span class="op">-</span><span class="dv">1</span>]</span>
-<span id="cb2-28"><a href="#cb2-28"></a>        <span class="cf">if</span> southwest <span class="op">&lt;=</span> <span class="bu">min</span>(south, west):</span>
-<span id="cb2-29"><a href="#cb2-29"></a>            i <span class="op">=</span> i<span class="op">-</span><span class="dv">1</span></span>
-<span id="cb2-30"><a href="#cb2-30"></a>            j <span class="op">=</span> j<span class="op">-</span><span class="dv">1</span></span>
-<span id="cb2-31"><a href="#cb2-31"></a>        <span class="cf">elif</span> south <span class="op">&lt;=</span> west:</span>
-<span id="cb2-32"><a href="#cb2-32"></a>            i <span class="op">=</span> i<span class="op">-</span><span class="dv">1</span></span>
-<span id="cb2-33"><a href="#cb2-33"></a>        <span class="cf">else</span>:</span>
-<span id="cb2-34"><a href="#cb2-34"></a>            j <span class="op">=</span> j<span class="op">-</span><span class="dv">1</span></span>
-<span id="cb2-35"><a href="#cb2-35"></a>        path.append([i,j])</span>
-<span id="cb2-36"><a href="#cb2-36"></a>        <span class="cf">if</span> (i<span class="op">==</span><span class="dv">1</span>) <span class="op">&amp;</span> (j<span class="op">==</span><span class="dv">1</span>):</span>
-<span id="cb2-37"><a href="#cb2-37"></a>            <span class="cf">break</span></span>
-<span id="cb2-38"><a href="#cb2-38"></a>    <span class="cf">return</span> path</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</details>
+<div id="c003" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T13:13:32.666951Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T13:13:32.666781Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T13:13:32.671395Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T13:13:32.670891Z&quot;}" data-execution_count="2">
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1"></a><span class="kw">def</span> local_cost(P, Q):</span>
+<span id="cb2-2"><a href="#cb2-2"></a>    <span class="co">"""C[i, j] = |P[i] - Q[j]|, shape (len(P), len(Q))"""</span></span>
+<span id="cb2-3"><a href="#cb2-3"></a>    <span class="cf">return</span> np.<span class="bu">abs</span>(np.subtract.outer(P, Q))</span>
+<span id="cb2-4"><a href="#cb2-4"></a></span>
+<span id="cb2-5"><a href="#cb2-5"></a><span class="kw">def</span> accumulated_cost(C, allowed<span class="op">=</span><span class="va">None</span>):</span>
+<span id="cb2-6"><a href="#cb2-6"></a>    <span class="co">"""</span></span>
+<span id="cb2-7"><a href="#cb2-7"></a><span class="co">    Accumulated cost matrix D, padded with an extra row and column of +infinity,</span></span>
+<span id="cb2-8"><a href="#cb2-8"></a><span class="co">    so that D[i+1, j+1] corresponds to C[i, j], and D[0, 0] = 0 is the start.</span></span>
+<span id="cb2-9"><a href="#cb2-9"></a><span class="co">    `allowed` is an optional boolean matrix (same shape as C): cells where it is</span></span>
+<span id="cb2-10"><a href="#cb2-10"></a><span class="co">    False are forbidden and get infinite cost. We'll use it later for constraints.</span></span>
+<span id="cb2-11"><a href="#cb2-11"></a><span class="co">    """</span></span>
+<span id="cb2-12"><a href="#cb2-12"></a>    N1, N2 <span class="op">=</span> C.shape</span>
+<span id="cb2-13"><a href="#cb2-13"></a>    D <span class="op">=</span> np.full((N1 <span class="op">+</span> <span class="dv">1</span>, N2 <span class="op">+</span> <span class="dv">1</span>), np.inf)</span>
+<span id="cb2-14"><a href="#cb2-14"></a>    D[<span class="dv">0</span>, <span class="dv">0</span>] <span class="op">=</span> <span class="fl">0.0</span></span>
+<span id="cb2-15"><a href="#cb2-15"></a>    <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, N1 <span class="op">+</span> <span class="dv">1</span>):</span>
+<span id="cb2-16"><a href="#cb2-16"></a>        <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, N2 <span class="op">+</span> <span class="dv">1</span>):</span>
+<span id="cb2-17"><a href="#cb2-17"></a>            <span class="cf">if</span> allowed <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span> <span class="kw">and</span> <span class="kw">not</span> allowed[i<span class="op">-</span><span class="dv">1</span>, j<span class="op">-</span><span class="dv">1</span>]:</span>
+<span id="cb2-18"><a href="#cb2-18"></a>                <span class="cf">continue</span>  <span class="co"># forbidden cell: stays infinite</span></span>
+<span id="cb2-19"><a href="#cb2-19"></a>            D[i, j] <span class="op">=</span> C[i<span class="op">-</span><span class="dv">1</span>, j<span class="op">-</span><span class="dv">1</span>] <span class="op">+</span> <span class="bu">min</span>(D[i<span class="op">-</span><span class="dv">1</span>, j<span class="op">-</span><span class="dv">1</span>],  <span class="co"># diagonal</span></span>
+<span id="cb2-20"><a href="#cb2-20"></a>                                        D[i<span class="op">-</span><span class="dv">1</span>, j],    <span class="co"># from below</span></span>
+<span id="cb2-21"><a href="#cb2-21"></a>                                        D[i, j<span class="op">-</span><span class="dv">1</span>])    <span class="co"># from the left</span></span>
+<span id="cb2-22"><a href="#cb2-22"></a>    <span class="cf">return</span> D</span>
+<span id="cb2-23"><a href="#cb2-23"></a></span>
+<span id="cb2-24"><a href="#cb2-24"></a><span class="kw">def</span> best_path(D):</span>
+<span id="cb2-25"><a href="#cb2-25"></a>    <span class="co">"""Backtrack from the last corner to the start. Returns an array of (i, j) pairs, in order."""</span></span>
+<span id="cb2-26"><a href="#cb2-26"></a>    i, j <span class="op">=</span> D.shape[<span class="dv">0</span>] <span class="op">-</span> <span class="dv">1</span>, D.shape[<span class="dv">1</span>] <span class="op">-</span> <span class="dv">1</span></span>
+<span id="cb2-27"><a href="#cb2-27"></a>    <span class="cf">if</span> <span class="kw">not</span> np.isfinite(D[i, j]):</span>
+<span id="cb2-28"><a href="#cb2-28"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">"there is no allowed path between the two corners"</span>)</span>
+<span id="cb2-29"><a href="#cb2-29"></a>    path <span class="op">=</span> [(i<span class="op">-</span><span class="dv">1</span>, j<span class="op">-</span><span class="dv">1</span>)]</span>
+<span id="cb2-30"><a href="#cb2-30"></a>    <span class="cf">while</span> (i, j) <span class="op">!=</span> (<span class="dv">1</span>, <span class="dv">1</span>):</span>
+<span id="cb2-31"><a href="#cb2-31"></a>        candidates <span class="op">=</span> [(D[i<span class="op">-</span><span class="dv">1</span>, j<span class="op">-</span><span class="dv">1</span>], i<span class="op">-</span><span class="dv">1</span>, j<span class="op">-</span><span class="dv">1</span>),</span>
+<span id="cb2-32"><a href="#cb2-32"></a>                      (D[i<span class="op">-</span><span class="dv">1</span>, j],   i<span class="op">-</span><span class="dv">1</span>, j),</span>
+<span id="cb2-33"><a href="#cb2-33"></a>                      (D[i, j<span class="op">-</span><span class="dv">1</span>],   i,   j<span class="op">-</span><span class="dv">1</span>)]</span>
+<span id="cb2-34"><a href="#cb2-34"></a>        _, i, j <span class="op">=</span> <span class="bu">min</span>(candidates, key<span class="op">=</span><span class="kw">lambda</span> c: c[<span class="dv">0</span>])  <span class="co"># ties go to the diagonal</span></span>
+<span id="cb2-35"><a href="#cb2-35"></a>        path.append((i<span class="op">-</span><span class="dv">1</span>, j<span class="op">-</span><span class="dv">1</span>))</span>
+<span id="cb2-36"><a href="#cb2-36"></a>    <span class="cf">return</span> np.array(path[::<span class="op">-</span><span class="dv">1</span>])</span>
+<span id="cb2-37"><a href="#cb2-37"></a></span>
+<span id="cb2-38"><a href="#cb2-38"></a><span class="kw">def</span> dtw(P, Q, allowed<span class="op">=</span><span class="va">None</span>):</span>
+<span id="cb2-39"><a href="#cb2-39"></a>    C <span class="op">=</span> local_cost(P, Q)</span>
+<span id="cb2-40"><a href="#cb2-40"></a>    D <span class="op">=</span> accumulated_cost(C, allowed)</span>
+<span id="cb2-41"><a href="#cb2-41"></a>    path <span class="op">=</span> best_path(D)</span>
+<span id="cb2-42"><a href="#cb2-42"></a>    <span class="cf">return</span> C, D, path</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<div id="cell-4" class="cell" data-execution_count="3">
+<p>A few details in the code worth noticing:</p>
+<ul>
+<li>We pad <span class="math inline">D</span> with an extra row and column of <span class="math inline">+\infty</span>. This way the cells on the edges don’t need special treatment: the infinite neighbors are simply never the minimum.</li>
+<li>Nothing in the code assumes that <span class="math inline">P</span> and <span class="math inline">Q</span> have the same length.</li>
+<li>The <code>allowed</code> argument isn’t used yet. We’ll need it at the end of this page.</li>
+</ul>
+<div id="c005" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T13:13:32.672589Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T13:13:32.672515Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T13:13:32.679120Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T13:13:32.678750Z&quot;}" data-execution_count="3">
 <details class="code-fold">
 <summary>useful functions for plotting</summary>
-<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1"></a><span class="kw">def</span> plot_series(s1, s2):</span>
-<span id="cb3-2"><a href="#cb3-2"></a>    fig, ax <span class="op">=</span> plt.subplots()</span>
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1"></a><span class="kw">def</span> standardize(series):</span>
+<span id="cb3-2"><a href="#cb3-2"></a>    <span class="cf">return</span> (series <span class="op">-</span> series.mean()) <span class="op">/</span> series.std()</span>
 <span id="cb3-3"><a href="#cb3-3"></a></span>
-<span id="cb3-4"><a href="#cb3-4"></a>    ax.plot(s1, color<span class="op">=</span><span class="st">"tab:blue"</span>, lw<span class="op">=</span><span class="dv">3</span>)</span>
-<span id="cb3-5"><a href="#cb3-5"></a>    ax.plot(s2, color<span class="op">=</span><span class="st">"tab:orange"</span>, lw<span class="op">=</span><span class="dv">3</span>)</span>
-<span id="cb3-6"><a href="#cb3-6"></a></span>
-<span id="cb3-7"><a href="#cb3-7"></a>    i <span class="op">=</span> <span class="bu">len</span>(s1)<span class="op">//</span><span class="dv">2</span></span>
-<span id="cb3-8"><a href="#cb3-8"></a>    <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(i<span class="op">-</span><span class="dv">2</span>,i<span class="op">+</span><span class="dv">2</span>):</span>
-<span id="cb3-9"><a href="#cb3-9"></a>        ax.plot([i, j], [s1[i], s2[j]], color<span class="op">=</span><span class="st">"black"</span>, alpha<span class="op">=</span><span class="fl">0.3</span>, ls<span class="op">=</span><span class="st">"--"</span>)</span>
-<span id="cb3-10"><a href="#cb3-10"></a>        ax.text((i<span class="op">+</span>j)<span class="op">/</span><span class="dv">2</span>, s2[j] <span class="op">+</span> (s1[i]<span class="op">-</span>s2[j])<span class="op">/</span><span class="dv">2</span>, <span class="ss">f"</span><span class="sc">{</span>np<span class="sc">.</span><span class="bu">abs</span>(s1[i]<span class="op">-</span>s2[j])<span class="sc">:.2f}</span><span class="ss">"</span> )</span>
-<span id="cb3-11"><a href="#cb3-11"></a></span>
-<span id="cb3-12"><a href="#cb3-12"></a>    ax.text(<span class="op">-</span><span class="fl">0.5</span>, s1[<span class="dv">0</span>], <span class="st">"P[i]"</span>, color<span class="op">=</span><span class="st">"tab:blue"</span>)</span>
-<span id="cb3-13"><a href="#cb3-13"></a>    ax.text(<span class="op">-</span><span class="fl">0.5</span>, s2[<span class="dv">0</span>], <span class="st">"Q[i]"</span>, color<span class="op">=</span><span class="st">"tab:orange"</span>)</span>
-<span id="cb3-14"><a href="#cb3-14"></a></span>
-<span id="cb3-15"><a href="#cb3-15"></a>    ax.<span class="bu">set</span>(xticks<span class="op">=</span>np.arange(<span class="dv">0</span>,<span class="bu">len</span>(s1)),</span>
-<span id="cb3-16"><a href="#cb3-16"></a>           xlim<span class="op">=</span>[<span class="op">-</span><span class="dv">1</span>, <span class="bu">len</span>(s1)],</span>
-<span id="cb3-17"><a href="#cb3-17"></a>           title<span class="op">=</span><span class="vs">fr"absolute vertical distance between $P[</span><span class="sc">{</span>i<span class="sc">}</span><span class="vs">]$ and $Q[i]$"</span>)<span class="op">;</span></span>
-<span id="cb3-18"><a href="#cb3-18"></a></span>
-<span id="cb3-19"><a href="#cb3-19"></a><span class="kw">def</span> plot_abs_diff(s1, s2, c):</span>
-<span id="cb3-20"><a href="#cb3-20"></a>    fig <span class="op">=</span> plt.figure(<span class="dv">1</span>, figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">8</span>))</span>
-<span id="cb3-21"><a href="#cb3-21"></a>    gs <span class="op">=</span> gridspec.GridSpec(<span class="dv">2</span>, <span class="dv">2</span>, width_ratios<span class="op">=</span>[<span class="dv">1</span>,<span class="bu">len</span>(s2)], height_ratios<span class="op">=</span>[<span class="bu">len</span>(s1),<span class="dv">1</span>])</span>
-<span id="cb3-22"><a href="#cb3-22"></a>    gs.update(left<span class="op">=</span><span class="fl">0.10</span>, right<span class="op">=</span><span class="fl">0.90</span>,top<span class="op">=</span><span class="fl">0.90</span>, bottom<span class="op">=</span><span class="fl">0.10</span>,</span>
-<span id="cb3-23"><a href="#cb3-23"></a>            hspace<span class="op">=</span><span class="fl">0.05</span>, wspace<span class="op">=</span><span class="fl">0.05</span></span>
-<span id="cb3-24"><a href="#cb3-24"></a>            )</span>
-<span id="cb3-25"><a href="#cb3-25"></a></span>
-<span id="cb3-26"><a href="#cb3-26"></a>    ax_left <span class="op">=</span> plt.subplot(gs[<span class="dv">0</span>, <span class="dv">0</span>])</span>
-<span id="cb3-27"><a href="#cb3-27"></a>    ax_bottom <span class="op">=</span> plt.subplot(gs[<span class="dv">1</span>, <span class="dv">1</span>])</span>
-<span id="cb3-28"><a href="#cb3-28"></a>    ax_matrix <span class="op">=</span> plt.subplot(gs[<span class="dv">0</span>, <span class="dv">1</span>])</span>
-<span id="cb3-29"><a href="#cb3-29"></a></span>
-<span id="cb3-30"><a href="#cb3-30"></a>    text_dict <span class="op">=</span> {<span class="st">'ha'</span>:<span class="st">'center'</span>, <span class="st">'va'</span>:<span class="st">'center'</span>, <span class="st">'color'</span>:<span class="st">"orangered"</span>,</span>
-<span id="cb3-31"><a href="#cb3-31"></a>                <span class="st">'fontsize'</span>:<span class="dv">24</span>, <span class="st">'weight'</span>:<span class="st">'bold'</span>}</span>
-<span id="cb3-32"><a href="#cb3-32"></a></span>
-<span id="cb3-33"><a href="#cb3-33"></a>    s1_reshaped <span class="op">=</span> s1.reshape(<span class="bu">len</span>(s1), <span class="dv">1</span>)</span>
-<span id="cb3-34"><a href="#cb3-34"></a>    s2_reshaped <span class="op">=</span> s2.reshape(<span class="dv">1</span>, <span class="bu">len</span>(s2))</span>
-<span id="cb3-35"><a href="#cb3-35"></a></span>
-<span id="cb3-36"><a href="#cb3-36"></a>    <span class="co"># Plot the matrix</span></span>
-<span id="cb3-37"><a href="#cb3-37"></a>    ax_matrix.imshow(c, cmap<span class="op">=</span><span class="st">'Blues'</span>, origin<span class="op">=</span><span class="st">"lower"</span>)</span>
-<span id="cb3-38"><a href="#cb3-38"></a>    ax_matrix.<span class="bu">set</span>(xticks<span class="op">=</span>[],</span>
-<span id="cb3-39"><a href="#cb3-39"></a>                yticks<span class="op">=</span>[],</span>
-<span id="cb3-40"><a href="#cb3-40"></a>                title<span class="op">=</span><span class="st">"absolute difference: "</span><span class="op">+</span><span class="vs">r"|P[i]-Q[j]|"</span>)</span>
-<span id="cb3-41"><a href="#cb3-41"></a>    <span class="co"># https://stackoverflow.com/a/33829001</span></span>
-<span id="cb3-42"><a href="#cb3-42"></a>    <span class="cf">for</span> (j,i),label <span class="kw">in</span> np.ndenumerate(c):</span>
-<span id="cb3-43"><a href="#cb3-43"></a>        ax_matrix.text(i, j, <span class="ss">f"</span><span class="sc">{</span>label<span class="sc">:.2f}</span><span class="ss">"</span>, <span class="op">**</span>text_dict)</span>
-<span id="cb3-44"><a href="#cb3-44"></a></span>
-<span id="cb3-45"><a href="#cb3-45"></a>    <span class="co"># Plot the array</span></span>
-<span id="cb3-46"><a href="#cb3-46"></a>    ax_left.imshow(s1_reshaped, cmap<span class="op">=</span><span class="st">'Greys'</span>, origin<span class="op">=</span><span class="st">"lower"</span>)</span>
-<span id="cb3-47"><a href="#cb3-47"></a>    ax_bottom.imshow(s2_reshaped, cmap<span class="op">=</span><span class="st">'Greys'</span>)</span>
-<span id="cb3-48"><a href="#cb3-48"></a></span>
-<span id="cb3-49"><a href="#cb3-49"></a>    ax_left.<span class="bu">set</span>(xticks<span class="op">=</span>[],</span>
-<span id="cb3-50"><a href="#cb3-50"></a>                yticks<span class="op">=</span>np.arange(<span class="bu">len</span>(s1)),</span>
-<span id="cb3-51"><a href="#cb3-51"></a>                xlabel<span class="op">=</span><span class="st">"P[i]"</span></span>
-<span id="cb3-52"><a href="#cb3-52"></a>                )</span>
-<span id="cb3-53"><a href="#cb3-53"></a>    ax_left.xaxis.set_label_position(<span class="st">"top"</span>)</span>
-<span id="cb3-54"><a href="#cb3-54"></a></span>
-<span id="cb3-55"><a href="#cb3-55"></a>    ax_bottom.<span class="bu">set</span>(yticks<span class="op">=</span>[],</span>
-<span id="cb3-56"><a href="#cb3-56"></a>                xticks<span class="op">=</span>np.arange(<span class="bu">len</span>(s2)),</span>
-<span id="cb3-57"><a href="#cb3-57"></a>                )</span>
-<span id="cb3-58"><a href="#cb3-58"></a>    ax_bottom.yaxis.set_label_position(<span class="st">"right"</span>)</span>
-<span id="cb3-59"><a href="#cb3-59"></a>    ax_bottom.set_ylabel(<span class="st">"Q[j]"</span>, rotation<span class="op">=</span><span class="st">"horizontal"</span>, labelpad<span class="op">=</span><span class="dv">20</span>)</span>
-<span id="cb3-60"><a href="#cb3-60"></a>    ax_left.tick_params(axis<span class="op">=</span><span class="st">'y'</span>, which<span class="op">=</span><span class="st">'both'</span>, left<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb3-61"><a href="#cb3-61"></a>    ax_bottom.tick_params(axis<span class="op">=</span><span class="st">'x'</span>, which<span class="op">=</span><span class="st">'both'</span>, bottom<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb3-4"><a href="#cb3-4"></a><span class="kw">def</span> plot_series(P, Q):</span>
+<span id="cb3-5"><a href="#cb3-5"></a>    fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb3-6"><a href="#cb3-6"></a>    ax.plot(P, color<span class="op">=</span><span class="st">"tab:blue"</span>, lw<span class="op">=</span><span class="dv">3</span>, marker<span class="op">=</span><span class="st">"o"</span>, label<span class="op">=</span><span class="st">"P"</span>)</span>
+<span id="cb3-7"><a href="#cb3-7"></a>    ax.plot(Q, color<span class="op">=</span><span class="st">"tab:orange"</span>, lw<span class="op">=</span><span class="dv">3</span>, marker<span class="op">=</span><span class="st">"o"</span>, label<span class="op">=</span><span class="st">"Q"</span>)</span>
+<span id="cb3-8"><a href="#cb3-8"></a>    i <span class="op">=</span> <span class="bu">len</span>(P) <span class="op">//</span> <span class="dv">2</span></span>
+<span id="cb3-9"><a href="#cb3-9"></a>    <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(<span class="bu">max</span>(<span class="dv">0</span>, i<span class="op">-</span><span class="dv">2</span>), <span class="bu">min</span>(<span class="bu">len</span>(Q), i<span class="op">+</span><span class="dv">2</span>)):</span>
+<span id="cb3-10"><a href="#cb3-10"></a>        ax.plot([i, j], [P[i], Q[j]], color<span class="op">=</span><span class="st">"black"</span>, alpha<span class="op">=</span><span class="fl">0.3</span>, ls<span class="op">=</span><span class="st">"--"</span>)</span>
+<span id="cb3-11"><a href="#cb3-11"></a>        ax.text((i <span class="op">+</span> j) <span class="op">/</span> <span class="dv">2</span>, Q[j] <span class="op">+</span> (P[i] <span class="op">-</span> Q[j]) <span class="op">/</span> <span class="dv">2</span>, <span class="ss">f"</span><span class="sc">{</span>np<span class="sc">.</span><span class="bu">abs</span>(P[i]<span class="op">-</span>Q[j])<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
+<span id="cb3-12"><a href="#cb3-12"></a>    ax.legend(frameon<span class="op">=</span><span class="va">False</span>, loc<span class="op">=</span><span class="st">"upper left"</span>)</span>
+<span id="cb3-13"><a href="#cb3-13"></a>    ax.<span class="bu">set</span>(xticks<span class="op">=</span>np.arange(<span class="dv">0</span>, <span class="bu">max</span>(<span class="bu">len</span>(P), <span class="bu">len</span>(Q))),</span>
+<span id="cb3-14"><a href="#cb3-14"></a>           xlim<span class="op">=</span>[<span class="op">-</span><span class="dv">1</span>, <span class="bu">max</span>(<span class="bu">len</span>(P), <span class="bu">len</span>(Q))],</span>
+<span id="cb3-15"><a href="#cb3-15"></a>           xlabel<span class="op">=</span><span class="st">"index"</span>,</span>
+<span id="cb3-16"><a href="#cb3-16"></a>           title<span class="op">=</span><span class="vs">fr"some distances $|P[</span><span class="sc">{</span>i<span class="sc">}</span><span class="vs">]-Q[j]|$"</span>)</span>
+<span id="cb3-17"><a href="#cb3-17"></a></span>
+<span id="cb3-18"><a href="#cb3-18"></a><span class="kw">def</span> plot_local_cost(P, Q, C):</span>
+<span id="cb3-19"><a href="#cb3-19"></a>    fig <span class="op">=</span> plt.figure(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">8</span>))</span>
+<span id="cb3-20"><a href="#cb3-20"></a>    gs <span class="op">=</span> gridspec.GridSpec(<span class="dv">2</span>, <span class="dv">2</span>, width_ratios<span class="op">=</span>[<span class="dv">1</span>, <span class="bu">len</span>(Q)], height_ratios<span class="op">=</span>[<span class="bu">len</span>(P), <span class="dv">1</span>])</span>
+<span id="cb3-21"><a href="#cb3-21"></a>    gs.update(left<span class="op">=</span><span class="fl">0.10</span>, right<span class="op">=</span><span class="fl">0.90</span>, top<span class="op">=</span><span class="fl">0.90</span>, bottom<span class="op">=</span><span class="fl">0.10</span>, hspace<span class="op">=</span><span class="fl">0.05</span>, wspace<span class="op">=</span><span class="fl">0.05</span>)</span>
+<span id="cb3-22"><a href="#cb3-22"></a>    ax_left <span class="op">=</span> plt.subplot(gs[<span class="dv">0</span>, <span class="dv">0</span>])</span>
+<span id="cb3-23"><a href="#cb3-23"></a>    ax_bottom <span class="op">=</span> plt.subplot(gs[<span class="dv">1</span>, <span class="dv">1</span>])</span>
+<span id="cb3-24"><a href="#cb3-24"></a>    ax_matrix <span class="op">=</span> plt.subplot(gs[<span class="dv">0</span>, <span class="dv">1</span>])</span>
+<span id="cb3-25"><a href="#cb3-25"></a>    text_dict <span class="op">=</span> {<span class="st">'ha'</span>: <span class="st">'center'</span>, <span class="st">'va'</span>: <span class="st">'center'</span>, <span class="st">'color'</span>: <span class="st">"orangered"</span>, <span class="st">'fontsize'</span>: <span class="dv">24</span>, <span class="st">'weight'</span>: <span class="st">'bold'</span>}</span>
+<span id="cb3-26"><a href="#cb3-26"></a></span>
+<span id="cb3-27"><a href="#cb3-27"></a>    ax_matrix.imshow(C, cmap<span class="op">=</span><span class="st">'Blues'</span>, origin<span class="op">=</span><span class="st">"lower"</span>)</span>
+<span id="cb3-28"><a href="#cb3-28"></a>    ax_matrix.<span class="bu">set</span>(xticks<span class="op">=</span>[], yticks<span class="op">=</span>[], title<span class="op">=</span><span class="vs">r"local cost: $C[i,j] = |P[i]-Q[j]|$"</span>)</span>
+<span id="cb3-29"><a href="#cb3-29"></a>    <span class="cf">for</span> (i, j), value <span class="kw">in</span> np.ndenumerate(C):</span>
+<span id="cb3-30"><a href="#cb3-30"></a>        ax_matrix.text(j, i, <span class="ss">f"</span><span class="sc">{</span>value<span class="sc">:.2f}</span><span class="ss">"</span>, <span class="op">**</span>text_dict)</span>
+<span id="cb3-31"><a href="#cb3-31"></a></span>
+<span id="cb3-32"><a href="#cb3-32"></a>    ax_left.imshow(P.reshape(<span class="bu">len</span>(P), <span class="dv">1</span>), cmap<span class="op">=</span><span class="st">'Greys'</span>, origin<span class="op">=</span><span class="st">"lower"</span>)</span>
+<span id="cb3-33"><a href="#cb3-33"></a>    ax_bottom.imshow(Q.reshape(<span class="dv">1</span>, <span class="bu">len</span>(Q)), cmap<span class="op">=</span><span class="st">'Greys'</span>)</span>
+<span id="cb3-34"><a href="#cb3-34"></a>    ax_left.<span class="bu">set</span>(xticks<span class="op">=</span>[], yticks<span class="op">=</span>np.arange(<span class="bu">len</span>(P)), xlabel<span class="op">=</span><span class="st">"P[i]"</span>)</span>
+<span id="cb3-35"><a href="#cb3-35"></a>    ax_left.xaxis.set_label_position(<span class="st">"top"</span>)</span>
+<span id="cb3-36"><a href="#cb3-36"></a>    ax_bottom.<span class="bu">set</span>(yticks<span class="op">=</span>[], xticks<span class="op">=</span>np.arange(<span class="bu">len</span>(Q)))</span>
+<span id="cb3-37"><a href="#cb3-37"></a>    ax_bottom.yaxis.set_label_position(<span class="st">"right"</span>)</span>
+<span id="cb3-38"><a href="#cb3-38"></a>    ax_bottom.set_ylabel(<span class="st">"Q[j]"</span>, rotation<span class="op">=</span><span class="st">"horizontal"</span>, labelpad<span class="op">=</span><span class="dv">20</span>)</span>
+<span id="cb3-39"><a href="#cb3-39"></a>    ax_left.tick_params(axis<span class="op">=</span><span class="st">'y'</span>, which<span class="op">=</span><span class="st">'both'</span>, left<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb3-40"><a href="#cb3-40"></a>    ax_bottom.tick_params(axis<span class="op">=</span><span class="st">'x'</span>, which<span class="op">=</span><span class="st">'both'</span>, bottom<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb3-41"><a href="#cb3-41"></a>    <span class="cf">for</span> (i, j), value <span class="kw">in</span> np.ndenumerate(P.reshape(<span class="bu">len</span>(P), <span class="dv">1</span>)):</span>
+<span id="cb3-42"><a href="#cb3-42"></a>        ax_left.text(j, i, <span class="ss">f"</span><span class="sc">{</span>value<span class="sc">:.2f}</span><span class="ss">"</span>, <span class="op">**</span>text_dict)</span>
+<span id="cb3-43"><a href="#cb3-43"></a>    <span class="cf">for</span> (i, j), value <span class="kw">in</span> np.ndenumerate(Q.reshape(<span class="dv">1</span>, <span class="bu">len</span>(Q))):</span>
+<span id="cb3-44"><a href="#cb3-44"></a>        ax_bottom.text(j, i, <span class="ss">f"</span><span class="sc">{</span>value<span class="sc">:.2f}</span><span class="ss">"</span>, <span class="op">**</span>text_dict)</span>
+<span id="cb3-45"><a href="#cb3-45"></a></span>
+<span id="cb3-46"><a href="#cb3-46"></a><span class="kw">def</span> plot_cost_and_path(D, path, ax<span class="op">=</span><span class="va">None</span>, fontsize<span class="op">=</span><span class="va">None</span>, title<span class="op">=</span><span class="st">"accumulated cost $D$ and the warping path"</span>):</span>
+<span id="cb3-47"><a href="#cb3-47"></a>    <span class="co">"""D is the padded accumulated cost matrix; we show it without the padding."""</span></span>
+<span id="cb3-48"><a href="#cb3-48"></a>    M <span class="op">=</span> D[<span class="dv">1</span>:, <span class="dv">1</span>:]</span>
+<span id="cb3-49"><a href="#cb3-49"></a>    <span class="cf">if</span> ax <span class="kw">is</span> <span class="va">None</span>:</span>
+<span id="cb3-50"><a href="#cb3-50"></a>        fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">10</span>))</span>
+<span id="cb3-51"><a href="#cb3-51"></a>    <span class="cf">if</span> fontsize <span class="kw">is</span> <span class="va">None</span>:</span>
+<span id="cb3-52"><a href="#cb3-52"></a>        fontsize <span class="op">=</span> <span class="dv">24</span> <span class="cf">if</span> <span class="bu">max</span>(M.shape) <span class="op">&lt;=</span> <span class="dv">5</span> <span class="cf">else</span> <span class="dv">13</span></span>
+<span id="cb3-53"><a href="#cb3-53"></a>    finite <span class="op">=</span> np.where(np.isfinite(M), M, np.nan)</span>
+<span id="cb3-54"><a href="#cb3-54"></a>    im <span class="op">=</span> ax.imshow(finite, origin<span class="op">=</span><span class="st">"lower"</span>, cmap<span class="op">=</span><span class="st">"viridis"</span>)</span>
+<span id="cb3-55"><a href="#cb3-55"></a>    plt.colorbar(im, ax<span class="op">=</span>ax, fraction<span class="op">=</span><span class="fl">0.046</span>, pad<span class="op">=</span><span class="fl">0.04</span>)</span>
+<span id="cb3-56"><a href="#cb3-56"></a>    text_dict <span class="op">=</span> {<span class="st">'ha'</span>: <span class="st">'center'</span>, <span class="st">'va'</span>: <span class="st">'center'</span>, <span class="st">'color'</span>: <span class="st">"deepskyblue"</span>, <span class="st">'fontsize'</span>: fontsize, <span class="st">'weight'</span>: <span class="st">'bold'</span>}</span>
+<span id="cb3-57"><a href="#cb3-57"></a>    <span class="cf">for</span> (i, j), value <span class="kw">in</span> np.ndenumerate(M):</span>
+<span id="cb3-58"><a href="#cb3-58"></a>        label <span class="op">=</span> <span class="vs">r"$\times$"</span> <span class="cf">if</span> <span class="kw">not</span> np.isfinite(value) <span class="cf">else</span> <span class="ss">f"</span><span class="sc">{</span>value<span class="sc">:.1f}</span><span class="ss">"</span></span>
+<span id="cb3-59"><a href="#cb3-59"></a>        ax.text(j, i, label, <span class="op">**</span>text_dict, zorder<span class="op">=</span><span class="dv">10</span>)</span>
+<span id="cb3-60"><a href="#cb3-60"></a>    ax.plot(path[:, <span class="dv">1</span>], path[:, <span class="dv">0</span>], color<span class="op">=</span><span class="st">"white"</span>, lw<span class="op">=</span><span class="dv">3</span>, alpha<span class="op">=</span><span class="fl">0.8</span>)</span>
+<span id="cb3-61"><a href="#cb3-61"></a>    ax.<span class="bu">set</span>(title<span class="op">=</span>title, xlabel<span class="op">=</span><span class="st">"j (index of Q)"</span>, ylabel<span class="op">=</span><span class="st">"i (index of P)"</span>)</span>
 <span id="cb3-62"><a href="#cb3-62"></a></span>
-<span id="cb3-63"><a href="#cb3-63"></a>    <span class="cf">for</span> (j,i),label <span class="kw">in</span> np.ndenumerate(s1_reshaped):</span>
-<span id="cb3-64"><a href="#cb3-64"></a>        ax_left.text(i, j, <span class="ss">f"</span><span class="sc">{</span>label<span class="sc">:.2f}</span><span class="ss">"</span>, <span class="op">**</span>text_dict)</span>
-<span id="cb3-65"><a href="#cb3-65"></a></span>
-<span id="cb3-66"><a href="#cb3-66"></a>    <span class="cf">for</span> (j,i),label <span class="kw">in</span> np.ndenumerate(s2_reshaped):</span>
-<span id="cb3-67"><a href="#cb3-67"></a>        ax_bottom.text(i, j, <span class="ss">f"</span><span class="sc">{</span>label<span class="sc">:.2f}</span><span class="ss">"</span>, <span class="op">**</span>text_dict)</span>
-<span id="cb3-68"><a href="#cb3-68"></a></span>
-<span id="cb3-69"><a href="#cb3-69"></a>    <span class="co"># fig.savefig("abs_diff_3.png")</span></span>
-<span id="cb3-70"><a href="#cb3-70"></a></span>
-<span id="cb3-71"><a href="#cb3-71"></a><span class="kw">def</span> plot_cost_and_path(m, p):</span>
-<span id="cb3-72"><a href="#cb3-72"></a>    fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">10</span>,<span class="dv">10</span>))</span>
-<span id="cb3-73"><a href="#cb3-73"></a></span>
-<span id="cb3-74"><a href="#cb3-74"></a>    m_plot <span class="op">=</span> ax.imshow(m, origin<span class="op">=</span><span class="st">"lower"</span>)</span>
-<span id="cb3-75"><a href="#cb3-75"></a>    plt.colorbar(m_plot, fraction<span class="op">=</span><span class="fl">0.046</span>, pad<span class="op">=</span><span class="fl">0.04</span>)</span>
-<span id="cb3-76"><a href="#cb3-76"></a></span>
-<span id="cb3-77"><a href="#cb3-77"></a>    text_dict <span class="op">=</span> {<span class="st">'ha'</span>:<span class="st">'center'</span>, <span class="st">'va'</span>:<span class="st">'center'</span>, <span class="st">'color'</span>:<span class="st">"deepskyblue"</span>,</span>
-<span id="cb3-78"><a href="#cb3-78"></a>                <span class="st">'fontsize'</span>:<span class="dv">24</span>, <span class="st">'weight'</span>:<span class="st">'bold'</span>}</span>
-<span id="cb3-79"><a href="#cb3-79"></a></span>
-<span id="cb3-80"><a href="#cb3-80"></a>    <span class="co"># https://stackoverflow.com/a/33829001</span></span>
-<span id="cb3-81"><a href="#cb3-81"></a>    <span class="cf">for</span> (j,i),label <span class="kw">in</span> np.ndenumerate(m):</span>
-<span id="cb3-82"><a href="#cb3-82"></a>        <span class="cf">if</span> np.isnan(label):</span>
-<span id="cb3-83"><a href="#cb3-83"></a>            label <span class="op">=</span> <span class="vs">r"$\times$"</span></span>
-<span id="cb3-84"><a href="#cb3-84"></a>        <span class="cf">else</span>: label <span class="op">=</span> <span class="ss">f"</span><span class="sc">{</span>label<span class="sc">:.2f}</span><span class="ss">"</span></span>
-<span id="cb3-85"><a href="#cb3-85"></a>        ax.text(i,j,label, <span class="op">**</span>text_dict, zorder<span class="op">=</span><span class="dv">10</span>)</span>
-<span id="cb3-86"><a href="#cb3-86"></a></span>
-<span id="cb3-87"><a href="#cb3-87"></a>    ax.plot(p[:,<span class="dv">1</span>], p[:,<span class="dv">0</span>], color<span class="op">=</span>[<span class="fl">0.6</span>]<span class="op">*</span><span class="dv">3</span>)</span>
-<span id="cb3-88"><a href="#cb3-88"></a>    ax.<span class="bu">set</span>(title<span class="op">=</span><span class="st">"path of smallest total distance"</span>)</span>
-<span id="cb3-89"><a href="#cb3-89"></a></span>
-<span id="cb3-90"><a href="#cb3-90"></a><span class="kw">def</span> plot_warped_series(s1, s2, p):</span>
-<span id="cb3-91"><a href="#cb3-91"></a>    fig, ax <span class="op">=</span> plt.subplots()</span>
-<span id="cb3-92"><a href="#cb3-92"></a></span>
-<span id="cb3-93"><a href="#cb3-93"></a>    Q_offset <span class="op">=</span> <span class="dv">4</span></span>
-<span id="cb3-94"><a href="#cb3-94"></a>    ax.plot(s1, color<span class="op">=</span><span class="st">"tab:blue"</span>, lw<span class="op">=</span><span class="dv">3</span>)</span>
-<span id="cb3-95"><a href="#cb3-95"></a>    ax.plot(s2<span class="op">-</span>Q_offset, color<span class="op">=</span><span class="st">"tab:orange"</span>, lw<span class="op">=</span><span class="dv">3</span>)</span>
-<span id="cb3-96"><a href="#cb3-96"></a></span>
-<span id="cb3-97"><a href="#cb3-97"></a>    p1 <span class="op">=</span> p <span class="op">-</span> <span class="dv">1</span></span>
-<span id="cb3-98"><a href="#cb3-98"></a></span>
-<span id="cb3-99"><a href="#cb3-99"></a>    <span class="cf">for</span> (i,j) <span class="kw">in</span> p1:</span>
-<span id="cb3-100"><a href="#cb3-100"></a>        ax.plot([i, j], [s1[i], s2[j]<span class="op">-</span>Q_offset], color<span class="op">=</span><span class="st">"black"</span>, alpha<span class="op">=</span><span class="fl">0.3</span>, ls<span class="op">=</span><span class="st">"--"</span>)</span>
-<span id="cb3-101"><a href="#cb3-101"></a></span>
-<span id="cb3-102"><a href="#cb3-102"></a>    ax.text(<span class="op">-</span><span class="dv">1</span>, s1[<span class="dv">0</span>], <span class="st">"P[i]"</span>, color<span class="op">=</span><span class="st">"tab:blue"</span>)</span>
-<span id="cb3-103"><a href="#cb3-103"></a>    ax.text(<span class="op">-</span><span class="dv">1</span>, s2[<span class="dv">0</span>]<span class="op">-</span>Q_offset, <span class="st">"Q[i]"</span>, color<span class="op">=</span><span class="st">"tab:orange"</span>)</span>
-<span id="cb3-104"><a href="#cb3-104"></a></span>
-<span id="cb3-105"><a href="#cb3-105"></a>    ax.<span class="bu">set</span>(xticks<span class="op">=</span>np.arange(<span class="dv">0</span>,<span class="bu">len</span>(s1)),</span>
-<span id="cb3-106"><a href="#cb3-106"></a>           xlim<span class="op">=</span>[<span class="op">-</span><span class="dv">1</span>, <span class="bu">len</span>(s1)],</span>
-<span id="cb3-107"><a href="#cb3-107"></a>        <span class="co"># yticks=np.arange(-2,2),</span></span>
-<span id="cb3-108"><a href="#cb3-108"></a>        title<span class="op">=</span><span class="vs">r"absolute vertical distance between $P[1]$ and $Q[i]$"</span>)<span class="op">;</span></span>
-<span id="cb3-109"><a href="#cb3-109"></a></span>
-<span id="cb3-110"><a href="#cb3-110"></a><span class="kw">def</span> normalize(series):</span>
-<span id="cb3-111"><a href="#cb3-111"></a>    <span class="cf">return</span> (series<span class="op">-</span>series.mean()) <span class="op">/</span> series.std()</span>
-<span id="cb3-112"><a href="#cb3-112"></a></span>
-<span id="cb3-113"><a href="#cb3-113"></a><span class="kw">def</span> impose_causality(m):</span>
-<span id="cb3-114"><a href="#cb3-114"></a>    N1, N2 <span class="op">=</span> m.shape</span>
-<span id="cb3-115"><a href="#cb3-115"></a>    lower_right <span class="op">=</span> np.tril_indices(n<span class="op">=</span>N1, m<span class="op">=</span>N2, k<span class="op">=-</span><span class="dv">4</span>)</span>
-<span id="cb3-116"><a href="#cb3-116"></a>    cost_matrix[lower_right] <span class="op">=</span> np.nan</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb3-63"><a href="#cb3-63"></a><span class="kw">def</span> plot_warped_series(P, Q, path, offset<span class="op">=</span><span class="dv">4</span>, every<span class="op">=</span><span class="dv">1</span>, ax<span class="op">=</span><span class="va">None</span>):</span>
+<span id="cb3-64"><a href="#cb3-64"></a>    <span class="cf">if</span> ax <span class="kw">is</span> <span class="va">None</span>:</span>
+<span id="cb3-65"><a href="#cb3-65"></a>        fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb3-66"><a href="#cb3-66"></a>    ax.plot(P, color<span class="op">=</span><span class="st">"tab:blue"</span>, lw<span class="op">=</span><span class="dv">3</span>, label<span class="op">=</span><span class="st">"P"</span>)</span>
+<span id="cb3-67"><a href="#cb3-67"></a>    ax.plot(Q <span class="op">-</span> offset, color<span class="op">=</span><span class="st">"tab:orange"</span>, lw<span class="op">=</span><span class="dv">3</span>, label<span class="op">=</span><span class="ss">f"Q (shifted down by </span><span class="sc">{</span>offset<span class="sc">}</span><span class="ss">)"</span>)</span>
+<span id="cb3-68"><a href="#cb3-68"></a>    <span class="cf">for</span> (i, j) <span class="kw">in</span> path[::every]:</span>
+<span id="cb3-69"><a href="#cb3-69"></a>        ax.plot([i, j], [P[i], Q[j] <span class="op">-</span> offset], color<span class="op">=</span><span class="st">"black"</span>, alpha<span class="op">=</span><span class="fl">0.3</span>, ls<span class="op">=</span><span class="st">"--"</span>)</span>
+<span id="cb3-70"><a href="#cb3-70"></a>    ax.legend(frameon<span class="op">=</span><span class="va">False</span>, loc<span class="op">=</span><span class="st">"upper left"</span>, bbox_to_anchor<span class="op">=</span>(<span class="dv">1</span>, <span class="dv">1</span>))</span>
+<span id="cb3-71"><a href="#cb3-71"></a>    ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"index"</span>, yticks<span class="op">=</span>[], title<span class="op">=</span><span class="vs">r"each dashed line connects a matched pair $P[i] \leftrightarrow Q[j]$"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 </div>
-<div id="cell-5" class="cell" data-execution_count="4">
+</section>
+<section id="a-first-example" class="level2" data-number="47.2">
+<h2 data-number="47.2" class="anchored" data-anchor-id="a-first-example"><span class="header-section-number">47.2</span> a first example</h2>
+<p>Let’s start with two very short series, <span class="math inline">P</span> and <span class="math inline">Q</span>.</p>
+<div id="c007" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T13:13:32.680414Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T13:13:32.680346Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T13:13:32.844123Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T13:13:32.843749Z&quot;}" data-execution_count="4">
 <details class="code-fold">
-<summary>a few useful time series</summary>
-<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1"></a>s1_a <span class="op">=</span> np.array([<span class="dv">1</span>,<span class="dv">5</span>,<span class="dv">4</span>,<span class="dv">8</span>,<span class="dv">4</span>,<span class="dv">7</span>,<span class="dv">6</span>,<span class="dv">5</span>,<span class="dv">3</span>,<span class="dv">3</span>])</span>
-<span id="cb4-2"><a href="#cb4-2"></a>s2_a <span class="op">=</span> np.array([<span class="dv">1</span>,<span class="dv">2</span>,<span class="dv">3</span>,<span class="dv">5</span>,<span class="dv">5</span>,<span class="dv">2</span>,<span class="dv">6</span>,<span class="dv">4</span>,<span class="dv">5</span>,<span class="dv">5</span>]) <span class="op">-</span> <span class="dv">4</span></span>
-<span id="cb4-3"><a href="#cb4-3"></a>c_a <span class="op">=</span> np.<span class="bu">abs</span>(np.subtract.outer(s1_a, s2_a))</span>
-<span id="cb4-4"><a href="#cb4-4"></a><span class="co">##Call DTW function</span></span>
-<span id="cb4-5"><a href="#cb4-5"></a>m_a <span class="op">=</span> fill_dtw_cost_matrix(c_a)</span>
-<span id="cb4-6"><a href="#cb4-6"></a>p_a <span class="op">=</span> np.array(find_min_path(m_a))</span>
-<span id="cb4-7"><a href="#cb4-7"></a></span>
-<span id="cb4-8"><a href="#cb4-8"></a>s1_b <span class="op">=</span> np.array([<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">1</span>, <span class="dv">2</span>])<span class="op">-</span><span class="dv">2</span></span>
-<span id="cb4-9"><a href="#cb4-9"></a>s2_b <span class="op">=</span> np.array([<span class="op">-</span><span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">0</span>])<span class="op">-</span><span class="dv">1</span></span>
-<span id="cb4-10"><a href="#cb4-10"></a><span class="co"># s1_b = normalize(s1_b)</span></span>
-<span id="cb4-11"><a href="#cb4-11"></a><span class="co"># s2_b = normalize(s2_b)</span></span>
-<span id="cb4-12"><a href="#cb4-12"></a>c_b <span class="op">=</span> np.<span class="bu">abs</span>(np.subtract.outer(s1_b, s2_b))</span>
-<span id="cb4-13"><a href="#cb4-13"></a><span class="co">##Call DTW function</span></span>
-<span id="cb4-14"><a href="#cb4-14"></a>m_b <span class="op">=</span> fill_dtw_cost_matrix(c_b)</span>
-<span id="cb4-15"><a href="#cb4-15"></a>p_b <span class="op">=</span> np.array(find_min_path(m_b))</span>
-<span id="cb4-16"><a href="#cb4-16"></a></span>
-<span id="cb4-17"><a href="#cb4-17"></a></span>
-<span id="cb4-18"><a href="#cb4-18"></a>s1_c <span class="op">=</span> np.array([<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">3</span>])</span>
-<span id="cb4-19"><a href="#cb4-19"></a>s2_c <span class="op">=</span> np.array([<span class="op">-</span><span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>])</span>
-<span id="cb4-20"><a href="#cb4-20"></a>s1_c <span class="op">=</span> normalize(s1_c)</span>
-<span id="cb4-21"><a href="#cb4-21"></a>s2_c <span class="op">=</span> normalize(s2_c)</span>
-<span id="cb4-22"><a href="#cb4-22"></a>c_c <span class="op">=</span> np.<span class="bu">abs</span>(np.subtract.outer(s1_c, s2_c))</span>
-<span id="cb4-23"><a href="#cb4-23"></a><span class="co">##Call DTW function</span></span>
-<span id="cb4-24"><a href="#cb4-24"></a>m_c <span class="op">=</span> fill_dtw_cost_matrix(c_c)</span>
-<span id="cb4-25"><a href="#cb4-25"></a>p_c <span class="op">=</span> np.array(find_min_path(m_c))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<summary>a short example</summary>
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1"></a>P_b <span class="op">=</span> np.array([<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">1</span>, <span class="dv">2</span>]) <span class="op">-</span> <span class="fl">2.0</span></span>
+<span id="cb4-2"><a href="#cb4-2"></a>Q_b <span class="op">=</span> np.array([<span class="op">-</span><span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">0</span>]) <span class="op">-</span> <span class="fl">1.0</span></span>
+<span id="cb4-3"><a href="#cb4-3"></a>C_b, D_b, path_b <span class="op">=</span> dtw(P_b, Q_b)</span>
+<span id="cb4-4"><a href="#cb4-4"></a>plot_series(P_b, Q_b)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="DTW_files/figure-html/cell-5-output-1.png" class="img-fluid figure-img"></p>
+</figure>
 </div>
-<p>Let’s plot two time series, <span class="math inline">P</span> and <span class="math inline">Q</span>.</p>
-<div id="cell-7" class="cell" data-execution_count="5">
+</div>
+</div>
+<p>Step 1: the local cost matrix. Each cell is the distance between one point of <span class="math inline">P</span> (rows) and one point of <span class="math inline">Q</span> (columns).</p>
+<div id="c009" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T13:13:32.845470Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T13:13:32.845377Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T13:13:32.955777Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T13:13:32.955332Z&quot;}" data-execution_count="5">
 <details class="code-fold">
-<summary>Plot P and Q</summary>
-<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1"></a>plot_series(s1_b, s2_b)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<summary>local cost matrix</summary>
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1"></a>plot_local_cost(P_b, Q_b, C_b)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output cell-output-display">
 <div>
@@ -1187,10 +1167,11 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<div id="cell-8" class="cell" data-execution_count="6">
+<p>Steps 2 and 3: the accumulated cost matrix <span class="math inline">D</span> and the cheapest path through it. Try filling in a few cells of <span class="math inline">D</span> by hand, starting from the bottom-left corner, using <span class="math inline">D[i,j] = C[i,j] + \min(\text{diagonal}, \text{below}, \text{left})</span>.</p>
+<div id="c011" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T13:13:32.957090Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T13:13:32.957009Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T13:13:33.081329Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T13:13:33.080911Z&quot;}" data-execution_count="6">
 <details class="code-fold">
-<summary>Let’s build a matrix for the absolute differences between P and Q</summary>
-<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1"></a>plot_abs_diff(s1_b, s2_b, c_b)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<summary>accumulated cost matrix and the best path</summary>
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1"></a>plot_cost_and_path(D_b, path_b)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output cell-output-display">
 <div>
@@ -1200,14 +1181,10 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<p>Cost matrix <span class="math inline">M</span>:</p>
-<p><span class="math display">
-M[i,j] = P[i,j] + \min(M[i-1,j-1], M[i-1,j], M[i,j-1])
-</span></p>
-<div id="cell-10" class="cell" data-execution_count="7">
+<div id="c012" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T13:13:33.082582Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T13:13:33.082486Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T13:13:33.129923Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T13:13:33.129506Z&quot;}" data-execution_count="7">
 <details class="code-fold">
-<summary>Let’s build the cost matrix and the best path</summary>
-<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1"></a>plot_cost_and_path(m_b, p_b)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<summary>plot warped time series</summary>
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1"></a>plot_warped_series(P_b, Q_b, path_b)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output cell-output-display">
 <div>
@@ -1217,10 +1194,708 @@ M[i,j] = P[i,j] + \min(M[i-1,j-1], M[i-1,j], M[i,j-1])
 </div>
 </div>
 </div>
-<div id="cell-11" class="cell" data-execution_count="8">
+<p>Wherever the path moves diagonally, the two series advance together. A vertical step means that one point of <span class="math inline">Q</span> is matched with several points of <span class="math inline">P</span> (<span class="math inline">Q</span> “waits” for <span class="math inline">P</span>); a horizontal step means the opposite.</p>
+</section>
+<section id="try-it-yourself" class="level2 page-columns page-full" data-number="47.3">
+<h2 data-number="47.3" class="anchored" data-anchor-id="try-it-yourself"><span class="header-section-number">47.3</span> try it yourself</h2>
+<p>The widget below runs exactly the algorithm above, on the same examples.</p>
+<ul>
+<li>Press <strong>next step</strong> (or <strong>play</strong>) to watch the three steps of the algorithm, one cell at a time, with the calculation shown in numbers below the plots:
+<ol type="1">
+<li>the local cost matrix <span class="math inline">C</span> fills up, and the pair of points being compared is highlighted on the left;</li>
+<li>the accumulated cost matrix <span class="math inline">D</span> fills up, and the red outlines show the three neighbors each cell looks at (the solid one is the cheapest);</li>
+<li>the widget walks back from the top-right corner and builds the path.</li>
+</ol>
+Click a step in the bar under the plots to jump to its beginning, and use <strong>full screen</strong> when presenting.</li>
+<li><strong>Drag</strong> any point of <span class="math inline">P</span> or <span class="math inline">Q</span> up or down, and watch the matrix and the path change.</li>
+<li><strong>Hover</strong> over (or tap) any cell to see which pair of points it compares.</li>
+</ul>
+<div class="column-page">
+<div id="dtw-lab" class="dtw-lab">
+  <div class="dtw-top">
+    <div class="dtw-tabs" role="tablist" aria-label="Choose an example"></div>
+    <button type="button" class="dtw-fs" aria-pressed="false" title="Show the widget in full screen">⛶ full screen</button>
+  </div>
+
+  <div class="dtw-row" role="group" aria-label="Constraint on the warping path">
+    <span class="dtw-label">constraint:</span>
+    <button type="button" class="dtw-cbtn" data-mode="none" aria-pressed="true">none</button>
+    <button type="button" class="dtw-cbtn" data-mode="sakoe" aria-pressed="false">Sakoe–Chiba |j−i| ≤ w</button>
+    <button type="button" class="dtw-cbtn" data-mode="causal" aria-pressed="false">causal 0 ≤ j−i ≤ w</button>
+    <span class="dtw-wbox">
+      <label for="dtw-w">w = <output id="dtw-w-value" for="dtw-w">2</output></label>
+      <input type="range" id="dtw-w" min="0" max="8" step="1" value="2" disabled="">
+    </span>
+  </div>
+
+  <div class="dtw-panels">
+    <div class="dtw-panel">
+      <div class="dtw-panel-title">the two series — <em>drag the dots</em> (or focus one and use ↑/↓)</div>
+      <svg id="dtw-series" class="dtw-svg" viewbox="0 0 520 330" role="img" aria-label="Series P and Q, with dashed lines connecting the points matched by DTW"></svg>
+    </div>
+    <div class="dtw-panel">
+      <div class="dtw-panel-title">the matrix — <em>hover or tap a cell</em></div>
+      <svg id="dtw-matrix" class="dtw-svg" viewbox="0 0 420 420" role="img" aria-label="DTW cost matrix with the warping path"></svg>
+    </div>
+  </div>
+
+  <ol class="dtw-phases" aria-label="The three steps of the algorithm">
+    <li><button type="button" class="dtw-phase" data-phase="1"><span class="dtw-phase-num">1</span> local cost C</button></li>
+    <li><button type="button" class="dtw-phase" data-phase="2"><span class="dtw-phase-num">2</span> accumulated cost D</button></li>
+    <li><button type="button" class="dtw-phase" data-phase="3"><span class="dtw-phase-num">3</span> backtrack the path</button></li>
+  </ol>
+
+  <div class="dtw-formula" aria-live="polite"></div>
+
+  <div class="dtw-row">
+    <span class="dtw-label">watch the algorithm:</span>
+    <button type="button" class="dtw-act" data-act="reset">⏮ start over</button>
+    <button type="button" class="dtw-act" data-act="step">next step ▶</button>
+    <button type="button" class="dtw-act" data-act="play" aria-pressed="false">play</button>
+    <button type="button" class="dtw-act" data-act="all">show result ⏭</button>
+  </div>
+  <div class="dtw-row">
+    <span class="dtw-label">when done, the matrix shows:</span>
+    <button type="button" class="dtw-vbtn" data-view="D" aria-pressed="true">accumulated cost D</button>
+    <button type="button" class="dtw-vbtn" data-view="C" aria-pressed="false">local cost C = |P[i] − Q[j]|</button>
+  </div>
+
+  <div class="dtw-readouts">
+    <div><span>DTW distance</span><strong id="dtw-dist">–</strong></div>
+    <div><span>path length</span><strong id="dtw-len">–</strong></div>
+    <div><span>lag j − i along the path</span><strong id="dtw-lags">–</strong></div>
+    <div><span>cells computed</span><strong id="dtw-cells">–</strong></div>
+  </div>
+</div>
+
+<style>
+.dtw-lab {
+  border: 1px solid #dce4e8;
+  border-radius: 12px;
+  padding: 1rem 1.25rem 1.25rem;
+  margin: 1.5rem 0;
+  background: #fafbfc;
+  color: #2b3440;
+  font-family: inherit;
+}
+@media (prefers-color-scheme: dark) {
+  .dtw-lab { background: #1e2228; border-color: #333a42; color: #dfe4e8; }
+}
+.dtw-tabs, .dtw-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-bottom: 0.7rem; }
+.dtw-label { font-size: 0.8rem; color: #5a6570; }
+@media (prefers-color-scheme: dark) { .dtw-label { color: #a9b2ba; } }
+.dtw-tab-btn, .dtw-cbtn, .dtw-act, .dtw-vbtn {
+  border: 1px solid #c7d0d6;
+  background: #fff;
+  color: #2b3440;
+  border-radius: 6px;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.dtw-tab-btn { border-radius: 999px; padding: 0.35rem 0.9rem; font-size: 0.85rem; }
+.dtw-tab-btn[aria-selected="true"] { background: #2f6f9e; border-color: #2f6f9e; color: #fff; }
+.dtw-cbtn[aria-pressed="true"], .dtw-vbtn[aria-pressed="true"], .dtw-act[aria-pressed="true"] {
+  background: #3a3f46; border-color: #3a3f46; color: #fff;
+}
+@media (prefers-color-scheme: dark) {
+  .dtw-tab-btn, .dtw-cbtn, .dtw-act, .dtw-vbtn { background: #2a2f36; border-color: #454d56; color: #dfe4e8; }
+  .dtw-tab-btn[aria-selected="true"] { background: #5aa4d8; border-color: #5aa4d8; color: #10151a; }
+  .dtw-cbtn[aria-pressed="true"], .dtw-vbtn[aria-pressed="true"], .dtw-act[aria-pressed="true"] {
+    background: #dfe4e8; border-color: #dfe4e8; color: #10151a;
+  }
+}
+.dtw-lab button:focus-visible, .dtw-lab input:focus-visible, .dtw-lab circle:focus-visible, .dtw-fs:focus-visible {
+  outline: 2px solid #e08a1e; outline-offset: 2px;
+}
+.dtw-top { display: flex; align-items: flex-start; gap: 0.6rem; }
+.dtw-top .dtw-tabs { flex: 1 1 auto; }
+.dtw-fs {
+  flex: 0 0 auto;
+  border: 1px solid #c7d0d6; background: #fff; color: #2b3440;
+  border-radius: 6px; padding: 0.3rem 0.7rem; font-size: 0.8rem; cursor: pointer;
+}
+@media (prefers-color-scheme: dark) { .dtw-fs { background: #2a2f36; border-color: #454d56; color: #dfe4e8; } }
+.dtw-lab:fullscreen, .dtw-lab.dtw-maximized {
+  margin: 0; border-radius: 0; border: none;
+  width: 100%; height: 100%; overflow: auto; box-sizing: border-box;
+  padding: 1rem 1.5rem 1.5rem;
+}
+.dtw-lab.dtw-maximized { position: fixed; inset: 0; z-index: 10000; }
+.dtw-lab:fullscreen .dtw-svg, .dtw-lab.dtw-maximized .dtw-svg { max-height: 58vh; }
+@media (max-width: 760px) {
+  .dtw-lab.dtw-maximized .dtw-svg { max-height: none; }
+}
+.dtw-lab::backdrop { background: #fafbfc; }
+.dtw-phases {
+  list-style: none; padding: 0; margin: 0.2rem 0 0.6rem;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem;
+}
+.dtw-phases li { margin: 0; }
+.dtw-phase {
+  width: 100%; text-align: left; cursor: pointer;
+  border: 1px solid #c7d0d6; background: #fff; color: #5a6570;
+  border-radius: 8px; padding: 0.4rem 0.6rem; font-size: 0.85rem;
+}
+.dtw-phase-num {
+  display: inline-block; width: 1.5em; height: 1.5em; line-height: 1.5em; text-align: center;
+  border-radius: 50%; background: #e3e8eb; color: #2b3440; font-weight: 700; margin-right: 0.35rem; font-size: 0.8rem;
+}
+.dtw-phase[aria-current="step"] { border-color: #c0392b; color: #2b3440; font-weight: 600; box-shadow: inset 0 -3px 0 #c0392b; }
+.dtw-phase[aria-current="step"] .dtw-phase-num { background: #c0392b; color: #fff; }
+.dtw-phase.dtw-done .dtw-phase-num { background: #2f6f9e; color: #fff; }
+@media (prefers-color-scheme: dark) {
+  .dtw-phase { background: #2a2f36; border-color: #454d56; color: #a9b2ba; }
+  .dtw-phase-num { background: #3a424b; color: #dfe4e8; }
+  .dtw-phase[aria-current="step"] { border-color: #e8735f; color: #dfe4e8; box-shadow: inset 0 -3px 0 #e8735f; }
+  .dtw-phase[aria-current="step"] .dtw-phase-num { background: #e8735f; color: #10151a; }
+  .dtw-phase.dtw-done .dtw-phase-num { background: #5aa4d8; color: #10151a; }
+}
+@media (max-width: 520px) { .dtw-phases { grid-template-columns: 1fr; } }
+.dtw-lab button:disabled { opacity: 0.45; cursor: default; }
+.dtw-wbox { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; margin-left: 0.4rem; }
+.dtw-wbox input[disabled] { opacity: 0.4; }
+.dtw-wbox output { font-variant-numeric: tabular-nums; font-weight: 600; }
+.dtw-panels { display: grid; grid-template-columns: 1.25fr 1fr; gap: 0.9rem; margin: 0.3rem 0 0.6rem; }
+@media (max-width: 760px) { .dtw-panels { grid-template-columns: 1fr; } }
+.dtw-panel-title { font-size: 0.82rem; color: #4a5560; margin-bottom: 0.25rem; }
+@media (prefers-color-scheme: dark) { .dtw-panel-title { color: #a9b2ba; } }
+.dtw-svg { width: 100%; height: auto; display: block; background: #fff; border-radius: 8px; touch-action: none; }
+@media (prefers-color-scheme: dark) { .dtw-svg { background: #11151a; } }
+.dtw-svg text { font-family: inherit; }
+.dtw-svg circle.dtw-pt { cursor: ns-resize; }
+.dtw-svg rect.dtw-cell { cursor: pointer; }
+.dtw-formula {
+  font-size: 0.88rem;
+  min-height: 3.2em;
+  padding: 0.5rem 0.7rem;
+  margin-bottom: 0.7rem;
+  border-radius: 8px;
+  background: #eef3f6;
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-color-scheme: dark) { .dtw-formula { background: #262c33; } }
+.dtw-readouts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.5rem; margin-top: 0.3rem; }
+.dtw-readouts div { display: flex; flex-direction: column; padding: 0.4rem 0.6rem; border: 1px solid #dce4e8; border-radius: 8px; }
+@media (prefers-color-scheme: dark) { .dtw-readouts div { border-color: #333a42; } }
+.dtw-readouts span { font-size: 0.75rem; color: #5a6570; }
+@media (prefers-color-scheme: dark) { .dtw-readouts span { color: #a9b2ba; } }
+.dtw-readouts strong { font-variant-numeric: tabular-nums; font-size: 1rem; }
+</style>
+
+<script>
+(function () {
+  const root = document.getElementById("dtw-lab");
+  if (!root) return;
+
+  // ---------- engine (pure functions) ----------
+  function standardize(a) {
+    const n = a.length, mu = a.reduce((s, v) => s + v, 0) / n;
+    const sd = Math.sqrt(a.reduce((s, v) => s + (v - mu) * (v - mu), 0) / n) || 1;
+    return a.map((v) => (v - mu) / sd);
+  }
+  function makeAllowed(mode, w) {
+    if (mode === "sakoe") return (i, j) => Math.abs(j - i) <= w;
+    if (mode === "causal") return (i, j) => j - i >= 0 && j - i <= w;
+    return () => true;
+  }
+  // D is padded: D[i+1][j+1] belongs to cell (i, j); D[0][0] = 0, other padding = Infinity.
+  function runDTW(P, Q, allowed) {
+    const N1 = P.length, N2 = Q.length;
+    const C = P.map((p) => Q.map((q) => Math.abs(p - q)));
+    const corder = [];  // step 1: local cost, only for the cells the path may use
+    for (let i = 0; i < N1; i++) for (let j = 0; j < N2; j++) if (allowed(i, j)) corder.push({ i: i, j: j });
+    const D = [];
+    for (let i = 0; i <= N1; i++) D.push(new Array(N2 + 1).fill(Infinity));
+    D[0][0] = 0;
+    const order = [];
+    for (let i = 1; i <= N1; i++) {
+      for (let j = 1; j <= N2; j++) {
+        if (!allowed(i - 1, j - 1)) continue;
+        const nb = [D[i - 1][j - 1], D[i - 1][j], D[i][j - 1]];
+        D[i][j] = C[i - 1][j - 1] + Math.min(nb[0], nb[1], nb[2]);
+        order.push({ i: i - 1, j: j - 1, nb: nb });
+      }
+    }
+    // backtrack, from the last corner to the start (ties go to the diagonal, then below, then left)
+    const back = [];
+    if (isFinite(D[N1][N2])) {
+      let i = N1, j = N2;
+      back.push({ i: i - 1, j: j - 1, from: null });
+      while (!(i === 1 && j === 1)) {
+        const cand = [[D[i - 1][j - 1], i - 1, j - 1, "diagonal"], [D[i - 1][j], i - 1, j, "below"], [D[i][j - 1], i, j - 1, "left"]];
+        let best = cand[0];
+        for (const c of cand) if (c[0] < best[0]) best = c;
+        back.push({ i: best[1] - 1, j: best[2] - 1, from: { i: i - 1, j: j - 1, cand: cand, dir: best[3] } });
+        i = best[1]; j = best[2];
+      }
+    }
+    return { C: C, D: D, corder: corder, order: order, back: back, distance: D[N1][N2], N1: N1, N2: N2 };
+  }
+  // expose the engine for testing
+  window.DTWWidgetEngine = { runDTW: runDTW, makeAllowed: makeAllowed, standardize: standardize };
+
+  // ---------- presets ----------
+  function bump(n, center, width, amp, base) {
+    const a = [];
+    for (let k = 0; k < n; k++) a.push(base + amp * Math.exp(-0.5 * Math.pow((k - center) / width, 2)));
+    return a;
+  }
+  const PRESETS = [
+    { label: "first example (5 points)",
+      P: [-1, 1, 2, -1, 0], Q: [-2, -1, 1, 2, -1],
+      note: "The 5-point example from this page. Press “next step” and fill in the matrix together with the widget." },
+    { label: "longer example (10 points)",
+      P: standardize([1, 3, 4, 1, 2, 2, 2, 4, 3, 3]), Q: standardize([-1, 0, 2, 3, 0, 2, 3, 1, 1, 0]),
+      note: "The 10-point example from this page. The path wanders on both sides of the diagonal." },
+    { label: "delayed bump",
+      P: bump(12, 3, 1.1, 2.2, -0.7), Q: bump(12, 6, 1.1, 2.2, -0.7),
+      note: "Q is P delayed by 3 steps. Watch the path run parallel to the diagonal, 3 cells to the right of it (lag j − i = 3). Now try the causal band with w = 2." },
+    { label: "different lengths",
+      P: Array.from({ length: 8 }, (_, k) => 1.5 * Math.sin(2 * Math.PI * k / 7)),
+      Q: Array.from({ length: 12 }, (_, k) => 1.5 * Math.sin(2 * Math.PI * Math.pow(k / 11, 1.5))),
+      note: "P has 8 points, Q has 12. The matrix isn't square, and the path must still go from corner to corner. Try a Sakoe–Chiba band with w < 4." },
+  ];
+
+  // ---------- state ----------
+  const state = {
+    preset: 0, P: null, Q: null, mode: "none", w: 2, view: "D",
+    res: null, stage: 0, total: 0, hover: null, playing: null,
+  };
+
+  const seriesSvg = document.getElementById("dtw-series");
+  const matrixSvg = document.getElementById("dtw-matrix");
+  const formulaEl = root.querySelector(".dtw-formula");
+  const tabsEl = root.querySelector(".dtw-tabs");
+  const wSlider = document.getElementById("dtw-w");
+  const wOut = document.getElementById("dtw-w-value");
+  const darkQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+
+  function palette() {
+    const dark = darkQuery && darkQuery.matches;
+    return dark
+      ? { ink: "#dfe4e8", muted: "#a9b2ba", grid: "#333a42", P: "#5aa4d8", Q: "#f0a04b", accent: "#e8735f",
+          path: "#e0c03a", lo: [27, 32, 39], hi: [90, 164, 216], link: "#7b8590", forbid: "#4a525b", bg: "#11151a" }
+      : { ink: "#2b3440", muted: "#6b7680", grid: "#dce4e8", P: "#2f6f9e", Q: "#d0711f", accent: "#c0392b",
+          path: "#e0a03a", lo: [243, 246, 248], hi: [47, 111, 158], link: "#8b96a0", forbid: "#c7d0d6", bg: "#ffffff" };
+  }
+  function mix(lo, hi, t) {
+    const c = lo.map((v, k) => Math.round(v + (hi[k] - v) * t));
+    return "rgb(" + c.join(",") + ")";
+  }
+  const fmt = (v) => (isFinite(v) ? v.toFixed(2) : "∞");
+
+  function recompute(keepStage) {
+    state.res = runDTW(state.P, state.Q, makeAllowed(state.mode, state.w));
+    state.total = state.res.corder.length + state.res.order.length + state.res.back.length;
+    state.stage = keepStage ? Math.min(state.stage, state.total) : state.total;
+  }
+
+  function loadPreset(idx) {
+    stopPlay();
+    state.preset = idx;
+    state.P = PRESETS[idx].P.slice();
+    state.Q = PRESETS[idx].Q.slice();
+    state.hover = null;
+    [...tabsEl.children].forEach((b, k) => b.setAttribute("aria-selected", k === idx ? "true" : "false"));
+    recompute(false);
+    render();
+  }
+
+  // ---------- what is visible at the current stage ----------
+  function phaseStarts() {
+    const r = state.res;
+    return [0, r.corder.length, r.corder.length + r.order.length];
+  }
+  // stage 0 .. total: step 1 fills C, step 2 fills D, step 3 reveals the path
+  function visible() {
+    const r = state.res, F1 = r.corder.length, F2 = r.order.length, st = state.stage;
+    const cFilled = new Set(), filled = new Set();
+    for (let k = 0; k < Math.min(st, F1); k++) cFilled.add(r.corder[k].i + "," + r.corder[k].j);
+    const nD = Math.max(0, Math.min(st - F1, F2));
+    for (let k = 0; k < nD; k++) filled.add(r.order[k].i + "," + r.order[k].j);
+    const nBack = Math.max(0, st - F1 - F2);
+    const path = r.back.slice(0, nBack);
+    const done = st >= state.total;
+    const phase = st <= F1 ? 1 : (st <= F1 + F2 ? 2 : 3);
+    let current = null;
+    if (!done && st > 0) {
+      if (phase === 1) current = { kind: "cost", step: r.corder[st - 1] };
+      else if (phase === 2) current = { kind: "fill", step: r.order[st - F1 - 1] };
+      else current = { kind: "back", step: r.back[nBack - 1] };
+    }
+    const view = done ? state.view : (phase === 1 ? "C" : "D");
+    return { cFilled: cFilled, filled: filled, path: path, current: current, done: done, phase: phase, view: view, started: st > 0 };
+  }
+
+  // ---------- formula text ----------
+  function costText(step) {
+    const i = step.i, j = step.j;
+    const num = (v) => (v < 0 ? "\u2212" + Math.abs(v).toFixed(2) : v.toFixed(2));
+    const q = state.Q[j] < 0 ? "(" + num(state.Q[j]) + ")" : num(state.Q[j]);
+    return "C[" + i + "," + j + "] = |P[" + i + "] \u2212 Q[" + j + "]| = |" + num(state.P[i]) + " \u2212 " + q + "| = " + fmt(state.res.C[i][j]) + ".";
+  }
+  function fillText(step) {
+    const i = step.i, j = step.j, c = state.res.C[i][j], d = state.res.D[i + 1][j + 1];
+    if (i === 0 && j === 0) return "Start: D[0,0] = C[0,0] = |P[0] − Q[0]| = " + fmt(c) + ". The first points are always matched with each other.";
+    const nb = step.nb;
+    return "D[" + i + "," + j + "] = C[" + i + "," + j + "] + min( D[" + (i - 1) + "," + (j - 1) + "], D[" + (i - 1) + "," + j + "], D[" + i + "," + (j - 1) + "] )" +
+      "  =  " + fmt(c) + " + min( " + fmt(nb[0]) + ", " + fmt(nb[1]) + ", " + fmt(nb[2]) + " )  =  " + fmt(d) +
+      ((nb[0] === Infinity || nb[1] === Infinity || nb[2] === Infinity) ? "   (∞ = outside the matrix, or a forbidden cell)" : "");
+  }
+  function backText(step) {
+    if (!step.from) {
+      return "The path ends at the top-right corner (" + step.i + "," + step.j + "): the last points are always matched. DTW distance = D[" +
+        step.i + "," + step.j + "] = " + fmt(state.res.distance) + ". Now we walk back to the start.";
+    }
+    const f = step.from, cand = f.cand;
+    return "From (" + f.i + "," + f.j + "), the cheapest neighbor is the " + f.dir + " one: min( diagonal " + fmt(cand[0][0]) + ", below " + fmt(cand[1][0]) +
+      ", left " + fmt(cand[2][0]) + " ) → move to (" + step.i + "," + step.j + "), so P[" + step.i + "] is matched with Q[" + step.j + "]." +
+      (step.i === 0 && step.j === 0 ? " We reached the start: done!" : "");
+  }
+  function cellText(i, j, vis) {
+    const r = state.res;
+    if (!makeAllowed(state.mode, state.w)(i, j)) return "Cell (" + i + "," + j + ") is forbidden by the constraint: lag j \u2212 i = " + (j - i) + ". The path may not go through it.";
+    const key = i + "," + j;
+    if (!vis.done && !vis.cFilled.has(key)) return "Cell (" + i + "," + j + ") compares P[" + i + "] with Q[" + j + "]. Its local cost hasn't been computed yet.";
+    let t = costText({ i: i, j: j }) + "  ";
+    const step = r.order.find((s) => s.i === i && s.j === j);
+    if (step && (vis.done || vis.filled.has(key))) t += fillText(step);
+    else if (vis.phase > 1) t += "D[" + i + "," + j + "] hasn't been computed yet.";
+    return t;
+  }
+
+  function updateFormula(vis) {
+    const r = state.res;
+    if (!r.back.length) {
+      formulaEl.textContent = "No allowed path! The last points must be matched with each other, but cell (" + (r.N1 - 1) + "," + (r.N2 - 1) +
+        ") has lag j − i = " + (r.N2 - r.N1) + ", which is outside the band. Widen w (or remove the constraint).";
+      return;
+    }
+    if (state.hover) { formulaEl.textContent = cellText(state.hover.i, state.hover.j, vis); return; }
+    const F1 = r.corder.length;
+    if (vis.current && vis.current.kind === "cost") {
+      const head = state.stage === 1 ? "Step 1 of 3: the local cost matrix C measures how different each point of P is from each point of Q. " : "Step 1 of 3: ";
+      formulaEl.textContent = head + costText(vis.current.step) + (state.stage === F1 ? "  C is complete! Next: step 2." : "");
+      return;
+    }
+    if (vis.current && vis.current.kind === "fill") {
+      const head = state.stage === F1 + 1 ? "Step 2 of 3: D[i,j] is the cost of the cheapest way to reach cell (i,j) from the start, moving up, right, or diagonally. " : "Step 2 of 3: ";
+      formulaEl.textContent = head + fillText(vis.current.step) + (state.stage === F1 + r.order.length ? "  D is complete! Next: step 3." : "");
+      return;
+    }
+    if (vis.current && vis.current.kind === "back") { formulaEl.textContent = "Step 3 of 3: " + backText(vis.current.step); return; }
+    if (state.stage === 0) { formulaEl.textContent = "Press \u201cnext step\u201d (or click a step above) to watch the algorithm. Step 1 fills the local cost matrix C, one cell at a time, row by row from the bottom-left corner."; return; }
+    formulaEl.textContent = PRESETS[state.preset].note + "  (Hover over a cell to see how its value was computed.)";
+  }
+
+  // ---------- rendering ----------
+  const SW = 520, SH = 330, BAND = 120, PTOP = 22, QTOP = 182, SL = 34, SR = 14, VMAX = 3;
+  function sx(k, n) { return SL + (k / Math.max(n - 1, 1)) * (SW - SL - SR); }
+  function sy(v, top) { return top + BAND / 2 - (v / VMAX) * (BAND / 2); }
+
+  function renderSeries(vis, col) {
+    const P = state.P, Q = state.Q, n = Math.max(P.length, Q.length);
+    let s = "";
+    // band backgrounds and zero lines
+    [["P", PTOP, col.P], ["Q", QTOP, col.Q]].forEach(([name, top, c]) => {
+      s += '<line x1="' + SL + '" x2="' + (SW - SR) + '" y1="' + sy(0, top) + '" y2="' + sy(0, top) + '" stroke="' + col.grid + '"/>';
+      s += '<text x="8" y="' + (sy(0, top) + 5) + '" fill="' + c + '" font-size="20" font-weight="700">' + name + "</text>";
+    });
+    // matched pairs revealed so far
+    const pairs = vis.done ? state.res.back : vis.path;
+    pairs.forEach((p) => {
+      s += '<line x1="' + sx(p.i, n) + '" y1="' + sy(P[p.i], PTOP) + '" x2="' + sx(p.j, n) + '" y2="' + sy(Q[p.j], QTOP) +
+        '" stroke="' + col.link + '" stroke-dasharray="4 4" stroke-width="1.3"/>';
+    });
+    // highlighted pair (hover, or the current step)
+    let hl = state.hover;
+    if (!hl && vis.current) hl = vis.current.step;
+    if (hl) {
+      const x1 = sx(hl.i, n), y1 = sy(P[hl.i], PTOP), x2 = sx(hl.j, n), y2 = sy(Q[hl.j], QTOP);
+      s += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + col.accent + '" stroke-width="2.5"/>';
+      s += '<text x="' + ((x1 + x2) / 2 + 6) + '" y="' + ((y1 + y2) / 2) + '" fill="' + col.accent + '" font-size="16" font-weight="700">|P[' + hl.i + "]−Q[" + hl.j + "]| = " +
+        Math.abs(P[hl.i] - Q[hl.j]).toFixed(2) + "</text>";
+    }
+    // the series themselves
+    [["P", P, PTOP, col.P], ["Q", Q, QTOP, col.Q]].forEach(([name, a, top, c]) => {
+      s += '<polyline fill="none" stroke="' + c + '" stroke-width="2.5" points="' + a.map((v, k) => sx(k, n) + "," + sy(v, top)).join(" ") + '"/>';
+      a.forEach((v, k) => {
+        const on = hl && ((name === "P" && hl.i === k) || (name === "Q" && hl.j === k));
+        s += '<circle class="dtw-pt" tabindex="0" role="slider" aria-label="' + name + "[" + k + ']" aria-valuemin="-3" aria-valuemax="3" aria-valuenow="' + v.toFixed(2) +
+          '" data-s="' + name + '" data-k="' + k + '" cx="' + sx(k, n) + '" cy="' + sy(v, top) + '" r="' + (on ? 9 : 7) + '" fill="' + c + '" stroke="' + col.bg + '" stroke-width="2"/>';
+      });
+    });
+    // index ticks
+    for (let k = 0; k < n; k++) s += '<text x="' + sx(k, n) + '" y="' + (SH - 6) + '" fill="' + col.muted + '" font-size="14" text-anchor="middle">' + k + "</text>";
+    seriesSvg.innerHTML = s;
+  }
+
+  function renderMatrix(vis, col) {
+    const r = state.res, N1 = r.N1, N2 = r.N2;
+    const L = 46, B = 40, T = 10, RR = 10, avail = 420 - L - RR;
+    const cs = Math.min(avail / N2, (420 - B - T) / N1);
+    const x0 = L, y0 = T + (420 - B - T - cs * N1);
+    const cx = (j) => x0 + j * cs, cy = (i) => y0 + (N1 - 1 - i) * cs;
+    const allowed = makeAllowed(state.mode, state.w);
+    const showD = vis.view === "D";
+    let maxv = 0;
+    for (let i = 0; i < N1; i++) for (let j = 0; j < N2; j++) {
+      const v = showD ? r.D[i + 1][j + 1] : r.C[i][j];
+      if (isFinite(v) && v > maxv) maxv = v;
+    }
+    const fs = Math.max(10, Math.min(17, cs * 0.34));
+    let s = "", labels = "";
+    for (let i = 0; i < N1; i++) {
+      for (let j = 0; j < N2; j++) {
+        const ok = allowed(i, j);
+        const shown = vis.done || (showD ? vis.filled.has(i + "," + j) : vis.cFilled.has(i + "," + j));
+        const v = showD ? r.D[i + 1][j + 1] : r.C[i][j];
+        let fill = col.bg, label = "", tcol = col.ink;
+        if (!ok) { label = "×"; tcol = col.forbid; }
+        else if (shown && isFinite(v)) {
+          const t = maxv > 0 ? v / maxv : 0;
+          fill = mix(col.lo, col.hi, t);
+          tcol = t > 0.55 ? "#ffffff" : col.ink;
+          label = v.toFixed(1);
+        }
+        s += '<rect class="dtw-cell" data-i="' + i + '" data-j="' + j + '" x="' + cx(j) + '" y="' + cy(i) + '" width="' + cs + '" height="' + cs +
+          '" fill="' + fill + '" stroke="' + col.grid + '"/>';
+        if (label) labels += '<text x="' + (cx(j) + cs / 2) + '" y="' + (cy(i) + cs / 2 + fs * 0.35) + '" font-size="' + fs + '" fill="' + tcol + '" stroke="' + fill + '" stroke-width="3" paint-order="stroke"' +
+          ' text-anchor="middle" pointer-events="none">' + label + "</text>";
+      }
+    }
+    // path
+    const pathCells = vis.done ? r.back : vis.path;
+    if (pathCells.length) {
+      const pts = pathCells.map((p) => (cx(p.j) + cs / 2) + "," + (cy(p.i) + cs / 2)).join(" ");
+      s += '<polyline points="' + pts + '" fill="none" stroke="' + col.path + '" stroke-width="' + Math.max(3, cs * 0.1) + '" stroke-linecap="round" stroke-linejoin="round" opacity="0.7" pointer-events="none"/>';
+      pathCells.forEach((p) => {
+        s += '<circle cx="' + (cx(p.j) + cs / 2) + '" cy="' + (cy(p.i) + cs / 2) + '" r="' + Math.max(2.5, cs * 0.08) + '" fill="' + col.path + '" pointer-events="none"/>';
+      });
+    }
+    s += labels;
+    // current step: the cell and its three neighbors
+    const outline = (i, j, color, w, dash) => {
+      if (i < 0 || j < 0) return "";
+      return '<rect x="' + (cx(j) + w / 2) + '" y="' + (cy(i) + w / 2) + '" width="' + (cs - w) + '" height="' + (cs - w) + '" fill="none" stroke="' + color +
+        '" stroke-width="' + w + '"' + (dash ? ' stroke-dasharray="4 3"' : "") + ' pointer-events="none"/>';
+    };
+    if (vis.current && vis.current.kind === "cost") {
+      s += outline(vis.current.step.i, vis.current.step.j, col.accent, 3.5, false);
+    } else if (vis.current && vis.current.kind === "fill") {
+      const st = vis.current.step;
+      const nbs = [[st.i - 1, st.j - 1], [st.i - 1, st.j], [st.i, st.j - 1]];
+      const m = Math.min(st.nb[0], st.nb[1], st.nb[2]);
+      nbs.forEach(([a, b], k) => { s += outline(a, b, col.accent, st.nb[k] === m && isFinite(m) ? 3 : 1.5, st.nb[k] !== m); });
+      s += outline(st.i, st.j, col.accent, 3.5, false);
+    } else if (vis.current && vis.current.kind === "back" && vis.current.step.from) {
+      const f = vis.current.step.from;
+      s += outline(f.i, f.j, col.accent, 2, true);
+      s += outline(vis.current.step.i, vis.current.step.j, col.accent, 3.5, false);
+    }
+    if (state.hover) s += outline(state.hover.i, state.hover.j, col.ink, 2.5, false);
+    // axes labels
+    for (let j = 0; j < N2; j++) s += '<text x="' + (cx(j) + cs / 2) + '" y="' + (y0 + N1 * cs + 16) + '" font-size="14" fill="' + col.Q + '" text-anchor="middle">' + j + "</text>";
+    for (let i = 0; i < N1; i++) s += '<text x="' + (x0 - 6) + '" y="' + (cy(i) + cs / 2 + 4) + '" font-size="14" fill="' + col.P + '" text-anchor="end">' + i + "</text>";
+    s += '<text x="' + (x0 + (N2 * cs) / 2) + '" y="' + (y0 + N1 * cs + 32) + '" font-size="15" fill="' + col.Q + '" text-anchor="middle" font-weight="700">j (index of Q)</text>';
+    s += '<text transform="translate(14,' + (y0 + (N1 * cs) / 2) + ') rotate(-90)" font-size="15" fill="' + col.P + '" text-anchor="middle" font-weight="700">i (index of P)</text>';
+    matrixSvg.innerHTML = s;
+  }
+
+  function renderReadouts(vis) {
+    const r = state.res;
+    const done = vis.done && r.back.length;
+    document.getElementById("dtw-dist").textContent = done ? r.distance.toFixed(2) : (r.back.length ? "…" : "no path");
+    document.getElementById("dtw-len").textContent = done ? r.back.length + " pairs" : "…";
+    if (done) {
+      const lags = r.back.map((p) => p.j - p.i);
+      const lo = Math.min(...lags), hi = Math.max(...lags);
+      document.getElementById("dtw-lags").textContent = lo === hi ? String(lo) : lo + " to " + hi;
+    } else document.getElementById("dtw-lags").textContent = "…";
+    document.getElementById("dtw-cells").textContent = r.order.length + " of " + r.N1 * r.N2;
+    root.querySelectorAll(".dtw-phase").forEach((b) => {
+      const k = +b.dataset.phase;
+      if (vis.started && !vis.done && k === vis.phase) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+      b.classList.toggle("dtw-done", vis.done || (vis.started && k < vis.phase));
+      b.disabled = !r.back.length && k === 3;
+    });
+    root.querySelectorAll(".dtw-vbtn").forEach((b) => { b.disabled = !vis.done; });
+  }
+
+  function render() {
+    const col = palette(), vis = visible();
+    renderSeries(vis, col);
+    renderMatrix(vis, col);
+    updateFormula(vis);
+    renderReadouts(vis);
+    root.querySelector('[data-act="play"]').setAttribute("aria-pressed", state.playing ? "true" : "false");
+    root.querySelector('[data-act="play"]').textContent = state.playing ? "pause" : "play";
+  }
+
+  // ---------- controls ----------
+  PRESETS.forEach((p, k) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "dtw-tab-btn"; b.textContent = p.label;
+    b.setAttribute("role", "tab"); b.setAttribute("aria-selected", k === 0 ? "true" : "false");
+    b.addEventListener("click", () => loadPreset(k));
+    tabsEl.appendChild(b);
+  });
+
+  root.querySelectorAll(".dtw-cbtn").forEach((b) => b.addEventListener("click", () => {
+    stopPlay();
+    state.mode = b.dataset.mode;
+    root.querySelectorAll(".dtw-cbtn").forEach((o) => o.setAttribute("aria-pressed", o === b ? "true" : "false"));
+    wSlider.disabled = state.mode === "none";
+    recompute(false);
+    render();
+  }));
+  wSlider.addEventListener("input", () => {
+    stopPlay();
+    state.w = parseInt(wSlider.value, 10);
+    wOut.textContent = state.w;
+    recompute(false);
+    render();
+  });
+  root.querySelectorAll(".dtw-vbtn").forEach((b) => b.addEventListener("click", () => {
+    state.view = b.dataset.view;
+    root.querySelectorAll(".dtw-vbtn").forEach((o) => o.setAttribute("aria-pressed", o === b ? "true" : "false"));
+    render();
+  }));
+
+  root.querySelectorAll(".dtw-phase").forEach((b) => b.addEventListener("click", () => {
+    stopPlay();
+    state.hover = null;
+    state.stage = phaseStarts()[+b.dataset.phase - 1];
+    step();
+  }));
+
+  // full screen: the Fullscreen API where available, otherwise a fixed overlay (e.g. iPhone)
+  const fsBtn = root.querySelector(".dtw-fs");
+  const fsElement = () => document.fullscreenElement || document.webkitFullscreenElement;
+  const isFull = () => fsElement() === root || root.classList.contains("dtw-maximized");
+  function syncFsButton() {
+    const on = isFull();
+    fsBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    fsBtn.innerHTML = on ? "&#x2715; exit full screen" : "&#x26F6; full screen";
+    render();
+  }
+  function maximize(on) {
+    root.classList.toggle("dtw-maximized", on);
+    document.body.style.overflow = on ? "hidden" : "";
+    syncFsButton();
+  }
+  fsBtn.addEventListener("click", () => {
+    if (isFull()) {
+      if (fsElement() === root) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else maximize(false);
+      return;
+    }
+    const req = root.requestFullscreen || root.webkitRequestFullscreen;
+    if (req) Promise.resolve(req.call(root)).catch(() => maximize(true));
+    else maximize(true);
+  });
+  document.addEventListener("fullscreenchange", syncFsButton);
+  document.addEventListener("webkitfullscreenchange", syncFsButton);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && root.classList.contains("dtw-maximized")) maximize(false);
+  });
+
+  function stopPlay() { if (state.playing) { clearInterval(state.playing); state.playing = null; } }
+  function step() {
+    if (state.stage < state.total) state.stage++;
+    if (state.stage >= state.total) stopPlay();
+    state.hover = null;
+    render();
+  }
+  root.querySelectorAll(".dtw-act").forEach((b) => b.addEventListener("click", () => {
+    const act = b.dataset.act;
+    if (act === "reset") { stopPlay(); state.stage = 0; state.hover = null; render(); }
+    else if (act === "step") { stopPlay(); step(); }
+    else if (act === "all") { stopPlay(); state.stage = state.total; render(); }
+    else if (act === "play") {
+      if (state.playing) { stopPlay(); render(); return; }
+      if (state.stage >= state.total) state.stage = 0;
+      const delay = Math.max(50, Math.min(500, 12000 / Math.max(state.total, 1)));
+      state.playing = setInterval(step, delay);
+      render();
+    }
+  }));
+
+  // hover / tap on matrix cells
+  matrixSvg.addEventListener("pointerover", (e) => {
+    const t = e.target;
+    if (!t.classList || !t.classList.contains("dtw-cell")) return;
+    const i = +t.dataset.i, j = +t.dataset.j;
+    if (state.hover && state.hover.i === i && state.hover.j === j) return;
+    state.hover = { i: i, j: j };
+    render();
+  });
+  matrixSvg.addEventListener("pointerleave", () => { state.hover = null; render(); });
+
+  // dragging points (pointer) and keyboard
+  let drag = null;
+  function svgPoint(e) {
+    const pt = seriesSvg.createSVGPoint();
+    pt.x = e.clientX; pt.y = e.clientY;
+    return pt.matrixTransform(seriesSvg.getScreenCTM().inverse());
+  }
+  function setValue(name, k, v) {
+    v = Math.max(-VMAX, Math.min(VMAX, Math.round(v * 20) / 20));
+    (name === "P" ? state.P : state.Q)[k] = v;
+    stopPlay();
+    recompute(false);
+    render();
+  }
+  seriesSvg.addEventListener("pointerdown", (e) => {
+    const t = e.target;
+    if (!t.classList || !t.classList.contains("dtw-pt")) return;
+    drag = { name: t.dataset.s, k: +t.dataset.k };
+    seriesSvg.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  seriesSvg.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const p = svgPoint(e), top = drag.name === "P" ? PTOP : QTOP;
+    setValue(drag.name, drag.k, ((top + BAND / 2 - p.y) / (BAND / 2)) * VMAX);
+  });
+  const endDrag = () => { drag = null; };
+  seriesSvg.addEventListener("pointerup", endDrag);
+  seriesSvg.addEventListener("pointercancel", endDrag);
+  seriesSvg.addEventListener("keydown", (e) => {
+    const t = e.target;
+    if (!t.classList || !t.classList.contains("dtw-pt")) return;
+    const delta = { ArrowUp: 0.1, ArrowDown: -0.1, PageUp: 0.5, PageDown: -0.5 }[e.key];
+    if (delta === undefined) return;
+    e.preventDefault();
+    const name = t.dataset.s, k = +t.dataset.k;
+    setValue(name, k, (name === "P" ? state.P : state.Q)[k] + delta);
+    const again = seriesSvg.querySelector('circle[data-s="' + name + '"][data-k="' + k + '"]');
+    if (again) again.focus();
+  });
+
+  if (darkQuery && darkQuery.addEventListener) darkQuery.addEventListener("change", render);
+  loadPreset(0);
+})();
+</script>
+</div>
+<p>Some things to try:</p>
+<ol type="1">
+<li>In the 5-point example, fill in the first row and the first column of <span class="math inline">D</span> by hand before pressing “next step”. Why can those cells only be reached in one way?</li>
+<li>In the “delayed bump” example, the path runs parallel to the diagonal. Read the lag from the “lag j − i” box. Then drag the bump in <span class="math inline">Q</span> to the left, so it comes <em>before</em> the bump in <span class="math inline">P</span>. What happens to the lag?</li>
+<li>Make <span class="math inline">P</span> and <span class="math inline">Q</span> identical (drag the points). What is the DTW distance, and what does the path look like?</li>
+</ol>
+</section>
+<section id="a-longer-example" class="level2" data-number="47.4">
+<h2 data-number="47.4" class="anchored" data-anchor-id="a-longer-example"><span class="header-section-number">47.4</span> a longer example</h2>
+<p>These are the same series from before, with more points, standardized:</p>
+<div id="c016" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T13:13:33.131294Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T13:13:33.131205Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T13:13:33.199344Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T13:13:33.198924Z&quot;}" data-execution_count="8">
 <details class="code-fold">
-<summary>plot warped time series</summary>
-<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1"></a>plot_warped_series(s1_b, s2_b, p_b)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<summary>a longer example</summary>
+<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1"></a>P_c <span class="op">=</span> standardize(np.array([<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">3</span>, <span class="fl">3.0</span>]))</span>
+<span id="cb8-2"><a href="#cb8-2"></a>Q_c <span class="op">=</span> standardize(np.array([<span class="op">-</span><span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="fl">0.0</span>]))</span>
+<span id="cb8-3"><a href="#cb8-3"></a>C_c, D_c, path_c <span class="op">=</span> dtw(P_c, Q_c)</span>
+<span id="cb8-4"><a href="#cb8-4"></a>plot_series(P_c, Q_c)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output cell-output-display">
 <div>
@@ -1230,11 +1905,10 @@ M[i,j] = P[i,j] + \min(M[i-1,j-1], M[i-1,j], M[i,j-1])
 </div>
 </div>
 </div>
-<p>Let’s see another example.</p>
-<div id="cell-13" class="cell" data-execution_count="9">
+<div id="c017" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T13:13:33.200641Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T13:13:33.200546Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T13:13:33.394085Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T13:13:33.393642Z&quot;}" data-execution_count="9">
 <details class="code-fold">
-<summary>Plot P and Q</summary>
-<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1"></a>plot_series(s1_c, s2_c)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<summary>accumulated cost matrix and the best path</summary>
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1"></a>plot_cost_and_path(D_c, path_c)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output cell-output-display">
 <div>
@@ -1244,11 +1918,10 @@ M[i,j] = P[i,j] + \min(M[i-1,j-1], M[i-1,j], M[i,j-1])
 </div>
 </div>
 </div>
-<p>These are exactly the same series from before, with additional data points.</p>
-<div id="cell-15" class="cell" data-execution_count="10">
+<div id="c018" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T13:13:33.395419Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T13:13:33.395321Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T13:13:33.442332Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T13:13:33.441853Z&quot;}" data-execution_count="10">
 <details class="code-fold">
-<summary>Let’s build the cost matrix and the best path</summary>
-<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1"></a>plot_cost_and_path(m_c, p_c)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<summary>plot warped time series</summary>
+<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1"></a>plot_warped_series(P_c, Q_c, path_c)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output cell-output-display">
 <div>
@@ -1258,11 +1931,22 @@ M[i,j] = P[i,j] + \min(M[i-1,j-1], M[i-1,j], M[i,j-1])
 </div>
 </div>
 </div>
-<p>Now the path meanders both above and below the diagonal, meaning that the second time series sometimes lags behind (bottom) and sometimes leads ahead (top) the first time series,</p>
-<div id="cell-17" class="cell" data-execution_count="11">
+<p>Now the path meanders both above and below the diagonal: sometimes <span class="math inline">Q</span> lags behind <span class="math inline">P</span>, and sometimes it leads ahead of it.</p>
+</section>
+<section id="reading-a-lag-from-the-warping-path" class="level2" data-number="47.5">
+<h2 data-number="47.5" class="anchored" data-anchor-id="reading-a-lag-from-the-warping-path"><span class="header-section-number">47.5</span> reading a lag from the warping path</h2>
+<p>This is where DTW connects to the topic of this part of the course. Each pair <span class="math inline">(i, j)</span> on the path says “<span class="math inline">P[i]</span> happens at the same <em>stage</em> as <span class="math inline">Q[j]</span>”. So</p>
+<p><span class="math display">
+\text{lag} = j - i
+</span></p>
+<p>is the lag at that point of the path, with the same convention as on the cross-correlation page: <strong>positive means <span class="math inline">Q</span> lags behind <span class="math inline">P</span></strong>. Unlike cross-correlation, we get a lag for every point, not one number for the whole series.</p>
+<div id="c020" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T13:13:33.443632Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T13:13:33.443535Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T13:13:33.487447Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T13:13:33.486931Z&quot;}" data-execution_count="11">
 <details class="code-fold">
-<summary>plot warped time series</summary>
-<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1"></a>plot_warped_series(s1_c, s2_c, p_c)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<summary>lag along the path for the longer example</summary>
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">4</span>))</span>
+<span id="cb11-2"><a href="#cb11-2"></a>ax.step(path_c[:, <span class="dv">0</span>], path_c[:, <span class="dv">1</span>] <span class="op">-</span> path_c[:, <span class="dv">0</span>], where<span class="op">=</span><span class="st">"mid"</span>, color<span class="op">=</span><span class="st">"black"</span>, lw<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb11-3"><a href="#cb11-3"></a>ax.axhline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">"gray"</span>, lw<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb11-4"><a href="#cb11-4"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"i (index of P)"</span>, ylabel<span class="op">=</span><span class="st">"lag = j - i"</span>, title<span class="op">=</span><span class="st">"positive: Q lags P;  negative: Q leads P"</span>)<span class="op">;</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output cell-output-display">
 <div>
@@ -1272,137 +1956,170 @@ M[i,j] = P[i,j] + \min(M[i-1,j-1], M[i-1,j], M[i,j-1])
 </div>
 </div>
 </div>
-<p><img src="DTW_illustration.png" class="img-fluid"><br>
-Source: Wikimedia, https://en.wikipedia.org/wiki/File:DTW_illustration.png</p>
-<section id="causality" class="level2" data-number="47.1">
-<h2 data-number="47.1" class="anchored" data-anchor-id="causality"><span class="header-section-number">47.1</span> causality</h2>
-<div id="cell-20" class="cell" data-execution_count="12">
+<p>Let’s test this on the example from the end of the cross-correlation page, where <span class="math inline">Y</span> is a copy of <span class="math inline">X</span> whose delay drifts slowly between 10 and 40 steps.</p>
+<div id="c022" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T13:13:33.488703Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T13:13:33.488627Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T13:13:33.725929Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T13:13:33.725472Z&quot;}" data-execution_count="12">
 <details class="code-fold">
-<summary>Show the code</summary>
-<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1"></a>s1_c <span class="op">=</span> np.array([<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">3</span>])</span>
-<span id="cb12-2"><a href="#cb12-2"></a>s2_c <span class="op">=</span> np.array([<span class="op">-</span><span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>])</span>
-<span id="cb12-3"><a href="#cb12-3"></a>s1_c <span class="op">=</span> normalize(s1_c)</span>
-<span id="cb12-4"><a href="#cb12-4"></a>s2_c <span class="op">=</span> normalize(s2_c)</span>
-<span id="cb12-5"><a href="#cb12-5"></a>c_c <span class="op">=</span> np.<span class="bu">abs</span>(np.subtract.outer(s1_c, s2_c))</span>
-<span id="cb12-6"><a href="#cb12-6"></a><span class="co">##Call DTW function</span></span>
-<span id="cb12-7"><a href="#cb12-7"></a>m_c <span class="op">=</span> fill_dtw_cost_matrix(c_c)</span>
-<span id="cb12-8"><a href="#cb12-8"></a></span>
-<span id="cb12-9"><a href="#cb12-9"></a>N1, N2 <span class="op">=</span> m_c.shape</span>
-<span id="cb12-10"><a href="#cb12-10"></a>noncausal <span class="op">=</span> np.tril_indices(n<span class="op">=</span>N1,m<span class="op">=</span>N2, k<span class="op">=-</span><span class="dv">1</span>)</span>
-<span id="cb12-11"><a href="#cb12-11"></a>m_c[noncausal] <span class="op">=</span> np.nan</span>
-<span id="cb12-12"><a href="#cb12-12"></a></span>
-<span id="cb12-13"><a href="#cb12-13"></a><span class="co"># p_c = np.array(find_min_path(m_c))</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</details>
-</div>
-<div id="cell-21" class="cell" data-execution_count="13">
-<details class="code-fold">
-<summary>Show the code</summary>
-<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1"></a>m_c</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</details>
-<div class="cell-output cell-output-display" data-execution_count="13">
-<pre><code>array([[ 0.        ,         nan,         nan,         nan,         nan,
-                nan,         nan,         nan,         nan,         nan,
-                nan],
-       [        nan,  0.15153451,  0.76923077,  2.92538857,  5.85077714,
-         6.46847341,  8.62463121, 11.55001978, 12.93694681, 14.32387384,
-        14.94157011],
-       [        nan,         nan,  1.48563839,  0.97358843,  1.94717685,
-         3.28128073,  3.48563839,  4.45922681,  5.02409993,  5.58897304,
-         6.92307692],
-       [        nan,         nan,         nan,  1.74513084,  0.97590007,
-         3.28590403,  4.05282315,  3.48795004,  5.02872322,  6.56487311,
-         7.898977  ],
-       [        nan,         nan,         nan,         nan,  3.90128864,
-         1.59359634,  3.74975414,  6.41333861,  4.87487707,  6.2618041 ,
-         6.87950036],
-       [        nan,         nan,         nan,         nan,         nan,
-         1.95180015,  2.77385406,  4.72334256,  5.13436952,  5.28590403,
-         5.64410784],
-       [        nan,         nan,         nan,         nan,         nan,
-                nan,  3.13205787,  4.72334256,  5.13436952,  5.54539648,
-         5.64410784],
-       [        nan,         nan,         nan,         nan,         nan,
-                nan,         nan,  5.08154637,  5.13436952,  5.54539648,
-         5.90360029],
-       [        nan,         nan,         nan,         nan,         nan,
-                nan,         nan,         nan,  4.98283502,  6.5236082 ,
-         7.85540044],
-       [        nan,         nan,         nan,         nan,         nan,
-                nan,         nan,         nan,         nan,  4.57180806,
-         5.90591194],
-       [        nan,         nan,         nan,         nan,         nan,
-                nan,         nan,         nan,         nan,         nan,
-         5.90591194]])</code></pre>
-</div>
-</div>
-<div id="cell-22" class="cell" data-execution_count="14">
-<details class="code-fold">
-<summary>Show the code</summary>
-<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1"></a>plot_abs_diff(s1_b, s2_b, c_b)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<summary>DTW on a series with a time-varying lag</summary>
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1"></a>rng <span class="op">=</span> np.random.default_rng(seed<span class="op">=</span><span class="dv">11</span>)</span>
+<span id="cb12-2"><a href="#cb12-2"></a>n <span class="op">=</span> <span class="dv">600</span></span>
+<span id="cb12-3"><a href="#cb12-3"></a>kernel <span class="op">=</span> signal.windows.gaussian(<span class="dv">41</span>, std<span class="op">=</span><span class="dv">6</span>)</span>
+<span id="cb12-4"><a href="#cb12-4"></a>x <span class="op">=</span> np.convolve(rng.normal(size<span class="op">=</span>n <span class="op">+</span> <span class="dv">200</span>), kernel <span class="op">/</span> kernel.<span class="bu">sum</span>(), mode<span class="op">=</span><span class="st">"same"</span>)[<span class="dv">100</span>:<span class="op">-</span><span class="dv">100</span>]</span>
+<span id="cb12-5"><a href="#cb12-5"></a>t_idx <span class="op">=</span> np.arange(n)</span>
+<span id="cb12-6"><a href="#cb12-6"></a>true_lag_t <span class="op">=</span> <span class="dv">25</span> <span class="op">+</span> <span class="dv">15</span> <span class="op">*</span> np.sin(math.tau <span class="op">*</span> t_idx <span class="op">/</span> n)</span>
+<span id="cb12-7"><a href="#cb12-7"></a>y <span class="op">=</span> np.interp(t_idx <span class="op">-</span> true_lag_t, t_idx, x) <span class="op">+</span> <span class="fl">0.02</span> <span class="op">*</span> rng.normal(size<span class="op">=</span>n)</span>
+<span id="cb12-8"><a href="#cb12-8"></a>x, y <span class="op">=</span> standardize(x), standardize(y)</span>
+<span id="cb12-9"><a href="#cb12-9"></a></span>
+<span id="cb12-10"><a href="#cb12-10"></a>_, D_drift, path_drift <span class="op">=</span> dtw(x, y)</span>
+<span id="cb12-11"><a href="#cb12-11"></a></span>
+<span id="cb12-12"><a href="#cb12-12"></a>fig, ax <span class="op">=</span> plt.subplots(<span class="dv">2</span>, <span class="dv">1</span>, figsize<span class="op">=</span>(<span class="dv">14</span>, <span class="dv">8</span>), sharex<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb12-13"><a href="#cb12-13"></a>ax[<span class="dv">0</span>].plot(t_idx, x, label<span class="op">=</span><span class="st">"X"</span>)</span>
+<span id="cb12-14"><a href="#cb12-14"></a>ax[<span class="dv">0</span>].plot(t_idx, y, label<span class="op">=</span><span class="st">"Y"</span>, alpha<span class="op">=</span><span class="fl">0.8</span>)</span>
+<span id="cb12-15"><a href="#cb12-15"></a>ax[<span class="dv">0</span>].legend(frameon<span class="op">=</span><span class="va">False</span>, ncols<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb12-16"><a href="#cb12-16"></a>ax[<span class="dv">1</span>].plot(t_idx, true_lag_t, color<span class="op">=</span><span class="st">"tab:red"</span>, lw<span class="op">=</span><span class="dv">3</span>, label<span class="op">=</span><span class="st">"true lag"</span>)</span>
+<span id="cb12-17"><a href="#cb12-17"></a>ax[<span class="dv">1</span>].step(path_drift[:, <span class="dv">0</span>], path_drift[:, <span class="dv">1</span>] <span class="op">-</span> path_drift[:, <span class="dv">0</span>], where<span class="op">=</span><span class="st">"mid"</span>,</span>
+<span id="cb12-18"><a href="#cb12-18"></a>           color<span class="op">=</span><span class="st">"black"</span>, lw<span class="op">=</span><span class="dv">1</span>, label<span class="op">=</span><span class="st">"DTW lag (j - i)"</span>)</span>
+<span id="cb12-19"><a href="#cb12-19"></a>ax[<span class="dv">1</span>].<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"i (time step of X)"</span>, ylabel<span class="op">=</span><span class="st">"lag (steps)"</span>)</span>
+<span id="cb12-20"><a href="#cb12-20"></a>ax[<span class="dv">1</span>].legend(frameon<span class="op">=</span><span class="va">False</span>)<span class="op">;</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="DTW_files/figure-html/cell-15-output-1.png" class="img-fluid figure-img"></p>
+<p><img src="DTW_files/figure-html/cell-13-output-1.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
 </div>
 </div>
-<div id="cell-23" class="cell" data-execution_count="15">
+<p>DTW follows the drifting lag point by point. Notice two things:</p>
+<ul>
+<li>The DTW lag is jumpy: it moves in integer steps, and it reacts to small wiggles in the data. In practice you’d smooth it, or summarize it per day, per event, etc.</li>
+<li>At the very beginning and at the very end the lag is forced to zero, because the path <em>must</em> match <span class="math inline">X[0]</span> with <span class="math inline">Y[0]</span> and the last point with the last point. Edge effects like this one are something to be aware of when you interpret the result: ignore the edges, or use a DTW variant with an open beginning/end.</li>
+</ul>
+</section>
+<section id="series-of-different-lengths" class="level2" data-number="47.6">
+<h2 data-number="47.6" class="anchored" data-anchor-id="series-of-different-lengths"><span class="header-section-number">47.6</span> series of different lengths</h2>
+<p>DTW doesn’t need the two series to have the same length. Below, <span class="math inline">Q</span> is the same shape as <span class="math inline">P</span>, but “played” more slowly and non-uniformly, with 30 points instead of 20.</p>
+<div id="c024" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T13:13:33.727420Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T13:13:33.727330Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T13:13:33.788434Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T13:13:33.788022Z&quot;}" data-execution_count="13">
 <details class="code-fold">
-<summary>Show the code</summary>
-<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1"></a><span class="co">##Fill DTW Matrix</span></span>
-<span id="cb16-2"><a href="#cb16-2"></a><span class="kw">def</span> fill_dtw_cost_matrix_causal(abs_diff):</span>
-<span id="cb16-3"><a href="#cb16-3"></a>    N1, N2 <span class="op">=</span> abs_diff.shape</span>
-<span id="cb16-4"><a href="#cb16-4"></a>    cost_matrix <span class="op">=</span> abs_diff.copy()  <span class="co"># make a copy</span></span>
-<span id="cb16-5"><a href="#cb16-5"></a>    <span class="co"># prepend row full of nan</span></span>
-<span id="cb16-6"><a href="#cb16-6"></a>    cost_matrix <span class="op">=</span> np.vstack([np.full(N1, np.nan), cost_matrix])</span>
-<span id="cb16-7"><a href="#cb16-7"></a>    <span class="co"># prepend col full of nan</span></span>
-<span id="cb16-8"><a href="#cb16-8"></a>    cost_matrix <span class="op">=</span> np.hstack([np.full((N2<span class="op">+</span><span class="dv">1</span>,<span class="dv">1</span>), np.nan), cost_matrix])</span>
-<span id="cb16-9"><a href="#cb16-9"></a>    <span class="co"># make origin zero</span></span>
-<span id="cb16-10"><a href="#cb16-10"></a>    cost_matrix[<span class="dv">0</span>, <span class="dv">0</span>] <span class="op">=</span> <span class="dv">0</span></span>
-<span id="cb16-11"><a href="#cb16-11"></a></span>
-<span id="cb16-12"><a href="#cb16-12"></a>    <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, N1<span class="op">+</span><span class="dv">1</span>):</span>
-<span id="cb16-13"><a href="#cb16-13"></a>        <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, N2<span class="op">+</span><span class="dv">1</span>):</span>
-<span id="cb16-14"><a href="#cb16-14"></a>            south     <span class="op">=</span> cost_matrix[i<span class="op">-</span><span class="dv">1</span>, j  ]</span>
-<span id="cb16-15"><a href="#cb16-15"></a>            west      <span class="op">=</span> cost_matrix[i  , j<span class="op">-</span><span class="dv">1</span>]</span>
-<span id="cb16-16"><a href="#cb16-16"></a>            southwest <span class="op">=</span> cost_matrix[i<span class="op">-</span><span class="dv">1</span>, j<span class="op">-</span><span class="dv">1</span>]</span>
-<span id="cb16-17"><a href="#cb16-17"></a>            <span class="co"># print(([south, west, southwest]))</span></span>
-<span id="cb16-18"><a href="#cb16-18"></a>            <span class="co"># print(np.nanmin([south, west, southwest]))</span></span>
-<span id="cb16-19"><a href="#cb16-19"></a>            cost_matrix[i, j] <span class="op">=</span> cost_matrix[i, j] <span class="op">+</span> np.nanmin([south, west, southwest])</span>
-<span id="cb16-20"><a href="#cb16-20"></a>    <span class="cf">return</span> cost_matrix</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<summary>two series of different lengths</summary>
+<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1"></a>P_u <span class="op">=</span> np.sin(np.linspace(<span class="dv">0</span>, math.tau, <span class="dv">20</span>))</span>
+<span id="cb13-2"><a href="#cb13-2"></a>s <span class="op">=</span> np.linspace(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">30</span>)</span>
+<span id="cb13-3"><a href="#cb13-3"></a>Q_u <span class="op">=</span> np.sin(math.tau <span class="op">*</span> s<span class="op">**</span><span class="fl">1.5</span>)   <span class="co"># starts slow, ends fast</span></span>
+<span id="cb13-4"><a href="#cb13-4"></a>_, D_u, path_u <span class="op">=</span> dtw(P_u, Q_u)</span>
+<span id="cb13-5"><a href="#cb13-5"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">5</span>))</span>
+<span id="cb13-6"><a href="#cb13-6"></a>plot_warped_series(P_u, Q_u, path_u, offset<span class="op">=</span><span class="dv">3</span>, ax<span class="op">=</span>ax)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="DTW_files/figure-html/cell-14-output-1.png" class="img-fluid figure-img"></p>
+</figure>
 </div>
-<div id="cell-24" class="cell" data-execution_count="16">
+</div>
+</div>
+</section>
+<section id="adding-constraints" class="level2" data-number="47.7">
+<h2 data-number="47.7" class="anchored" data-anchor-id="adding-constraints"><span class="header-section-number">47.7</span> adding constraints</h2>
+<p>So far the algorithm was free to choose <em>any</em> path from one corner to the other. This freedom is DTW’s strength, but sometimes it’s too much freedom:</p>
+<ul>
+<li><strong>Physically impossible matches.</strong> If <span class="math inline">P</span> is a driver (sun, rain) and <span class="math inline">Q</span> is a response (tree, river), the response can’t come before its cause. The unconstrained path in the 10-point example above had negative lags (<span class="math inline">j&lt;i</span>), which means “<span class="math inline">Q</span> leads <span class="math inline">P</span>”.</li>
+<li><strong>Implausible matches.</strong> Even if the direction is right, a tree doesn’t respond to the sun three days later. Matching points that are very far apart in time is usually a sign that DTW is matching the wrong features.</li>
+<li><strong>Speed.</strong> The unconstrained algorithm fills an <span class="math inline">N_1 \times N_2</span> matrix. For long series (an hour of audio, a year of 1-minute data) that’s too much.</li>
+</ul>
+<p>All three can be handled the same way: we decide in advance which cells <span class="math inline">(i,j)</span> the path is <strong>allowed</strong> to visit. Here are two common choices:</p>
+<ol type="1">
+<li><strong>Sakoe–Chiba band:</strong> <span class="math inline">|j - i| \leq w</span>. The lag can be at most <span class="math inline">w</span> in either direction.</li>
+<li><strong>Causal (one-sided) band:</strong> <span class="math inline">0 \leq j - i \leq w</span>. <span class="math inline">Q</span> may only lag behind <span class="math inline">P</span>, by at most <span class="math inline">w</span>.</li>
+</ol>
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+apply constraints <em>before</em> accumulating, not after
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The forbidden cells must get infinite cost <em>while</em> <span class="math inline">D</span> is being filled. If you fill <span class="math inline">D</span> first and then erase some cells, the remaining cells still “remember” cheap routes that went through forbidden territory, and the path you get isn’t the best allowed path.</p>
+</div>
+</div>
+<div id="c026" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T13:13:33.789769Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T13:13:33.789683Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T13:13:33.791656Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T13:13:33.791262Z&quot;}" data-execution_count="14">
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1"></a><span class="kw">def</span> band(N1, N2, min_lag, max_lag):</span>
+<span id="cb14-2"><a href="#cb14-2"></a>    <span class="co">"""Boolean matrix: True where min_lag &lt;= j - i &lt;= max_lag."""</span></span>
+<span id="cb14-3"><a href="#cb14-3"></a>    i <span class="op">=</span> np.arange(N1)[:, <span class="va">None</span>]</span>
+<span id="cb14-4"><a href="#cb14-4"></a>    j <span class="op">=</span> np.arange(N2)[<span class="va">None</span>, :]</span>
+<span id="cb14-5"><a href="#cb14-5"></a>    <span class="cf">return</span> (j <span class="op">-</span> i <span class="op">&gt;=</span> min_lag) <span class="op">&amp;</span> (j <span class="op">-</span> i <span class="op">&lt;=</span> max_lag)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>You can explore both constraints in the <a href="#try-it-yourself">widget above</a>: pick a constraint and change <span class="math inline">w</span>. Forbidden cells are marked with <span class="math inline">\times</span>, and the “cells computed” box shows how much work the band saves. In the “different lengths” example, try a band narrower than 4: there’s no allowed path at all, because the last points (with lag <span class="math inline">j-i = 11-7 = 4</span>) must always be matched.</p>
+<p>Let’s apply both constraints to the 10-point example from before, and compare them with the unconstrained path. Forbidden cells are marked with <span class="math inline">\times</span>.</p>
+<div id="c028" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T13:13:33.792955Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T13:13:33.792870Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T13:13:34.277677Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T13:13:34.277216Z&quot;}" data-execution_count="15">
 <details class="code-fold">
-<summary>Show the code</summary>
-<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1"></a><span class="co">##Call DTW function</span></span>
-<span id="cb17-2"><a href="#cb17-2"></a>m_a_causal <span class="op">=</span> fill_dtw_cost_matrix_causal(c_a)</span>
-<span id="cb17-3"><a href="#cb17-3"></a>p_a_causal <span class="op">=</span> np.array(find_min_path(m_a))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<summary>three versions of the same problem</summary>
+<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1"></a>N1, N2 <span class="op">=</span> <span class="bu">len</span>(P_c), <span class="bu">len</span>(Q_c)</span>
+<span id="cb15-2"><a href="#cb15-2"></a>versions <span class="op">=</span> {</span>
+<span id="cb15-3"><a href="#cb15-3"></a>    <span class="st">"no constraint"</span>: <span class="va">None</span>,</span>
+<span id="cb15-4"><a href="#cb15-4"></a>    <span class="vs">r"Sakoe–Chiba, $|j-i| \leq 1$"</span>: band(N1, N2, <span class="op">-</span><span class="dv">1</span>, <span class="dv">1</span>),</span>
+<span id="cb15-5"><a href="#cb15-5"></a>    <span class="vs">r"causal, $0 \leq j-i \leq 2$"</span>: band(N1, N2, <span class="dv">0</span>, <span class="dv">2</span>),</span>
+<span id="cb15-6"><a href="#cb15-6"></a>}</span>
+<span id="cb15-7"><a href="#cb15-7"></a>results <span class="op">=</span> {}</span>
+<span id="cb15-8"><a href="#cb15-8"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">3</span>, figsize<span class="op">=</span>(<span class="dv">24</span>, <span class="dv">8</span>))</span>
+<span id="cb15-9"><a href="#cb15-9"></a><span class="cf">for</span> ax, (name, allowed) <span class="kw">in</span> <span class="bu">zip</span>(axes, versions.items()):</span>
+<span id="cb15-10"><a href="#cb15-10"></a>    _, D, path <span class="op">=</span> dtw(P_c, Q_c, allowed)</span>
+<span id="cb15-11"><a href="#cb15-11"></a>    results[name] <span class="op">=</span> path</span>
+<span id="cb15-12"><a href="#cb15-12"></a>    plot_cost_and_path(D, path, ax<span class="op">=</span>ax, fontsize<span class="op">=</span><span class="dv">10</span>,</span>
+<span id="cb15-13"><a href="#cb15-13"></a>                       title<span class="op">=</span><span class="ss">f"</span><span class="sc">{</span>name<span class="sc">}</span><span class="ch">\n</span><span class="ss">DTW distance = </span><span class="sc">{</span>D[<span class="op">-</span><span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>]<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
+<span id="cb15-14"><a href="#cb15-14"></a>fig.tight_layout()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="DTW_files/figure-html/cell-16-output-1.png" class="img-fluid figure-img"></p>
+</figure>
 </div>
-<div id="cell-25" class="cell" data-execution_count="17">
+</div>
+</div>
+<div id="c029" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T13:13:34.279188Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T13:13:34.279097Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T13:13:34.348082Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T13:13:34.347649Z&quot;}" data-execution_count="16">
 <details class="code-fold">
-<summary>Show the code</summary>
-<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">10</span>,<span class="dv">10</span>))</span>
-<span id="cb18-2"><a href="#cb18-2"></a></span>
-<span id="cb18-3"><a href="#cb18-3"></a>m <span class="op">=</span> ax.imshow(m_a_causal, origin<span class="op">=</span><span class="st">"lower"</span>)</span>
-<span id="cb18-4"><a href="#cb18-4"></a><span class="co"># plt.colorbar(m, ax=ax, shrink=1.0)</span></span>
-<span id="cb18-5"><a href="#cb18-5"></a>plt.colorbar(m,fraction<span class="op">=</span><span class="fl">0.046</span>, pad<span class="op">=</span><span class="fl">0.04</span>)</span>
-<span id="cb18-6"><a href="#cb18-6"></a></span>
-<span id="cb18-7"><a href="#cb18-7"></a>text_dict <span class="op">=</span> {<span class="st">'ha'</span>:<span class="st">'center'</span>, <span class="st">'va'</span>:<span class="st">'center'</span>, <span class="st">'color'</span>:<span class="st">"deepskyblue"</span>,</span>
-<span id="cb18-8"><a href="#cb18-8"></a>             <span class="st">'fontsize'</span>:<span class="dv">24</span>, <span class="st">'weight'</span>:<span class="st">'bold'</span>}</span>
-<span id="cb18-9"><a href="#cb18-9"></a></span>
-<span id="cb18-10"><a href="#cb18-10"></a><span class="co"># https://stackoverflow.com/a/33829001</span></span>
-<span id="cb18-11"><a href="#cb18-11"></a><span class="cf">for</span> (j,i),label <span class="kw">in</span> np.ndenumerate(m_a_causal):</span>
-<span id="cb18-12"><a href="#cb18-12"></a>    <span class="cf">if</span> np.isnan(label):</span>
-<span id="cb18-13"><a href="#cb18-13"></a>        label <span class="op">=</span> <span class="vs">r"$\times$"</span></span>
-<span id="cb18-14"><a href="#cb18-14"></a>    <span class="cf">else</span>: label <span class="op">=</span> <span class="ss">f"</span><span class="sc">{</span>label<span class="sc">:.0f}</span><span class="ss">"</span></span>
-<span id="cb18-15"><a href="#cb18-15"></a>    ax.text(i,j,label, <span class="op">**</span>text_dict, zorder<span class="op">=</span><span class="dv">10</span>)</span>
-<span id="cb18-16"><a href="#cb18-16"></a></span>
-<span id="cb18-17"><a href="#cb18-17"></a>ax.plot(p_a_causal[:,<span class="dv">1</span>], p_a_causal[:,<span class="dv">0</span>], color<span class="op">=</span>[<span class="fl">0.6</span>]<span class="op">*</span><span class="dv">3</span>)</span>
-<span id="cb18-18"><a href="#cb18-18"></a></span>
-<span id="cb18-19"><a href="#cb18-19"></a>ax.<span class="bu">set</span>(title<span class="op">=</span><span class="st">"path of smallest total distance"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<summary>lag along the path, for each version</summary>
+<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="fl">4.5</span>))</span>
+<span id="cb16-2"><a href="#cb16-2"></a><span class="cf">for</span> (name, path), ls <span class="kw">in</span> <span class="bu">zip</span>(results.items(), [<span class="st">"-"</span>, <span class="st">"--"</span>, <span class="st">":"</span>]):</span>
+<span id="cb16-3"><a href="#cb16-3"></a>    ax.step(path[:, <span class="dv">0</span>], path[:, <span class="dv">1</span>] <span class="op">-</span> path[:, <span class="dv">0</span>], where<span class="op">=</span><span class="st">"mid"</span>, lw<span class="op">=</span><span class="dv">3</span>, ls<span class="op">=</span>ls, label<span class="op">=</span>name)</span>
+<span id="cb16-4"><a href="#cb16-4"></a>ax.axhline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">"gray"</span>, lw<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb16-5"><a href="#cb16-5"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"i (index of P)"</span>, ylabel<span class="op">=</span><span class="st">"lag = j - i"</span>)</span>
+<span id="cb16-6"><a href="#cb16-6"></a>ax.legend(frameon<span class="op">=</span><span class="va">False</span>, loc<span class="op">=</span><span class="st">"upper left"</span>, bbox_to_anchor<span class="op">=</span>(<span class="dv">1</span>, <span class="dv">1</span>))<span class="op">;</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="DTW_files/figure-html/cell-17-output-1.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Notice that the DTW distance can only go <em>up</em> when we add constraints: we’re choosing the best path out of a smaller set of options. A constraint is a trade-off. We accept a slightly worse match in exchange for an alignment that makes physical sense.</p>
+<section id="an-example-where-it-really-matters" class="level3" data-number="47.7.1">
+<h3 data-number="47.7.1" class="anchored" data-anchor-id="an-example-where-it-really-matters"><span class="header-section-number">47.7.1</span> an example where it really matters</h3>
+<p>On the toy example above the differences are small. Here’s a more realistic situation. <span class="math inline">P</span> is a periodic driver (think of the daily cycle of the sun), and <span class="math inline">Q</span> responds 12 steps later. But during one cycle, the response simply doesn’t happen (think of a cloudy day, or a broken sensor).</p>
+<div id="c031" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T13:13:34.349606Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T13:13:34.349513Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T13:13:34.418981Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T13:13:34.418566Z&quot;}" data-execution_count="17">
+<details class="code-fold">
+<summary>a response with one missing cycle</summary>
+<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1"></a>rng <span class="op">=</span> np.random.default_rng(seed<span class="op">=</span><span class="dv">6</span>)</span>
+<span id="cb17-2"><a href="#cb17-2"></a>n <span class="op">=</span> <span class="dv">300</span></span>
+<span id="cb17-3"><a href="#cb17-3"></a>period <span class="op">=</span> <span class="dv">50</span></span>
+<span id="cb17-4"><a href="#cb17-4"></a>true_lag <span class="op">=</span> <span class="dv">12</span></span>
+<span id="cb17-5"><a href="#cb17-5"></a>t_idx <span class="op">=</span> np.arange(n)</span>
+<span id="cb17-6"><a href="#cb17-6"></a>P_m <span class="op">=</span> np.sin(math.tau <span class="op">*</span> t_idx <span class="op">/</span> period) <span class="op">+</span> <span class="fl">0.15</span> <span class="op">*</span> rng.normal(size<span class="op">=</span>n)</span>
+<span id="cb17-7"><a href="#cb17-7"></a>envelope <span class="op">=</span> np.ones(n)</span>
+<span id="cb17-8"><a href="#cb17-8"></a>envelope[(t_idx <span class="op">&gt;=</span> <span class="dv">112</span>) <span class="op">&amp;</span> (t_idx <span class="op">&lt;</span> <span class="dv">162</span>)] <span class="op">=</span> <span class="fl">0.0</span>    <span class="co"># one missing response cycle</span></span>
+<span id="cb17-9"><a href="#cb17-9"></a>Q_m <span class="op">=</span> envelope <span class="op">*</span> np.sin(math.tau <span class="op">*</span> (t_idx <span class="op">-</span> true_lag) <span class="op">/</span> period) <span class="op">+</span> <span class="fl">0.15</span> <span class="op">*</span> rng.normal(size<span class="op">=</span>n)</span>
+<span id="cb17-10"><a href="#cb17-10"></a>P_m, Q_m <span class="op">=</span> standardize(P_m), standardize(Q_m)</span>
+<span id="cb17-11"><a href="#cb17-11"></a></span>
+<span id="cb17-12"><a href="#cb17-12"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">14</span>, <span class="dv">4</span>))</span>
+<span id="cb17-13"><a href="#cb17-13"></a>ax.plot(P_m, label<span class="op">=</span><span class="st">"P (driver)"</span>)</span>
+<span id="cb17-14"><a href="#cb17-14"></a>ax.plot(Q_m, label<span class="op">=</span><span class="ss">f"Q (response, lag = </span><span class="sc">{</span>true_lag<span class="sc">}</span><span class="ss">)"</span>)</span>
+<span id="cb17-15"><a href="#cb17-15"></a>ax.axvspan(<span class="dv">112</span>, <span class="dv">162</span>, color<span class="op">=</span><span class="st">"tab:gray"</span>, alpha<span class="op">=</span><span class="fl">0.2</span>, lw<span class="op">=</span><span class="dv">0</span>, label<span class="op">=</span><span class="st">"missing response"</span>)</span>
+<span id="cb17-16"><a href="#cb17-16"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"time step"</span>)</span>
+<span id="cb17-17"><a href="#cb17-17"></a>ax.legend(frameon<span class="op">=</span><span class="va">False</span>, loc<span class="op">=</span><span class="st">"upper left"</span>, bbox_to_anchor<span class="op">=</span>(<span class="dv">1</span>, <span class="dv">1</span>))<span class="op">;</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output cell-output-display">
 <div>
@@ -1412,25 +2129,34 @@ Source: Wikimedia, https://en.wikipedia.org/wiki/File:DTW_illustration.png</p>
 </div>
 </div>
 </div>
-<div id="cell-26" class="cell" data-execution_count="18">
+<div id="c032" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T13:13:34.420352Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T13:13:34.420257Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T13:13:34.805414Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T13:13:34.804984Z&quot;}" data-execution_count="18">
 <details class="code-fold">
-<summary>Show the code</summary>
-<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
-<span id="cb19-2"><a href="#cb19-2"></a></span>
-<span id="cb19-3"><a href="#cb19-3"></a>ax.plot(s1_a, color<span class="op">=</span><span class="st">"tab:blue"</span>, lw<span class="op">=</span><span class="dv">3</span>)</span>
-<span id="cb19-4"><a href="#cb19-4"></a>ax.plot(s2_a, color<span class="op">=</span><span class="st">"tab:orange"</span>, lw<span class="op">=</span><span class="dv">3</span>)</span>
-<span id="cb19-5"><a href="#cb19-5"></a></span>
-<span id="cb19-6"><a href="#cb19-6"></a>p1 <span class="op">=</span> p_a_causal <span class="op">-</span> <span class="dv">1</span></span>
-<span id="cb19-7"><a href="#cb19-7"></a></span>
-<span id="cb19-8"><a href="#cb19-8"></a><span class="cf">for</span> (i,j) <span class="kw">in</span> p1:</span>
-<span id="cb19-9"><a href="#cb19-9"></a>    ax.plot([i, j], [s1_a[i], s2_a[j]], color<span class="op">=</span><span class="st">"black"</span>, alpha<span class="op">=</span><span class="fl">0.3</span>, ls<span class="op">=</span><span class="st">"--"</span>)</span>
-<span id="cb19-10"><a href="#cb19-10"></a></span>
-<span id="cb19-11"><a href="#cb19-11"></a>ax.text(<span class="fl">0.5</span>, <span class="fl">5.7</span>, <span class="st">"P[i]"</span>, color<span class="op">=</span><span class="st">"tab:blue"</span>)</span>
-<span id="cb19-12"><a href="#cb19-12"></a>ax.text(<span class="fl">0.5</span>, <span class="fl">0.0</span>, <span class="st">"Q[i]"</span>, color<span class="op">=</span><span class="st">"tab:orange"</span>)</span>
-<span id="cb19-13"><a href="#cb19-13"></a></span>
-<span id="cb19-14"><a href="#cb19-14"></a>ax.<span class="bu">set</span>(xticks<span class="op">=</span>np.arange(<span class="dv">0</span>,<span class="dv">3</span>),</span>
-<span id="cb19-15"><a href="#cb19-15"></a>       yticks<span class="op">=</span>np.arange(<span class="op">-</span><span class="dv">2</span>,<span class="dv">7</span>),</span>
-<span id="cb19-16"><a href="#cb19-16"></a>       title<span class="op">=</span><span class="vs">r"absolute vertical distance between $P[1]$ and $Q[i]$"</span>)<span class="op">;</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<summary>unconstrained vs.&nbsp;constrained DTW</summary>
+<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1"></a>N1, N2 <span class="op">=</span> <span class="bu">len</span>(P_m), <span class="bu">len</span>(Q_m)</span>
+<span id="cb18-2"><a href="#cb18-2"></a>versions_m <span class="op">=</span> {</span>
+<span id="cb18-3"><a href="#cb18-3"></a>    <span class="st">"no constraint"</span>: <span class="va">None</span>,</span>
+<span id="cb18-4"><a href="#cb18-4"></a>    <span class="vs">r"Sakoe–Chiba, $|j-i| \leq 25$"</span>: band(N1, N2, <span class="op">-</span><span class="dv">25</span>, <span class="dv">25</span>),</span>
+<span id="cb18-5"><a href="#cb18-5"></a>    <span class="vs">r"causal, $0 \leq j-i \leq 25$"</span>: band(N1, N2, <span class="dv">0</span>, <span class="dv">25</span>),</span>
+<span id="cb18-6"><a href="#cb18-6"></a>}</span>
+<span id="cb18-7"><a href="#cb18-7"></a>paths_m <span class="op">=</span> {}</span>
+<span id="cb18-8"><a href="#cb18-8"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="bu">len</span>(versions_m) <span class="op">+</span> <span class="dv">1</span>, <span class="dv">1</span>, figsize<span class="op">=</span>(<span class="dv">14</span>, <span class="dv">16</span>),</span>
+<span id="cb18-9"><a href="#cb18-9"></a>                         gridspec_kw<span class="op">=</span>{<span class="st">"height_ratios"</span>: [<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="fl">1.2</span>]})</span>
+<span id="cb18-10"><a href="#cb18-10"></a><span class="cf">for</span> ax, (name, allowed), color <span class="kw">in</span> <span class="bu">zip</span>(axes, versions_m.items(), [<span class="st">"tab:red"</span>, <span class="st">"tab:purple"</span>, <span class="st">"tab:green"</span>]):</span>
+<span id="cb18-11"><a href="#cb18-11"></a>    _, D, path <span class="op">=</span> dtw(P_m, Q_m, allowed)</span>
+<span id="cb18-12"><a href="#cb18-12"></a>    paths_m[name] <span class="op">=</span> path</span>
+<span id="cb18-13"><a href="#cb18-13"></a>    ax.plot(P_m, color<span class="op">=</span><span class="st">"tab:blue"</span>, lw<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb18-14"><a href="#cb18-14"></a>    ax.plot(Q_m <span class="op">-</span> <span class="dv">4</span>, color<span class="op">=</span><span class="st">"tab:orange"</span>, lw<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb18-15"><a href="#cb18-15"></a>    <span class="cf">for</span> (i, j) <span class="kw">in</span> path[::<span class="dv">3</span>]:</span>
+<span id="cb18-16"><a href="#cb18-16"></a>        ax.plot([i, j], [P_m[i], Q_m[j] <span class="op">-</span> <span class="dv">4</span>], color<span class="op">=</span>color, alpha<span class="op">=</span><span class="fl">0.35</span>, lw<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb18-17"><a href="#cb18-17"></a>    ax.axvspan(<span class="dv">112</span>, <span class="dv">162</span>, color<span class="op">=</span><span class="st">"tab:gray"</span>, alpha<span class="op">=</span><span class="fl">0.2</span>, lw<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb18-18"><a href="#cb18-18"></a>    ax.<span class="bu">set</span>(yticks<span class="op">=</span>[], title<span class="op">=</span><span class="ss">f"</span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">:  DTW distance = </span><span class="sc">{</span>D[<span class="op">-</span><span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>]<span class="sc">:.1f}</span><span class="ss">"</span>)</span>
+<span id="cb18-19"><a href="#cb18-19"></a><span class="cf">for</span> (name, path), color <span class="kw">in</span> <span class="bu">zip</span>(paths_m.items(), [<span class="st">"tab:red"</span>, <span class="st">"tab:purple"</span>, <span class="st">"tab:green"</span>]):</span>
+<span id="cb18-20"><a href="#cb18-20"></a>    axes[<span class="op">-</span><span class="dv">1</span>].step(path[:, <span class="dv">0</span>], path[:, <span class="dv">1</span>] <span class="op">-</span> path[:, <span class="dv">0</span>], where<span class="op">=</span><span class="st">"mid"</span>, color<span class="op">=</span>color, lw<span class="op">=</span><span class="dv">2</span>, label<span class="op">=</span>name)</span>
+<span id="cb18-21"><a href="#cb18-21"></a>axes[<span class="op">-</span><span class="dv">1</span>].axhline(true_lag, color<span class="op">=</span><span class="st">"black"</span>, ls<span class="op">=</span><span class="st">"--"</span>, lw<span class="op">=</span><span class="fl">1.5</span>, label<span class="op">=</span><span class="st">"true lag"</span>)</span>
+<span id="cb18-22"><a href="#cb18-22"></a>axes[<span class="op">-</span><span class="dv">1</span>].axvspan(<span class="dv">112</span>, <span class="dv">162</span>, color<span class="op">=</span><span class="st">"tab:gray"</span>, alpha<span class="op">=</span><span class="fl">0.2</span>, lw<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb18-23"><a href="#cb18-23"></a>axes[<span class="op">-</span><span class="dv">1</span>].<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"i (time step of P)"</span>, ylabel<span class="op">=</span><span class="st">"lag = j - i"</span>)</span>
+<span id="cb18-24"><a href="#cb18-24"></a>axes[<span class="op">-</span><span class="dv">1</span>].legend(frameon<span class="op">=</span><span class="va">False</span>, loc<span class="op">=</span><span class="st">"upper left"</span>, bbox_to_anchor<span class="op">=</span>(<span class="dv">1</span>, <span class="dv">1</span>))</span>
+<span id="cb18-25"><a href="#cb18-25"></a>fig.tight_layout()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output cell-output-display">
 <div>
@@ -1440,24 +2166,44 @@ Source: Wikimedia, https://en.wikipedia.org/wiki/File:DTW_illustration.png</p>
 </div>
 </div>
 </div>
-<div id="cell-27" class="cell" data-execution_count="19">
+<p>Without constraints, DTW “solves” the missing cycle by sliding a whole period: it matches the driver’s cycles with the response one cycle <em>later</em>, and the lag jumps to about a full period (50 steps). It even matches one point of <span class="math inline">P</span> with dozens of consecutive points of <span class="math inline">Q</span>. Mathematically that’s the cheapest path. Physically it’s nonsense.</p>
+<p>The Sakoe–Chiba band forbids such big jumps, and the causal band, in addition, forbids the response from coming <em>before</em> the driver. Outside the missing cycle, the constrained lags stay close to the true value of 12. Inside it there’s simply nothing to match, so every version wanders, but the constrained ones can only wander <em>within their band</em>: the Sakoe–Chiba lag dips slightly below zero (a response before the driver), while the causal lag can’t.</p>
+</section>
+<section id="the-speed-bonus" class="level3" data-number="47.7.2">
+<h3 data-number="47.7.2" class="anchored" data-anchor-id="the-speed-bonus"><span class="header-section-number">47.7.2</span> the speed bonus</h3>
+<div id="c034" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T13:13:34.808411Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T13:13:34.808309Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T13:13:34.810521Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T13:13:34.810122Z&quot;}" data-execution_count="19">
 <details class="code-fold">
-<summary>Show the code</summary>
-<div class="sourceCode cell-code" id="cb20"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1"></a>a <span class="op">=</span> <span class="fl">1.0</span><span class="op">*</span>np.arange(<span class="dv">16</span>).reshape(<span class="dv">4</span>, <span class="dv">4</span>)</span>
-<span id="cb20-2"><a href="#cb20-2"></a><span class="co"># iu1 = np.triu_indices(4)</span></span>
-<span id="cb20-3"><a href="#cb20-3"></a>iu1 <span class="op">=</span> np.tril_indices(n<span class="op">=</span><span class="dv">4</span>,m<span class="op">=</span><span class="dv">5</span>, k<span class="op">=-</span><span class="dv">1</span>)</span>
-<span id="cb20-4"><a href="#cb20-4"></a>a[iu1] <span class="op">=</span> np.nan</span>
-<span id="cb20-5"><a href="#cb20-5"></a>a</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<summary>how many cells does each version need to compute?</summary>
+<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1"></a>plain_names <span class="op">=</span> [<span class="st">"no constraint"</span>, <span class="st">"Sakoe-Chiba, |j-i| &lt;= 25"</span>, <span class="st">"causal, 0 &lt;= j-i &lt;= 25"</span>]</span>
+<span id="cb19-2"><a href="#cb19-2"></a><span class="cf">for</span> name, allowed <span class="kw">in</span> <span class="bu">zip</span>(plain_names, versions_m.values()):</span>
+<span id="cb19-3"><a href="#cb19-3"></a>    n_cells <span class="op">=</span> N1 <span class="op">*</span> N2 <span class="cf">if</span> allowed <span class="kw">is</span> <span class="va">None</span> <span class="cf">else</span> allowed.<span class="bu">sum</span>()</span>
+<span id="cb19-4"><a href="#cb19-4"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>name<span class="sc">:26s}</span><span class="ss">: </span><span class="sc">{</span>n_cells<span class="sc">:6d}</span><span class="ss"> cells (</span><span class="sc">{</span><span class="dv">100</span> <span class="op">*</span> n_cells <span class="op">/</span> (N1 <span class="op">*</span> N2)<span class="sc">:5.1f}</span><span class="ss">% of the full matrix)"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
-<div class="cell-output cell-output-display" data-execution_count="19">
-<pre><code>array([[ 0.,  1.,  2.,  3.],
-       [nan,  5.,  6.,  7.],
-       [nan, nan, 10., 11.],
-       [nan, nan, nan, 15.]])</code></pre>
+<div class="cell-output cell-output-stdout">
+<pre><code>no constraint             :  90000 cells (100.0% of the full matrix)
+Sakoe-Chiba, |j-i| &lt;= 25  :  14650 cells ( 16.3% of the full matrix)
+causal, 0 &lt;= j-i &lt;= 25    :   7475 cells (  8.3% of the full matrix)</code></pre>
 </div>
 </div>
+<p>Our simple implementation still loops over every cell (it just skips the forbidden ones quickly), but serious implementations only ever visit the band. For long series this is the difference between seconds and hours.</p>
+</section>
+<section id="other-kinds-of-constraints" class="level3" data-number="47.7.3">
+<h3 data-number="47.7.3" class="anchored" data-anchor-id="other-kinds-of-constraints"><span class="header-section-number">47.7.3</span> other kinds of constraints</h3>
+<p>Bands limit <em>where</em> the path may go. Another family of constraints, called <strong>step patterns</strong> (or slope constraints), limits <em>how</em> it may move, for example “no more than two horizontal steps in a row”. This prevents one point from being matched with a long stretch of the other series, which is exactly what happened in the unconstrained example above.</p>
+<p>You don’t need to code any of this yourself. The <a href="https://dynamictimewarping.github.io/py-api/html/"><code>dtw-python</code></a> package, which we’ll use in the practice page, supports both:</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1"></a><span class="im">from</span> dtw <span class="im">import</span> dtw</span>
+<span id="cb21-2"><a href="#cb21-2"></a><span class="co"># Sakoe-Chiba band of width 25</span></span>
+<span id="cb21-3"><a href="#cb21-3"></a>alignment <span class="op">=</span> dtw(P, Q, window_type<span class="op">=</span><span class="st">"sakoechiba"</span>, window_args<span class="op">=</span>{<span class="st">"window_size"</span>: <span class="dv">25</span>})</span>
+<span id="cb21-4"><a href="#cb21-4"></a><span class="co"># a custom (e.g., causal) window: any function of the indices that returns True/False</span></span>
+<span id="cb21-5"><a href="#cb21-5"></a>causal <span class="op">=</span> <span class="kw">lambda</span> iw, jw, query_size, reference_size: (jw <span class="op">-</span> iw <span class="op">&gt;=</span> <span class="dv">0</span>) <span class="op">&amp;</span> (jw <span class="op">-</span> iw <span class="op">&lt;=</span> <span class="dv">25</span>)</span>
+<span id="cb21-6"><a href="#cb21-6"></a>alignment <span class="op">=</span> dtw(P, Q, window_type<span class="op">=</span>causal)</span>
+<span id="cb21-7"><a href="#cb21-7"></a><span class="co"># a step pattern that limits the slope of the path</span></span>
+<span id="cb21-8"><a href="#cb21-8"></a><span class="im">from</span> dtw <span class="im">import</span> symmetricP1</span>
+<span id="cb21-9"><a href="#cb21-9"></a>alignment <span class="op">=</span> dtw(P, Q, step_pattern<span class="op">=</span>symmetricP1)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>In <code>dtw-python</code>, the first argument is called the <em>query</em> (indices <code>iw</code>) and the second the <em>reference</em> (indices <code>jw</code>).</p>
 
 
+</section>
 </section>
 
 </main> <!-- /main -->

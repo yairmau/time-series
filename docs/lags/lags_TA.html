@@ -139,6 +139,49 @@ document.addEventListener("DOMContentLoaded", function() {
 
 <script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
 
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () {
+ var mathElements = document.getElementsByClassName("math");
+ var macros = [];
+ for (var i = 0; i < mathElements.length; i++) {
+  var texText = mathElements[i].firstChild;
+  if (mathElements[i].tagName == "SPAN") {
+   katex.render(texText.data, mathElements[i], {
+    displayMode: mathElements[i].classList.contains('display'),
+    throwOnError: false,
+    macros: macros,
+    fleqn: false
+   });
+}}});
+  </script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.css">
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 </head>
 
@@ -890,12 +933,16 @@ document.addEventListener("DOMContentLoaded", function() {
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
-  <li><a href="#dynamic-time-warping-dtw" id="toc-dynamic-time-warping-dtw" class="nav-link active" data-scroll-target="#dynamic-time-warping-dtw"><span class="header-section-number">49</span> Dynamic Time Warping (DTW)</a>
+  <li><a href="#the-data" id="toc-the-data" class="nav-link active" data-scroll-target="#the-data"><span class="header-section-number">48.1</span> the data</a></li>
+  <li><a href="#cross-correlation" id="toc-cross-correlation" class="nav-link" data-scroll-target="#cross-correlation"><span class="header-section-number">48.2</span> cross-correlation</a></li>
+  <li><a href="#how-precise-is-this" id="toc-how-precise-is-this" class="nav-link" data-scroll-target="#how-precise-is-this"><span class="header-section-number">48.3</span> how precise is this?</a></li>
+  <li><a href="#which-lag-are-we-measuring" id="toc-which-lag-are-we-measuring" class="nav-link" data-scroll-target="#which-lag-are-we-measuring"><span class="header-section-number">48.4</span> which lag are we measuring?</a></li>
+  <li><a href="#hysteresis" id="toc-hysteresis" class="nav-link" data-scroll-target="#hysteresis"><span class="header-section-number">48.5</span> hysteresis</a></li>
+  <li><a href="#does-the-lag-change-from-day-to-day" id="toc-does-the-lag-change-from-day-to-day" class="nav-link" data-scroll-target="#does-the-lag-change-from-day-to-day"><span class="header-section-number">48.6</span> does the lag change from day to day?</a></li>
+  <li><a href="#dynamic-time-warping-dtw" id="toc-dynamic-time-warping-dtw" class="nav-link" data-scroll-target="#dynamic-time-warping-dtw"><span class="header-section-number">48.7</span> Dynamic Time Warping (DTW)</a></li>
+  <li><a href="#sound-and-dtw" id="toc-sound-and-dtw" class="nav-link" data-scroll-target="#sound-and-dtw"><span class="header-section-number">48.8</span> sound and DTW</a>
   <ul class="collapse">
-  <li><a href="#sound-and-dtw" id="toc-sound-and-dtw" class="nav-link" data-scroll-target="#sound-and-dtw"><span class="header-section-number">49.1</span> Sound and DTW</a>
-  <ul class="collapse">
-  <li><a href="#i-like-to-eat-hummus" id="toc-i-like-to-eat-hummus" class="nav-link" data-scroll-target="#i-like-to-eat-hummus"><span class="header-section-number">49.1.1</span> “I like to eat Hummus”</a></li>
-  </ul></li>
+  <li><a href="#i-like-to-eat-hummus" id="toc-i-like-to-eat-hummus" class="nav-link" data-scroll-target="#i-like-to-eat-hummus"><span class="header-section-number">48.8.1</span> “I like to eat hummus”</a></li>
   </ul></li>
   </ul>
 </nav>
@@ -923,44 +970,52 @@ document.addEventListener("DOMContentLoaded", function() {
 
 
 <p>Download <a href="lag_zip.zip" download="">this zip</a> file before you start.</p>
-<p>hummus 1<br>
-<audio controls="controls"><source src="hummus1.wav" type="audio/wav"></audio></p>
-<p>hummus 2<br>
-<audio controls="controls"><source src="hummus2.wav" type="audio/wav"></audio></p>
-<p>hummus 1 warped<br>
-<audio controls="controls"><source src="hummus1_warped.wav" type="audio/wav"></audio></p>
-<p>hummus 2 warped<br>
-<audio controls="controls"><source src="hummus2_warped.wav" type="audio/wav"></audio></p>
-<div id="cell-2" class="cell" data-execution_count="1">
+<p>hummus 1 <audio controls="controls"><source src="hummus1.wav" type="audio/wav"></audio></p>
+<p>hummus 2 <audio controls="controls"><source src="hummus2.wav" type="audio/wav"></audio></p>
+<p>hummus 1 warped <audio controls="controls"><source src="hummus1_warped.wav" type="audio/wav"></audio></p>
+<p>hummus 2 warped <audio controls="controls"><source src="hummus2_warped.wav" type="audio/wav"></audio></p>
+<div id="c002" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:09.200105Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:09.199823Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:10.641607Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:10.640986Z&quot;}" data-execution_count="1">
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
 <span id="cb1-2"><a href="#cb1-2"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb1-3"><a href="#cb1-3"></a><span class="im">from</span> matplotlib <span class="im">import</span> pyplot <span class="im">as</span> plt</span>
-<span id="cb1-4"><a href="#cb1-4"></a><span class="im">import</span> seaborn <span class="im">as</span> sns</span>
-<span id="cb1-5"><a href="#cb1-5"></a><span class="im">import</span> scipy.stats <span class="im">as</span> stats</span>
-<span id="cb1-6"><a href="#cb1-6"></a><span class="im">from</span> sklearn.ensemble <span class="im">import</span> RandomForestRegressor</span>
-<span id="cb1-7"><a href="#cb1-7"></a><span class="im">import</span> concurrent.futures</span>
-<span id="cb1-8"><a href="#cb1-8"></a><span class="im">from</span> datetime <span class="im">import</span> datetime, timedelta</span>
-<span id="cb1-9"><a href="#cb1-9"></a><span class="im">from</span> scipy.signal <span class="im">import</span> savgol_filter</span>
-<span id="cb1-10"><a href="#cb1-10"></a><span class="im">from</span> scipy <span class="im">import</span> signal</span>
-<span id="cb1-11"><a href="#cb1-11"></a><span class="im">from</span> statsmodels.tsa.seasonal <span class="im">import</span> seasonal_decompose</span>
-<span id="cb1-12"><a href="#cb1-12"></a></span>
-<span id="cb1-13"><a href="#cb1-13"></a><span class="im">from</span> matplotlib.dates <span class="im">import</span> DateFormatter</span>
-<span id="cb1-14"><a href="#cb1-14"></a><span class="im">import</span> matplotlib.dates <span class="im">as</span> mdates</span>
-<span id="cb1-15"><a href="#cb1-15"></a><span class="im">import</span> datetime <span class="im">as</span> dt</span>
-<span id="cb1-16"><a href="#cb1-16"></a><span class="im">import</span> matplotlib.ticker <span class="im">as</span> ticker</span>
-<span id="cb1-17"><a href="#cb1-17"></a></span>
-<span id="cb1-18"><a href="#cb1-18"></a><span class="co"># %matplotlib widget</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb1-4"><a href="#cb1-4"></a><span class="im">import</span> matplotlib.dates <span class="im">as</span> mdates</span>
+<span id="cb1-5"><a href="#cb1-5"></a><span class="im">from</span> scipy <span class="im">import</span> signal</span>
+<span id="cb1-6"><a href="#cb1-6"></a><span class="im">from</span> scipy.signal <span class="im">import</span> savgol_filter</span>
+<span id="cb1-7"><a href="#cb1-7"></a><span class="im">from</span> scipy.io <span class="im">import</span> wavfile</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
+<div id="c003" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:10.643214Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:10.643070Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:10.645771Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:10.645295Z&quot;}" data-execution_count="2">
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1"></a><span class="kw">def</span> date_axis(ax):</span>
+<span id="cb2-2"><a href="#cb2-2"></a>    <span class="co">"""nice, concise date ticks"""</span></span>
+<span id="cb2-3"><a href="#cb2-3"></a>    locator <span class="op">=</span> mdates.AutoDateLocator(minticks<span class="op">=</span><span class="dv">7</span>, maxticks<span class="op">=</span><span class="dv">11</span>)</span>
+<span id="cb2-4"><a href="#cb2-4"></a>    ax.xaxis.set_major_locator(locator)</span>
+<span id="cb2-5"><a href="#cb2-5"></a>    ax.xaxis.set_major_formatter(mdates.ConciseDateFormatter(locator))</span>
+<span id="cb2-6"><a href="#cb2-6"></a></span>
+<span id="cb2-7"><a href="#cb2-7"></a><span class="kw">def</span> standardize(s):</span>
+<span id="cb2-8"><a href="#cb2-8"></a>    <span class="cf">return</span> (s <span class="op">-</span> s.mean()) <span class="op">/</span> s.std(ddof<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb2-9"><a href="#cb2-9"></a></span>
+<span id="cb2-10"><a href="#cb2-10"></a><span class="kw">def</span> ccf(x, y):</span>
+<span id="cb2-11"><a href="#cb2-11"></a>    <span class="co">"""</span></span>
+<span id="cb2-12"><a href="#cb2-12"></a><span class="co">    cross-correlation of standardized x and y, same convention as the lecture:</span></span>
+<span id="cb2-13"><a href="#cb2-13"></a><span class="co">    rho(tau) = (1/N) sum_t x[t] y[t+tau], so a peak at tau &gt; 0 means that y lags behind x.</span></span>
+<span id="cb2-14"><a href="#cb2-14"></a><span class="co">    """</span></span>
+<span id="cb2-15"><a href="#cb2-15"></a>    x, y <span class="op">=</span> standardize(np.asarray(x)), standardize(np.asarray(y))</span>
+<span id="cb2-16"><a href="#cb2-16"></a>    N <span class="op">=</span> <span class="bu">len</span>(x)</span>
+<span id="cb2-17"><a href="#cb2-17"></a>    lags <span class="op">=</span> signal.correlation_lags(N, N)</span>
+<span id="cb2-18"><a href="#cb2-18"></a>    cc <span class="op">=</span> signal.correlate(y, x) <span class="op">/</span> N   <span class="co"># note the order: (y, x)</span></span>
+<span id="cb2-19"><a href="#cb2-19"></a>    <span class="cf">return</span> pd.Series(cc, index<span class="op">=</span>lags)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<section id="the-data" class="level2" data-number="48.1">
+<h2 data-number="48.1" class="anchored" data-anchor-id="the-data"><span class="header-section-number">48.1</span> the data</h2>
 <p>The dataset we will work with has two columns:</p>
 <ol type="1">
-<li><code>tree</code> - dendrometer data of a Jerusalem pine tree</li>
-<li><code>solar_elevation</code> - solar elevation at the site of the tree. As the sun rises the elevation increases and it sets as the elevation decreses. When elevation is negative then the sun is below the horizon.</li>
+<li><code>tree</code> - dendrometer data of a Jerusalem pine tree, in mm.</li>
+<li><code>solar_elevation</code> - solar elevation at the site of the tree. As the sun rises the elevation increases, and as it sets the elevation decreases. When the elevation is negative, the sun is below the horizon.</li>
 </ol>
-<p>The sample rate of the data 30min per row.</p>
-<div id="cell-4" class="cell" data-execution_count="2">
-<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1"></a>df <span class="op">=</span> pd.read_csv(<span class="st">'dendrometer.csv'</span>, index_col<span class="op">=</span><span class="st">'time'</span>, parse_dates<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb2-2"><a href="#cb2-2"></a>df</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-display" data-execution_count="2">
+<p>The data was sampled every 30 minutes.</p>
+<div id="c005" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:10.646947Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:10.646867Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:10.666740Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:10.666338Z&quot;}" data-execution_count="3">
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1"></a>df <span class="op">=</span> pd.read_csv(<span class="st">'dendrometer.csv'</span>, index_col<span class="op">=</span><span class="st">'time'</span>, parse_dates<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb3-2"><a href="#cb3-2"></a>df</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="3">
 <div>
 
 
@@ -1040,42 +1095,13 @@ document.addEventListener("DOMContentLoaded", function() {
 </div>
 </div>
 </div>
-<div id="cell-5" class="cell" data-execution_count="3">
-<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1"></a>fig, ax <span class="op">=</span> plt.subplots(<span class="dv">2</span>,<span class="dv">1</span>, sharex<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb3-2"><a href="#cb3-2"></a></span>
-<span id="cb3-3"><a href="#cb3-3"></a>ax[<span class="dv">0</span>].plot(df[<span class="st">'solar_elevation'</span>])</span>
-<span id="cb3-4"><a href="#cb3-4"></a>ax[<span class="dv">1</span>].plot(df[<span class="st">'tree'</span>], c<span class="op">=</span><span class="st">'r'</span>)</span>
-<span id="cb3-5"><a href="#cb3-5"></a></span>
-<span id="cb3-6"><a href="#cb3-6"></a>ax[<span class="dv">0</span>].set_ylabel(<span class="st">'solar elevation (°)'</span>)</span>
-<span id="cb3-7"><a href="#cb3-7"></a>ax[<span class="dv">1</span>].set_ylabel(<span class="st">'dendrometer (mm)'</span>)</span>
-<span id="cb3-8"><a href="#cb3-8"></a></span>
-<span id="cb3-9"><a href="#cb3-9"></a>locator <span class="op">=</span> mdates.AutoDateLocator(minticks<span class="op">=</span><span class="dv">7</span>, maxticks<span class="op">=</span><span class="dv">11</span>)</span>
-<span id="cb3-10"><a href="#cb3-10"></a>formatter <span class="op">=</span> mdates.ConciseDateFormatter(locator)</span>
-<span id="cb3-11"><a href="#cb3-11"></a>ax[<span class="dv">1</span>].xaxis.set_major_locator(locator)</span>
-<span id="cb3-12"><a href="#cb3-12"></a>ax[<span class="dv">1</span>].xaxis.set_major_formatter(formatter)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-display">
-<div>
-<figure class="figure">
-<p><img src="lags_TA_files/figure-html/cell-4-output-1.png" class="img-fluid figure-img"></p>
-</figure>
-</div>
-</div>
-</div>
-<p>The tree contracts as water is leaving the trunk for transpiration. This usually happens during the day. Then the tree expands back at night when there is no transpiration. This is a slow process and there is some lag between the atmospheric conditions and the tree movement. We will quantify this lag.</p>
-<p>The first thing we will do is multiply the dendrometer data by -1 so it will move in the same direction as the sun elevation. This is just to make things more intuitive when applying cross correlation.</p>
-<div id="cell-7" class="cell" data-execution_count="4">
-<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1"></a>fig, ax <span class="op">=</span> plt.subplots(<span class="dv">2</span>,<span class="dv">1</span>, sharex<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb4-2"><a href="#cb4-2"></a></span>
-<span id="cb4-3"><a href="#cb4-3"></a>ax[<span class="dv">0</span>].plot(df[<span class="st">'solar_elevation'</span>])</span>
-<span id="cb4-4"><a href="#cb4-4"></a>ax[<span class="dv">1</span>].plot(df[<span class="st">'tree'</span>]<span class="op">*-</span><span class="dv">1</span>, c<span class="op">=</span><span class="st">'r'</span>)</span>
-<span id="cb4-5"><a href="#cb4-5"></a></span>
-<span id="cb4-6"><a href="#cb4-6"></a>ax[<span class="dv">0</span>].set_ylabel(<span class="st">'solar elevation (°)'</span>)</span>
-<span id="cb4-7"><a href="#cb4-7"></a>ax[<span class="dv">1</span>].set_ylabel(<span class="st">'$- dendrometer (mm)$'</span>)</span>
-<span id="cb4-8"><a href="#cb4-8"></a></span>
-<span id="cb4-9"><a href="#cb4-9"></a>locator <span class="op">=</span> mdates.AutoDateLocator(minticks<span class="op">=</span><span class="dv">7</span>, maxticks<span class="op">=</span><span class="dv">11</span>)</span>
-<span id="cb4-10"><a href="#cb4-10"></a>formatter <span class="op">=</span> mdates.ConciseDateFormatter(locator)</span>
-<span id="cb4-11"><a href="#cb4-11"></a>ax[<span class="dv">1</span>].xaxis.set_major_locator(locator)</span>
-<span id="cb4-12"><a href="#cb4-12"></a>ax[<span class="dv">1</span>].xaxis.set_major_formatter(formatter)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div id="c006" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:10.668068Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:10.667986Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:10.820135Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:10.819647Z&quot;}" data-execution_count="4">
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1"></a>fig, ax <span class="op">=</span> plt.subplots(<span class="dv">2</span>, <span class="dv">1</span>, sharex<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb4-2"><a href="#cb4-2"></a>ax[<span class="dv">0</span>].plot(df[<span class="st">'solar_elevation'</span>])</span>
+<span id="cb4-3"><a href="#cb4-3"></a>ax[<span class="dv">1</span>].plot(df[<span class="st">'tree'</span>], c<span class="op">=</span><span class="st">'r'</span>)</span>
+<span id="cb4-4"><a href="#cb4-4"></a>ax[<span class="dv">0</span>].set_ylabel(<span class="st">'solar elevation (°)'</span>)</span>
+<span id="cb4-5"><a href="#cb4-5"></a>ax[<span class="dv">1</span>].set_ylabel(<span class="st">'dendrometer (mm)'</span>)</span>
+<span id="cb4-6"><a href="#cb4-6"></a>date_axis(ax[<span class="dv">1</span>])</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
@@ -1084,115 +1110,107 @@ document.addEventListener("DOMContentLoaded", function() {
 </div>
 </div>
 </div>
-<p>The dendrometer gives us the tree’s circumference, but in this case we care more about the rate of change - is the tree expanding or contracting? how fast is it moving?</p>
-<p>We can answer these questions by computing the derivative of the dendrometer. A simple way to get a derivative from a time series is to compute the differences, as we learned before using the function <code>.diff()</code>. Another thing worth mentioning is that the original time series is not stationary, as we learned, differencing can aid in making it stationary.</p>
-<div id="cell-9" class="cell" data-execution_count="5">
-<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1"></a>df[<span class="st">'tree_diff'</span>] <span class="op">=</span> df[<span class="st">'tree'</span>].diff()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</div>
-<div id="cell-10" class="cell" data-execution_count="6">
-<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1"></a>fig, ax <span class="op">=</span> plt.subplots(<span class="dv">2</span>,<span class="dv">1</span>, sharex<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb6-2"><a href="#cb6-2"></a></span>
-<span id="cb6-3"><a href="#cb6-3"></a>ax[<span class="dv">0</span>].plot(df[<span class="st">'solar_elevation'</span>])</span>
-<span id="cb6-4"><a href="#cb6-4"></a>ax[<span class="dv">1</span>].plot(<span class="op">-</span><span class="dv">1</span><span class="op">*</span>df[<span class="st">'tree_diff'</span>], c<span class="op">=</span><span class="st">'r'</span>)</span>
-<span id="cb6-5"><a href="#cb6-5"></a></span>
-<span id="cb6-6"><a href="#cb6-6"></a>ax[<span class="dv">0</span>].set_ylabel(<span class="st">'solar elevation (°)'</span>)</span>
-<span id="cb6-7"><a href="#cb6-7"></a>ax[<span class="dv">1</span>].set_ylabel(<span class="vs">r'$-\frac{\Delta dendo}{\Delta t} (mm)$'</span>)</span>
-<span id="cb6-8"><a href="#cb6-8"></a></span>
-<span id="cb6-9"><a href="#cb6-9"></a>ax[<span class="dv">0</span>].axhline(<span class="dv">0</span>, c<span class="op">=</span><span class="st">'black'</span>, ls<span class="op">=</span><span class="st">'--'</span>)</span>
-<span id="cb6-10"><a href="#cb6-10"></a>ax[<span class="dv">1</span>].axhline(<span class="dv">0</span>, c<span class="op">=</span><span class="st">'black'</span>, ls<span class="op">=</span><span class="st">'--'</span>)</span>
-<span id="cb6-11"><a href="#cb6-11"></a></span>
-<span id="cb6-12"><a href="#cb6-12"></a>ax[<span class="dv">1</span>].text(df.index[<span class="dv">1</span>], <span class="fl">0.037</span>, s<span class="op">=</span><span class="st">'Contracting'</span>, ha<span class="op">=</span><span class="st">'left'</span>, va<span class="op">=</span><span class="st">'bottom'</span>, fontsize<span class="op">=</span><span class="dv">12</span>)</span>
-<span id="cb6-13"><a href="#cb6-13"></a>ax[<span class="dv">1</span>].text(df.index[<span class="dv">1</span>], <span class="op">-</span><span class="fl">0.052</span>, s<span class="op">=</span><span class="st">'Expanding'</span>, ha<span class="op">=</span><span class="st">'left'</span>, va<span class="op">=</span><span class="st">'bottom'</span>, fontsize<span class="op">=</span><span class="dv">12</span>)</span>
-<span id="cb6-14"><a href="#cb6-14"></a>ax[<span class="dv">1</span>].set_ylim(<span class="op">-</span><span class="fl">0.06</span>,<span class="fl">0.06</span>)</span>
-<span id="cb6-15"><a href="#cb6-15"></a></span>
-<span id="cb6-16"><a href="#cb6-16"></a></span>
-<span id="cb6-17"><a href="#cb6-17"></a>locator <span class="op">=</span> mdates.AutoDateLocator(minticks<span class="op">=</span><span class="dv">7</span>, maxticks<span class="op">=</span><span class="dv">11</span>)</span>
-<span id="cb6-18"><a href="#cb6-18"></a>formatter <span class="op">=</span> mdates.ConciseDateFormatter(locator)</span>
-<span id="cb6-19"><a href="#cb6-19"></a>ax[<span class="dv">1</span>].xaxis.set_major_locator(locator)</span>
-<span id="cb6-20"><a href="#cb6-20"></a>ax[<span class="dv">1</span>].xaxis.set_major_formatter(formatter)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>The tree contracts as water leaves the trunk for transpiration. This usually happens during the day. Then the tree expands back at night, when there is no transpiration. This is a slow process, and there is some lag between the atmospheric conditions and the tree movement. We will quantify this lag.</p>
+<p>The first thing we will do is multiply the dendrometer data by -1, so it moves in the same direction as the solar elevation. This is just to make things more intuitive when applying cross-correlation.</p>
+<div id="c008" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:10.821394Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:10.821299Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:10.982172Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:10.981750Z&quot;}" data-execution_count="5">
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1"></a>fig, ax <span class="op">=</span> plt.subplots(<span class="dv">2</span>, <span class="dv">1</span>, sharex<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb5-2"><a href="#cb5-2"></a>ax[<span class="dv">0</span>].plot(df[<span class="st">'solar_elevation'</span>])</span>
+<span id="cb5-3"><a href="#cb5-3"></a>ax[<span class="dv">1</span>].plot(df[<span class="st">'tree'</span>] <span class="op">*</span> <span class="op">-</span><span class="dv">1</span>, c<span class="op">=</span><span class="st">'r'</span>)</span>
+<span id="cb5-4"><a href="#cb5-4"></a>ax[<span class="dv">0</span>].set_ylabel(<span class="st">'solar elevation (°)'</span>)</span>
+<span id="cb5-5"><a href="#cb5-5"></a>ax[<span class="dv">1</span>].set_ylabel(<span class="st">'$-$dendrometer (mm)'</span>)</span>
+<span id="cb5-6"><a href="#cb5-6"></a>date_axis(ax[<span class="dv">1</span>])</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="lags_TA_files/figure-html/cell-7-output-1.png" class="img-fluid figure-img"></p>
+<p><img src="lags_TA_files/figure-html/cell-6-output-1.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
 </div>
 </div>
-<p>Now the time series is stationary but the results are a bit noisy. That is because there is some noise in the original signal that are more apparent after computing the differences. If we want a smoother derivative, we need to apply smoothing to the sata before. A practical solution is using the <code>scipy.signal.savgol_filter()</code> which has a derivative argument. By default, <code>deriv=0</code> so we don’t get the derivative. But we can change it to whatever derivative order we want. We want the first derivative so we will use <code>deriv=1</code>. That way we get both smoothing and derivative using one function.</p>
-<div id="cell-12" class="cell" data-execution_count="7">
-<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1"></a>df[<span class="st">'tree_der'</span>] <span class="op">=</span> savgol_filter(df[<span class="st">'tree'</span>], <span class="dv">24</span>, <span class="dv">3</span>, deriv<span class="op">=</span><span class="dv">1</span>)<span class="op">*-</span><span class="dv">1</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>The dendrometer gives us the tree’s circumference, but in this case we care more about its rate of change: is the tree expanding or contracting? How fast is it moving?</p>
+<p>We can answer these questions by computing the derivative of the dendrometer. A simple way to get a derivative from a time series is to compute the differences, as we learned before, using the function <code>.diff()</code>. Another thing worth mentioning is that the original time series is not stationary, and as we learned, differencing can help make it stationary.</p>
+<div id="c010" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:10.983683Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:10.983591Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:10.987174Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:10.986687Z&quot;}" data-execution_count="6">
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1"></a>df[<span class="st">'tree_diff'</span>] <span class="op">=</span> df[<span class="st">'tree'</span>].diff()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<div id="cell-13" class="cell" data-execution_count="8">
-<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1"></a>fig, ax <span class="op">=</span> plt.subplots(<span class="dv">2</span>,<span class="dv">1</span>, sharex<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb8-2"><a href="#cb8-2"></a></span>
-<span id="cb8-3"><a href="#cb8-3"></a>ax[<span class="dv">0</span>].plot(df[<span class="st">'solar_elevation'</span>])</span>
-<span id="cb8-4"><a href="#cb8-4"></a>ax[<span class="dv">1</span>].plot(df[<span class="st">'tree_der'</span>], c<span class="op">=</span><span class="st">'r'</span>)</span>
-<span id="cb8-5"><a href="#cb8-5"></a></span>
-<span id="cb8-6"><a href="#cb8-6"></a>ax[<span class="dv">0</span>].set_ylabel(<span class="st">'solar elevation (°)'</span>)</span>
-<span id="cb8-7"><a href="#cb8-7"></a>ax[<span class="dv">1</span>].set_ylabel(<span class="vs">r'$-\frac{\Delta dendo}{\Delta t} (mm)$'</span>)</span>
-<span id="cb8-8"><a href="#cb8-8"></a></span>
-<span id="cb8-9"><a href="#cb8-9"></a>ax[<span class="dv">0</span>].axhline(<span class="dv">0</span>, c<span class="op">=</span><span class="st">'black'</span>, ls<span class="op">=</span><span class="st">'--'</span>)</span>
-<span id="cb8-10"><a href="#cb8-10"></a>ax[<span class="dv">1</span>].axhline(<span class="dv">0</span>, c<span class="op">=</span><span class="st">'black'</span>, ls<span class="op">=</span><span class="st">'--'</span>)</span>
-<span id="cb8-11"><a href="#cb8-11"></a></span>
-<span id="cb8-12"><a href="#cb8-12"></a>ax[<span class="dv">1</span>].text(df.index[<span class="dv">1</span>], <span class="fl">0.018</span>, s<span class="op">=</span><span class="st">'Contracting'</span>, ha<span class="op">=</span><span class="st">'left'</span>, va<span class="op">=</span><span class="st">'bottom'</span>, fontsize<span class="op">=</span><span class="dv">12</span>)</span>
-<span id="cb8-13"><a href="#cb8-13"></a>ax[<span class="dv">1</span>].text(df.index[<span class="dv">1</span>], <span class="op">-</span><span class="fl">0.022</span>, s<span class="op">=</span><span class="st">'Expanding'</span>, ha<span class="op">=</span><span class="st">'left'</span>, va<span class="op">=</span><span class="st">'bottom'</span>, fontsize<span class="op">=</span><span class="dv">12</span>)</span>
-<span id="cb8-14"><a href="#cb8-14"></a>ax[<span class="dv">1</span>].set_ylim(<span class="op">-</span><span class="fl">0.025</span>,<span class="fl">0.025</span>)</span>
-<span id="cb8-15"><a href="#cb8-15"></a></span>
-<span id="cb8-16"><a href="#cb8-16"></a>locator <span class="op">=</span> mdates.AutoDateLocator(minticks<span class="op">=</span><span class="dv">7</span>, maxticks<span class="op">=</span><span class="dv">11</span>)</span>
-<span id="cb8-17"><a href="#cb8-17"></a>formatter <span class="op">=</span> mdates.ConciseDateFormatter(locator)</span>
-<span id="cb8-18"><a href="#cb8-18"></a>ax[<span class="dv">1</span>].xaxis.set_major_locator(locator)</span>
-<span id="cb8-19"><a href="#cb8-19"></a>ax[<span class="dv">1</span>].xaxis.set_major_formatter(formatter)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div id="c011" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:10.988360Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:10.988276Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:11.087491Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:11.087107Z&quot;}" data-execution_count="7">
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1"></a>fig, ax <span class="op">=</span> plt.subplots(<span class="dv">2</span>, <span class="dv">1</span>, sharex<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb7-2"><a href="#cb7-2"></a>ax[<span class="dv">0</span>].plot(df[<span class="st">'solar_elevation'</span>])</span>
+<span id="cb7-3"><a href="#cb7-3"></a>ax[<span class="dv">1</span>].plot(<span class="op">-</span><span class="dv">1</span> <span class="op">*</span> df[<span class="st">'tree_diff'</span>], c<span class="op">=</span><span class="st">'r'</span>)</span>
+<span id="cb7-4"><a href="#cb7-4"></a>ax[<span class="dv">0</span>].set_ylabel(<span class="st">'solar elevation (°)'</span>)</span>
+<span id="cb7-5"><a href="#cb7-5"></a>ax[<span class="dv">1</span>].set_ylabel(<span class="st">'$-</span><span class="ch">\\</span><span class="st">Delta$dendro (mm)'</span>)</span>
+<span id="cb7-6"><a href="#cb7-6"></a>ax[<span class="dv">0</span>].axhline(<span class="dv">0</span>, c<span class="op">=</span><span class="st">'black'</span>, ls<span class="op">=</span><span class="st">'--'</span>)</span>
+<span id="cb7-7"><a href="#cb7-7"></a>ax[<span class="dv">1</span>].axhline(<span class="dv">0</span>, c<span class="op">=</span><span class="st">'black'</span>, ls<span class="op">=</span><span class="st">'--'</span>)</span>
+<span id="cb7-8"><a href="#cb7-8"></a>ax[<span class="dv">1</span>].text(df.index[<span class="dv">1</span>], <span class="fl">0.037</span>, s<span class="op">=</span><span class="st">'contracting'</span>, ha<span class="op">=</span><span class="st">'left'</span>, va<span class="op">=</span><span class="st">'bottom'</span>, fontsize<span class="op">=</span><span class="dv">12</span>)</span>
+<span id="cb7-9"><a href="#cb7-9"></a>ax[<span class="dv">1</span>].text(df.index[<span class="dv">1</span>], <span class="op">-</span><span class="fl">0.052</span>, s<span class="op">=</span><span class="st">'expanding'</span>, ha<span class="op">=</span><span class="st">'left'</span>, va<span class="op">=</span><span class="st">'bottom'</span>, fontsize<span class="op">=</span><span class="dv">12</span>)</span>
+<span id="cb7-10"><a href="#cb7-10"></a>ax[<span class="dv">1</span>].set_ylim(<span class="op">-</span><span class="fl">0.06</span>, <span class="fl">0.06</span>)</span>
+<span id="cb7-11"><a href="#cb7-11"></a>date_axis(ax[<span class="dv">1</span>])</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="lags_TA_files/figure-html/cell-9-output-1.png" class="img-fluid figure-img"></p>
+<p><img src="lags_TA_files/figure-html/cell-8-output-1.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
 </div>
 </div>
-<p>Now the signal is nice and smooth.<br>
-The next thing we want to do is apply standardization as the values of the two time series are very different.</p>
-<div id="cell-15" class="cell" data-execution_count="9">
-<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1"></a><span class="co"># creating a new standardized df</span></span>
-<span id="cb9-2"><a href="#cb9-2"></a>df_z <span class="op">=</span> (df <span class="op">-</span> df.mean())<span class="op">/</span>df.std()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Now the time series is stationary, but it’s a bit noisy. Differencing amplifies the noise that was already in the original signal. If we want a smoother derivative, we need to smooth the data first.</p>
+<p>A practical solution is <code>scipy.signal.savgol_filter()</code>, which has a derivative argument. By default <code>deriv=0</code>, so we don’t get a derivative, but we can ask for any derivative order we want. We want the first derivative, so we use <code>deriv=1</code>. That way we get both smoothing and the derivative from one function.</p>
+<p>Two details:</p>
+<ul>
+<li>we use a window of 25 points (12.5 hours), an odd number, so that the window is centered on each point;</li>
+<li>we pass <code>delta=0.5</code>, the time between samples in hours, so the derivative comes out in mm/h instead of “mm per sample”.</li>
+</ul>
+<div id="c013" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:11.088941Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:11.088848Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:11.092454Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:11.091901Z&quot;}" data-execution_count="8">
+<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1"></a>df[<span class="st">'tree_rate'</span>] <span class="op">=</span> <span class="op">-</span>savgol_filter(df[<span class="st">'tree'</span>], window_length<span class="op">=</span><span class="dv">25</span>, polyorder<span class="op">=</span><span class="dv">3</span>, deriv<span class="op">=</span><span class="dv">1</span>, delta<span class="op">=</span><span class="fl">0.5</span>)  <span class="co"># mm/h, positive = contracting</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<p>Now that we applied standardization we can plot them on the same ax.</p>
-<div id="cell-17" class="cell" data-execution_count="10">
-<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
-<span id="cb10-2"><a href="#cb10-2"></a></span>
-<span id="cb10-3"><a href="#cb10-3"></a>ax.plot(df_z[<span class="st">'solar_elevation'</span>], label<span class="op">=</span><span class="st">'solar_elevation'</span>)</span>
-<span id="cb10-4"><a href="#cb10-4"></a>ax.plot(df_z[<span class="st">'tree_der'</span>], c<span class="op">=</span><span class="st">'r'</span>, label<span class="op">=</span><span class="st">'tree_der'</span>)</span>
-<span id="cb10-5"><a href="#cb10-5"></a>ax.axhline(<span class="dv">0</span>, c<span class="op">=</span><span class="st">'black'</span>, ls<span class="op">=</span><span class="st">'--'</span>)</span>
-<span id="cb10-6"><a href="#cb10-6"></a>ax.legend()</span>
-<span id="cb10-7"><a href="#cb10-7"></a></span>
-<span id="cb10-8"><a href="#cb10-8"></a>locator <span class="op">=</span> mdates.AutoDateLocator(minticks<span class="op">=</span><span class="dv">7</span>, maxticks<span class="op">=</span><span class="dv">11</span>)</span>
-<span id="cb10-9"><a href="#cb10-9"></a>formatter <span class="op">=</span> mdates.ConciseDateFormatter(locator)</span>
-<span id="cb10-10"><a href="#cb10-10"></a>ax.xaxis.set_major_locator(locator)</span>
-<span id="cb10-11"><a href="#cb10-11"></a>ax.xaxis.set_major_formatter(formatter)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div id="c014" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:11.093659Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:11.093573Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:11.187998Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:11.187474Z&quot;}" data-execution_count="9">
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1"></a>fig, ax <span class="op">=</span> plt.subplots(<span class="dv">2</span>, <span class="dv">1</span>, sharex<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb9-2"><a href="#cb9-2"></a>ax[<span class="dv">0</span>].plot(df[<span class="st">'solar_elevation'</span>])</span>
+<span id="cb9-3"><a href="#cb9-3"></a>ax[<span class="dv">1</span>].plot(df[<span class="st">'tree_rate'</span>], c<span class="op">=</span><span class="st">'r'</span>)</span>
+<span id="cb9-4"><a href="#cb9-4"></a>ax[<span class="dv">0</span>].set_ylabel(<span class="st">'solar elevation (°)'</span>)</span>
+<span id="cb9-5"><a href="#cb9-5"></a>ax[<span class="dv">1</span>].set_ylabel(<span class="st">'$-$d(dendro)/dt (mm/h)'</span>)</span>
+<span id="cb9-6"><a href="#cb9-6"></a>ax[<span class="dv">0</span>].axhline(<span class="dv">0</span>, c<span class="op">=</span><span class="st">'black'</span>, ls<span class="op">=</span><span class="st">'--'</span>)</span>
+<span id="cb9-7"><a href="#cb9-7"></a>ax[<span class="dv">1</span>].axhline(<span class="dv">0</span>, c<span class="op">=</span><span class="st">'black'</span>, ls<span class="op">=</span><span class="st">'--'</span>)</span>
+<span id="cb9-8"><a href="#cb9-8"></a>ax[<span class="dv">1</span>].text(df.index[<span class="dv">1</span>], <span class="fl">0.036</span>, s<span class="op">=</span><span class="st">'contracting'</span>, ha<span class="op">=</span><span class="st">'left'</span>, va<span class="op">=</span><span class="st">'bottom'</span>, fontsize<span class="op">=</span><span class="dv">12</span>)</span>
+<span id="cb9-9"><a href="#cb9-9"></a>ax[<span class="dv">1</span>].text(df.index[<span class="dv">1</span>], <span class="op">-</span><span class="fl">0.044</span>, s<span class="op">=</span><span class="st">'expanding'</span>, ha<span class="op">=</span><span class="st">'left'</span>, va<span class="op">=</span><span class="st">'bottom'</span>, fontsize<span class="op">=</span><span class="dv">12</span>)</span>
+<span id="cb9-10"><a href="#cb9-10"></a>ax[<span class="dv">1</span>].set_ylim(<span class="op">-</span><span class="fl">0.05</span>, <span class="fl">0.05</span>)</span>
+<span id="cb9-11"><a href="#cb9-11"></a>date_axis(ax[<span class="dv">1</span>])</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="lags_TA_files/figure-html/cell-11-output-1.png" class="img-fluid figure-img"></p>
+<p><img src="lags_TA_files/figure-html/cell-10-output-1.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
 </div>
 </div>
-<p>Now that the data is all processed we can work on finding the lag. lets apply cross correlation.</p>
-<div id="cell-19" class="cell" data-execution_count="11">
-<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1"></a>series1 <span class="op">=</span> df_z[<span class="st">'solar_elevation'</span>]</span>
-<span id="cb11-2"><a href="#cb11-2"></a>series2 <span class="op">=</span> df_z[<span class="st">'tree_der'</span>]</span>
-<span id="cb11-3"><a href="#cb11-3"></a></span>
-<span id="cb11-4"><a href="#cb11-4"></a>correlation <span class="op">=</span> signal.correlate(series1, series2, mode<span class="op">=</span><span class="st">'full'</span>, method<span class="op">=</span><span class="st">'fft'</span>)</span>
-<span id="cb11-5"><a href="#cb11-5"></a>lags <span class="op">=</span> signal.correlation_lags(<span class="bu">len</span>(series1), <span class="bu">len</span>(series2))</span>
-<span id="cb11-6"><a href="#cb11-6"></a>correlation <span class="op">/=</span> (<span class="bu">len</span>(series1))</span>
-<span id="cb11-7"><a href="#cb11-7"></a></span>
-<span id="cb11-8"><a href="#cb11-8"></a>result_series <span class="op">=</span> pd.Series(correlation, index<span class="op">=</span>lags)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Now the signal is nice and smooth. The two series have very different values, so we standardize them before plotting them on the same axes.</p>
+<div id="c016" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:11.189417Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:11.189310Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:11.191878Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:11.191398Z&quot;}" data-execution_count="10">
+<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1"></a>df_z <span class="op">=</span> standardize(df)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<div id="cell-20" class="cell" data-execution_count="12">
-<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<div id="c017" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:11.193192Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:11.193101Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:11.261460Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:11.261026Z&quot;}" data-execution_count="11">
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb11-2"><a href="#cb11-2"></a>ax.plot(df_z[<span class="st">'solar_elevation'</span>], label<span class="op">=</span><span class="st">'solar elevation'</span>)</span>
+<span id="cb11-3"><a href="#cb11-3"></a>ax.plot(df_z[<span class="st">'tree_rate'</span>], c<span class="op">=</span><span class="st">'r'</span>, label<span class="op">=</span><span class="st">'contraction rate'</span>)</span>
+<span id="cb11-4"><a href="#cb11-4"></a>ax.axhline(<span class="dv">0</span>, c<span class="op">=</span><span class="st">'black'</span>, ls<span class="op">=</span><span class="st">'--'</span>)</span>
+<span id="cb11-5"><a href="#cb11-5"></a>ax.legend(frameon<span class="op">=</span><span class="va">False</span>, loc<span class="op">=</span><span class="st">'upper left'</span>, bbox_to_anchor<span class="op">=</span>(<span class="dv">1</span>, <span class="dv">1</span>))</span>
+<span id="cb11-6"><a href="#cb11-6"></a>date_axis(ax)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="lags_TA_files/figure-html/cell-12-output-1.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="cross-correlation" class="level2" data-number="48.2">
+<h2 data-number="48.2" class="anchored" data-anchor-id="cross-correlation"><span class="header-section-number">48.2</span> cross-correlation</h2>
+<p>Now that the data is processed, we can look for the lag. We use the same convention as in the lecture: <span class="math inline">X</span> is the solar elevation, <span class="math inline">Y</span> is the contraction rate, and a peak at a positive lag means that the tree lags behind the sun.</p>
+<div id="c019" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:11.262805Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:11.262713Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:11.313516Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:11.313097Z&quot;}" data-execution_count="12">
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1"></a>result_series <span class="op">=</span> ccf(df[<span class="st">'solar_elevation'</span>], df[<span class="st">'tree_rate'</span>])</span>
 <span id="cb12-2"><a href="#cb12-2"></a></span>
-<span id="cb12-3"><a href="#cb12-3"></a>ax.plot(result_series)</span>
-<span id="cb12-4"><a href="#cb12-4"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">'Lag'</span>, ylabel<span class="op">=</span><span class="st">'Correlation'</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb12-3"><a href="#cb12-3"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb12-4"><a href="#cb12-4"></a>ax.plot(result_series)</span>
+<span id="cb12-5"><a href="#cb12-5"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">'lag (points of 30 min)'</span>, ylabel<span class="op">=</span><span class="st">'cross-correlation'</span>)<span class="op">;</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
@@ -1201,24 +1219,22 @@ The next thing we want to do is apply standardization as the values of the two t
 </div>
 </div>
 </div>
-<p>We know that the tree is lagging (not the opposite) and we know that the lag cant be more than 24hrs (48 points in our case). So lets limit the plot to the relevant range.</p>
-<div id="cell-22" class="cell" data-execution_count="13">
-<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1"></a>filtered_series <span class="op">=</span> result_series[(result_series.index <span class="op">&gt;</span> <span class="op">-</span><span class="dv">48</span>) <span class="op">&amp;</span> (result_series.index <span class="op">&lt;=</span> <span class="dv">0</span>)]</span>
-<span id="cb13-2"><a href="#cb13-2"></a></span>
-<span id="cb13-3"><a href="#cb13-3"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
-<span id="cb13-4"><a href="#cb13-4"></a></span>
+<p>The data is periodic (one day = 48 points), so there are peaks every 48 points. Which one is the right one? We use what we know about the tree:</p>
+<ul>
+<li>the tree is lagging, not the opposite, so the lag must be positive;</li>
+<li>the lag can’t be more than a day (48 points).</li>
+</ul>
+<p>So let’s limit the search to the relevant range.</p>
+<div id="c021" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:11.314758Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:11.314671Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:11.370929Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:11.370541Z&quot;}" data-execution_count="13">
+<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1"></a>filtered_series <span class="op">=</span> result_series[(result_series.index <span class="op">&gt;=</span> <span class="dv">0</span>) <span class="op">&amp;</span> (result_series.index <span class="op">&lt;</span> <span class="dv">48</span>)]</span>
+<span id="cb13-2"><a href="#cb13-2"></a>max_index <span class="op">=</span> filtered_series.idxmax()</span>
+<span id="cb13-3"><a href="#cb13-3"></a></span>
+<span id="cb13-4"><a href="#cb13-4"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
 <span id="cb13-5"><a href="#cb13-5"></a>ax.plot(filtered_series)</span>
-<span id="cb13-6"><a href="#cb13-6"></a><span class="co"># ax.axvline(filtered_series.idxmax(), c='black', ls='--')</span></span>
-<span id="cb13-7"><a href="#cb13-7"></a></span>
-<span id="cb13-8"><a href="#cb13-8"></a></span>
-<span id="cb13-9"><a href="#cb13-9"></a>max_index <span class="op">=</span> filtered_series.idxmax()</span>
-<span id="cb13-10"><a href="#cb13-10"></a>ax.axvline(max_index, c<span class="op">=</span><span class="st">'black'</span>, ls<span class="op">=</span><span class="st">'--'</span>)</span>
-<span id="cb13-11"><a href="#cb13-11"></a></span>
-<span id="cb13-12"><a href="#cb13-12"></a>max_value <span class="op">=</span> filtered_series[max_index]</span>
-<span id="cb13-13"><a href="#cb13-13"></a>ax.text(max_index<span class="op">-</span><span class="dv">1</span>, <span class="fl">0.5</span>, <span class="ss">f'Lag: </span><span class="sc">{</span>max_index<span class="op">/</span><span class="dv">2</span><span class="sc">}</span><span class="ss"> hrs'</span>, ha<span class="op">=</span><span class="st">'right'</span>, va<span class="op">=</span><span class="st">'bottom'</span>)</span>
-<span id="cb13-14"><a href="#cb13-14"></a></span>
-<span id="cb13-15"><a href="#cb13-15"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">'Lag</span><span class="ch">\n</span><span class="st">(the shift of series2 required to align both signals)'</span>, ylabel<span class="op">=</span><span class="st">'Correlation'</span>)</span>
-<span id="cb13-16"><a href="#cb13-16"></a>plt.tight_layout()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb13-6"><a href="#cb13-6"></a>ax.axvline(max_index, c<span class="op">=</span><span class="st">'black'</span>, ls<span class="op">=</span><span class="st">'--'</span>)</span>
+<span id="cb13-7"><a href="#cb13-7"></a>ax.text(max_index <span class="op">+</span> <span class="dv">1</span>, <span class="fl">0.5</span>, <span class="ss">f'lag: </span><span class="sc">{</span>max_index <span class="op">/</span> <span class="dv">2</span><span class="sc">}</span><span class="ss"> h'</span>, ha<span class="op">=</span><span class="st">'left'</span>, va<span class="op">=</span><span class="st">'bottom'</span>)</span>
+<span id="cb13-8"><a href="#cb13-8"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">'lag (points of 30 min)</span><span class="ch">\n</span><span class="st">(how much later the tree does what the sun did)'</span>, ylabel<span class="op">=</span><span class="st">'cross-correlation'</span>)</span>
+<span id="cb13-9"><a href="#cb13-9"></a>plt.tight_layout()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
@@ -1227,24 +1243,18 @@ The next thing we want to do is apply standardization as the values of the two t
 </div>
 </div>
 </div>
-<p>Note that we got a lag, we can shift the data and inspect it.</p>
-<div id="cell-24" class="cell" data-execution_count="14">
-<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1"></a><span class="co"># Shift column B back by 3.5 hours</span></span>
-<span id="cb14-2"><a href="#cb14-2"></a>df_z[<span class="st">'tree_der_shifted'</span>] <span class="op">=</span> df_z[<span class="st">'tree_der'</span>].shift(<span class="bu">int</span>(max_index))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>We got a lag. Let’s shift the tree’s series back by this amount and see if the two series line up.</p>
+<div id="c023" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:11.372389Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:11.372302Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:11.374472Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:11.374033Z&quot;}" data-execution_count="14">
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1"></a><span class="co"># shift the tree back in time by max_index points (negative shift = move earlier)</span></span>
+<span id="cb14-2"><a href="#cb14-2"></a>df_z[<span class="st">'tree_rate_shifted'</span>] <span class="op">=</span> df_z[<span class="st">'tree_rate'</span>].shift(<span class="op">-</span>max_index)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<div id="cell-25" class="cell" data-execution_count="15">
+<div id="c024" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:11.375562Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:11.375483Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:11.451034Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:11.450666Z&quot;}" data-execution_count="15">
 <div class="sourceCode cell-code" id="cb15"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
-<span id="cb15-2"><a href="#cb15-2"></a></span>
-<span id="cb15-3"><a href="#cb15-3"></a>ax.plot(df_z[<span class="st">'solar_elevation'</span>], label<span class="op">=</span><span class="st">'solar_elevation'</span>)</span>
-<span id="cb15-4"><a href="#cb15-4"></a>ax.plot(df_z[<span class="st">'tree_der_shifted'</span>], c<span class="op">=</span><span class="st">'r'</span>, label<span class="op">=</span><span class="st">'tree_der_shifted'</span>)</span>
-<span id="cb15-5"><a href="#cb15-5"></a>ax.axhline(<span class="dv">0</span>, c<span class="op">=</span><span class="st">'black'</span>, ls<span class="op">=</span><span class="st">'--'</span>)</span>
-<span id="cb15-6"><a href="#cb15-6"></a>ax.legend()</span>
-<span id="cb15-7"><a href="#cb15-7"></a><span class="co"># ax.set_xlim(pd.Timestamp('2018-07-30'), pd.Timestamp('2018-08-01'))</span></span>
-<span id="cb15-8"><a href="#cb15-8"></a></span>
-<span id="cb15-9"><a href="#cb15-9"></a>locator <span class="op">=</span> mdates.AutoDateLocator(minticks<span class="op">=</span><span class="dv">7</span>, maxticks<span class="op">=</span><span class="dv">11</span>)</span>
-<span id="cb15-10"><a href="#cb15-10"></a>formatter <span class="op">=</span> mdates.ConciseDateFormatter(locator)</span>
-<span id="cb15-11"><a href="#cb15-11"></a>ax.xaxis.set_major_locator(locator)</span>
-<span id="cb15-12"><a href="#cb15-12"></a>ax.xaxis.set_major_formatter(formatter)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb15-2"><a href="#cb15-2"></a>ax.plot(df_z[<span class="st">'solar_elevation'</span>], label<span class="op">=</span><span class="st">'solar elevation'</span>)</span>
+<span id="cb15-3"><a href="#cb15-3"></a>ax.plot(df_z[<span class="st">'tree_rate_shifted'</span>], c<span class="op">=</span><span class="st">'r'</span>, label<span class="op">=</span><span class="ss">f'contraction rate,</span><span class="ch">\n</span><span class="ss">shifted back by </span><span class="sc">{</span>max_index <span class="op">/</span> <span class="dv">2</span><span class="sc">}</span><span class="ss"> h'</span>)</span>
+<span id="cb15-4"><a href="#cb15-4"></a>ax.axhline(<span class="dv">0</span>, c<span class="op">=</span><span class="st">'black'</span>, ls<span class="op">=</span><span class="st">'--'</span>)</span>
+<span id="cb15-5"><a href="#cb15-5"></a>ax.legend(frameon<span class="op">=</span><span class="va">False</span>, loc<span class="op">=</span><span class="st">'upper left'</span>, bbox_to_anchor<span class="op">=</span>(<span class="dv">1</span>, <span class="dv">1</span>))</span>
+<span id="cb15-6"><a href="#cb15-6"></a>date_axis(ax)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
@@ -1253,37 +1263,84 @@ The next thing we want to do is apply standardization as the values of the two t
 </div>
 </div>
 </div>
-<p>Any thoughts of the results? Is it perfect? What is the resolution of our shift?<br>
-We can increase the resolution to get a more accurate shift by upsampling the data.</p>
-<div id="cell-27" class="cell" data-execution_count="16">
-<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1"></a>df_z_resampled <span class="op">=</span> df_z.resample(<span class="st">'T'</span>).interpolate()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</section>
+<section id="how-precise-is-this" class="level2" data-number="48.3">
+<h2 data-number="48.3" class="anchored" data-anchor-id="how-precise-is-this"><span class="header-section-number">48.3</span> how precise is this?</h2>
+<p>Any thoughts on the result? Is it perfect? What is the resolution of our lag?</p>
+<p>Since the data was sampled every 30 minutes, the lag can only be a multiple of 30 minutes. We can do a bit better by fitting a parabola through the highest point of the cross-correlation and its two neighbors, and finding the top of that parabola. If the three values are <span class="math inline">a</span> (at lag <span class="math inline">k-1</span>), <span class="math inline">b</span> (at <span class="math inline">k</span>), and <span class="math inline">c</span> (at <span class="math inline">k+1</span>), the top of the parabola is at</p>
+<p><span class="math display">
+k + \frac{1}{2}\,\frac{a - c}{a - 2b + c}.
+</span></p>
+<div id="c026" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:11.452463Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:11.452372Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:11.455693Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:11.455214Z&quot;}" data-execution_count="16">
+<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1"></a><span class="kw">def</span> refine_peak(series, k):</span>
+<span id="cb16-2"><a href="#cb16-2"></a>    <span class="co">"""sub-sample position of a peak at index k, by parabolic interpolation"""</span></span>
+<span id="cb16-3"><a href="#cb16-3"></a>    a, b, c <span class="op">=</span> series.loc[k <span class="op">-</span> <span class="dv">1</span>], series.loc[k], series.loc[k <span class="op">+</span> <span class="dv">1</span>]</span>
+<span id="cb16-4"><a href="#cb16-4"></a>    <span class="cf">return</span> k <span class="op">+</span> <span class="fl">0.5</span> <span class="op">*</span> (a <span class="op">-</span> c) <span class="op">/</span> (a <span class="op">-</span> <span class="dv">2</span> <span class="op">*</span> b <span class="op">+</span> c)</span>
+<span id="cb16-5"><a href="#cb16-5"></a></span>
+<span id="cb16-6"><a href="#cb16-6"></a>refined_lag <span class="op">=</span> refine_peak(result_series, max_index)</span>
+<span id="cb16-7"><a href="#cb16-7"></a><span class="bu">print</span>(<span class="ss">f"lag on the 30-min grid:     </span><span class="sc">{</span>max_index <span class="op">/</span> <span class="dv">2</span><span class="sc">:.2f}</span><span class="ss"> h"</span>)</span>
+<span id="cb16-8"><a href="#cb16-8"></a><span class="bu">print</span>(<span class="ss">f"lag after parabolic refine: </span><span class="sc">{</span>refined_lag <span class="op">/</span> <span class="dv">2</span><span class="sc">:.2f}</span><span class="ss"> h"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>lag on the 30-min grid:     4.00 h
+lag after parabolic refine: 3.96 h</code></pre>
 </div>
-<div id="cell-28" class="cell" data-execution_count="17">
-<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1"></a>series1 <span class="op">=</span> df_z_resampled[<span class="st">'solar_elevation'</span>]</span>
-<span id="cb17-2"><a href="#cb17-2"></a>series2 <span class="op">=</span> df_z_resampled[<span class="st">'tree_der'</span>]</span>
-<span id="cb17-3"><a href="#cb17-3"></a></span>
-<span id="cb17-4"><a href="#cb17-4"></a>correlation <span class="op">=</span> signal.correlate(series1, series2, mode<span class="op">=</span><span class="st">'full'</span>, method<span class="op">=</span><span class="st">'fft'</span>)</span>
-<span id="cb17-5"><a href="#cb17-5"></a>lags <span class="op">=</span> signal.correlation_lags(<span class="bu">len</span>(series1), <span class="bu">len</span>(series2))</span>
-<span id="cb17-6"><a href="#cb17-6"></a>correlation <span class="op">/=</span> (<span class="bu">len</span>(series1))</span>
-<span id="cb17-7"><a href="#cb17-7"></a></span>
-<span id="cb17-8"><a href="#cb17-8"></a>result_series <span class="op">=</span> pd.Series(correlation, index<span class="op">=</span>lags)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<div id="cell-29" class="cell" data-execution_count="18">
-<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1"></a>filtered_series <span class="op">=</span> result_series[(result_series.index <span class="op">&gt;</span> <span class="op">-</span><span class="dv">60</span><span class="op">*</span><span class="dv">12</span>) <span class="op">&amp;</span> (result_series.index <span class="op">&lt;</span> <span class="dv">60</span><span class="op">*</span><span class="dv">12</span>)]</span>
-<span id="cb18-2"><a href="#cb18-2"></a></span>
-<span id="cb18-3"><a href="#cb18-3"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
-<span id="cb18-4"><a href="#cb18-4"></a></span>
-<span id="cb18-5"><a href="#cb18-5"></a>ax.plot(filtered_series)</span>
-<span id="cb18-6"><a href="#cb18-6"></a><span class="co"># ax.axvline(filtered_series.idxmax(), c='black', ls='--')</span></span>
-<span id="cb18-7"><a href="#cb18-7"></a></span>
-<span id="cb18-8"><a href="#cb18-8"></a></span>
-<span id="cb18-9"><a href="#cb18-9"></a>max_index <span class="op">=</span> filtered_series.idxmax()</span>
-<span id="cb18-10"><a href="#cb18-10"></a>ax.axvline(max_index, c<span class="op">=</span><span class="st">'black'</span>, ls<span class="op">=</span><span class="st">'--'</span>)</span>
-<span id="cb18-11"><a href="#cb18-11"></a></span>
-<span id="cb18-12"><a href="#cb18-12"></a>max_value <span class="op">=</span> filtered_series[max_index]</span>
-<span id="cb18-13"><a href="#cb18-13"></a>ax.text(max_index<span class="op">-</span><span class="dv">1</span>, <span class="fl">0.5</span>, <span class="ss">f'Lag: </span><span class="sc">{</span>max_index<span class="op">/</span><span class="dv">60</span><span class="sc">:.2f}</span><span class="ss"> hrs'</span>, ha<span class="op">=</span><span class="st">'right'</span>, va<span class="op">=</span><span class="st">'bottom'</span>)</span>
-<span id="cb18-14"><a href="#cb18-14"></a></span>
-<span id="cb18-15"><a href="#cb18-15"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">'Lag'</span>, ylabel<span class="op">=</span><span class="st">'Correlation'</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>The refined lag is very close to the grid value. Two remarks:</p>
+<ul>
+<li>Another way you’ll often see is to <em>upsample</em> the data (e.g., to 1-minute resolution, by interpolation) and compute the cross-correlation again. That gives a similar answer, but notice that interpolation doesn’t add any new information to the data. Both methods are just estimating where the peak is <em>between</em> the grid points.</li>
+<li>Don’t confuse resolution with accuracy. With noisy, 30-minute data, a lag of “3.96 h” is not precise to the minute. As we’ll see below, the lag changes from day to day by more than that.</li>
+</ul>
+</section>
+<section id="which-lag-are-we-measuring" class="level2" data-number="48.4">
+<h2 data-number="48.4" class="anchored" data-anchor-id="which-lag-are-we-measuring"><span class="header-section-number">48.4</span> which lag are we measuring?</h2>
+<p>We computed the lag between the sun and the tree’s <em>rate</em> of contraction. What if we had used the dendrometer itself (detrended and multiplied by -1)?</p>
+<div id="c028" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:11.457036Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:11.456958Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:11.525565Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:11.525193Z&quot;}" data-execution_count="17">
+<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1"></a>df[<span class="st">'tree_detrended'</span>] <span class="op">=</span> <span class="op">-</span>signal.detrend(df[<span class="st">'tree'</span>].values)</span>
+<span id="cb18-2"><a href="#cb18-2"></a>cc_raw <span class="op">=</span> ccf(df[<span class="st">'solar_elevation'</span>], df[<span class="st">'tree_detrended'</span>])</span>
+<span id="cb18-3"><a href="#cb18-3"></a>cc_raw <span class="op">=</span> cc_raw[(cc_raw.index <span class="op">&gt;=</span> <span class="dv">0</span>) <span class="op">&amp;</span> (cc_raw.index <span class="op">&lt;</span> <span class="dv">48</span>)]</span>
+<span id="cb18-4"><a href="#cb18-4"></a>k_raw <span class="op">=</span> cc_raw.idxmax()</span>
+<span id="cb18-5"><a href="#cb18-5"></a></span>
+<span id="cb18-6"><a href="#cb18-6"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb18-7"><a href="#cb18-7"></a>ax.plot(filtered_series, label<span class="op">=</span><span class="st">'sun vs. contraction rate'</span>)</span>
+<span id="cb18-8"><a href="#cb18-8"></a>ax.plot(cc_raw, label<span class="op">=</span><span class="st">'sun vs. $-$dendrometer (detrended)'</span>)</span>
+<span id="cb18-9"><a href="#cb18-9"></a>ax.axvline(max_index, c<span class="op">=</span><span class="st">'tab:blue'</span>, ls<span class="op">=</span><span class="st">'--'</span>)</span>
+<span id="cb18-10"><a href="#cb18-10"></a>ax.axvline(k_raw, c<span class="op">=</span><span class="st">'tab:orange'</span>, ls<span class="op">=</span><span class="st">'--'</span>)</span>
+<span id="cb18-11"><a href="#cb18-11"></a>ax.legend(frameon<span class="op">=</span><span class="va">False</span>, loc<span class="op">=</span><span class="st">'lower left'</span>)</span>
+<span id="cb18-12"><a href="#cb18-12"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">'lag (points of 30 min)'</span>, ylabel<span class="op">=</span><span class="st">'cross-correlation'</span>,</span>
+<span id="cb18-13"><a href="#cb18-13"></a>       title<span class="op">=</span><span class="ss">f'lags: </span><span class="sc">{</span>max_index <span class="op">/</span> <span class="dv">2</span><span class="sc">}</span><span class="ss"> h vs. </span><span class="sc">{</span>k_raw <span class="op">/</span> <span class="dv">2</span><span class="sc">}</span><span class="ss"> h'</span>)<span class="op">;</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="lags_TA_files/figure-html/cell-18-output-1.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>That’s a difference of 6 hours, which is exactly a quarter of a day. This is no coincidence. The derivative of a sine is a cosine, which is the same wave shifted a quarter period <em>earlier</em>:</p>
+<p><span class="math display">
+\frac{d}{dt}\sin\left(\frac{2\pi t}{P}\right) = \frac{2\pi}{P}\sin\left(\frac{2\pi}{P}\left(t + \frac{P}{4}\right)\right).
+</span></p>
+<p>So “the lag” depends on which variable you choose, and you have to think about which one answers your question:</p>
+<ul>
+<li>the <strong>contraction rate</strong> is closest to the physiology: it peaks when the tree loses water fastest, about 4 hours after solar noon, in the hot afternoon;</li>
+<li>the <strong>trunk size</strong> keeps shrinking as long as the tree loses more water than it takes up, so the trunk is thinnest only when the rate crosses zero, in the evening.</li>
+</ul>
+<p>Both numbers are correct. They answer different questions.</p>
+</section>
+<section id="hysteresis" class="level2" data-number="48.5">
+<h2 data-number="48.5" class="anchored" data-anchor-id="hysteresis"><span class="header-section-number">48.5</span> hysteresis</h2>
+<p>Let’s plot the contraction rate against the solar elevation, instead of against time. Each color is an hour of the day.</p>
+<div id="c030" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:11.527086Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:11.526986Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:11.669419Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:11.668991Z&quot;}" data-execution_count="18">
+<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1"></a>hour <span class="op">=</span> df.index.hour <span class="op">+</span> df.index.minute <span class="op">/</span> <span class="dv">60</span></span>
+<span id="cb19-2"><a href="#cb19-2"></a>fig, ax <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">13</span>, <span class="fl">5.5</span>), sharey<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb19-3"><a href="#cb19-3"></a></span>
+<span id="cb19-4"><a href="#cb19-4"></a><span class="cf">for</span> a, y, title <span class="kw">in</span> [(ax[<span class="dv">0</span>], df_z[<span class="st">'tree_rate'</span>], <span class="st">'original'</span>),</span>
+<span id="cb19-5"><a href="#cb19-5"></a>                    (ax[<span class="dv">1</span>], df_z[<span class="st">'tree_rate_shifted'</span>], <span class="ss">f'tree shifted back by </span><span class="sc">{</span>max_index <span class="op">/</span> <span class="dv">2</span><span class="sc">}</span><span class="ss"> h'</span>)]:</span>
+<span id="cb19-6"><a href="#cb19-6"></a>    a.plot(df_z[<span class="st">'solar_elevation'</span>], y, color<span class="op">=</span><span class="st">'gray'</span>, lw<span class="op">=</span><span class="fl">0.5</span>, alpha<span class="op">=</span><span class="fl">0.5</span>)</span>
+<span id="cb19-7"><a href="#cb19-7"></a>    sc <span class="op">=</span> a.scatter(df_z[<span class="st">'solar_elevation'</span>], y, c<span class="op">=</span>hour, cmap<span class="op">=</span><span class="st">'twilight_shifted'</span>, s<span class="op">=</span><span class="dv">12</span>, zorder<span class="op">=</span><span class="dv">3</span>)</span>
+<span id="cb19-8"><a href="#cb19-8"></a>    a.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">'solar elevation (standardized)'</span>, title<span class="op">=</span>title)</span>
+<span id="cb19-9"><a href="#cb19-9"></a>ax[<span class="dv">0</span>].set_ylabel(<span class="st">'contraction rate (standardized)'</span>)</span>
+<span id="cb19-10"><a href="#cb19-10"></a>fig.colorbar(sc, ax<span class="op">=</span>ax, label<span class="op">=</span><span class="st">'hour of day'</span>)<span class="op">;</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
@@ -1292,23 +1349,35 @@ We can increase the resolution to get a more accurate shift by upsampling the da
 </div>
 </div>
 </div>
-<p>Now we see that the lag is actually greater.</p>
-<div id="cell-31" class="cell" data-execution_count="19">
-<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1"></a><span class="co"># Shift column B back by 3.5 hours</span></span>
-<span id="cb19-2"><a href="#cb19-2"></a>df_z_resampled[<span class="st">'tree_der_shifted'</span>] <span class="op">=</span> df_z_resampled[<span class="st">'tree_der'</span>].shift(max_index)</span>
-<span id="cb19-3"><a href="#cb19-3"></a></span>
-<span id="cb19-4"><a href="#cb19-4"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
-<span id="cb19-5"><a href="#cb19-5"></a></span>
-<span id="cb19-6"><a href="#cb19-6"></a>ax.plot(df_z_resampled[<span class="st">'solar_elevation'</span>], label<span class="op">=</span><span class="st">'solar_elevation'</span>)</span>
-<span id="cb19-7"><a href="#cb19-7"></a>ax.plot(df_z_resampled[<span class="st">'tree_der_shifted'</span>], c<span class="op">=</span><span class="st">'r'</span>, label<span class="op">=</span><span class="st">'-3.73 shift'</span>)</span>
-<span id="cb19-8"><a href="#cb19-8"></a>ax.axhline(<span class="dv">0</span>, c<span class="op">=</span><span class="st">'black'</span>, ls<span class="op">=</span><span class="st">'--'</span>)</span>
-<span id="cb19-9"><a href="#cb19-9"></a>ax.legend()</span>
-<span id="cb19-10"><a href="#cb19-10"></a><span class="co"># ax.set_xlim(pd.Timestamp('2018-07-30'), pd.Timestamp('2018-08-01'))</span></span>
-<span id="cb19-11"><a href="#cb19-11"></a></span>
-<span id="cb19-12"><a href="#cb19-12"></a>locator <span class="op">=</span> mdates.AutoDateLocator(minticks<span class="op">=</span><span class="dv">7</span>, maxticks<span class="op">=</span><span class="dv">11</span>)</span>
-<span id="cb19-13"><a href="#cb19-13"></a>formatter <span class="op">=</span> mdates.ConciseDateFormatter(locator)</span>
-<span id="cb19-14"><a href="#cb19-14"></a>ax.xaxis.set_major_locator(locator)</span>
-<span id="cb19-15"><a href="#cb19-15"></a>ax.xaxis.set_major_formatter(formatter)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>On the left, the tree traces a loop every day. For the same solar elevation, the tree contracts much faster in the afternoon than in the morning: this is a <strong>hysteresis</strong> loop, and it’s the signature of a lag. The loops run counter-clockwise, which means the tree follows the sun, as we saw in the lecture.</p>
+<p>On the right, after shifting the tree back by the lag, most of the loop collapses onto a line. Not all of it, though. Can you think of why the nighttime part of the relationship (negative solar elevation) doesn’t follow a straight line?</p>
+</section>
+<section id="does-the-lag-change-from-day-to-day" class="level2" data-number="48.6">
+<h2 data-number="48.6" class="anchored" data-anchor-id="does-the-lag-change-from-day-to-day"><span class="header-section-number">48.6</span> does the lag change from day to day?</h2>
+<p>Let’s compute the cross-correlation in a moving window of 2 days, sliding it 6 hours at a time, and find the lag (with parabolic refinement) inside each window.</p>
+<div id="c032" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:11.670860Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:11.670765Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:11.764683Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:11.764312Z&quot;}" data-execution_count="19">
+<div class="sourceCode cell-code" id="cb20"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1"></a>window <span class="op">=</span> <span class="dv">96</span>   <span class="co"># 2 days</span></span>
+<span id="cb20-2"><a href="#cb20-2"></a>step <span class="op">=</span> <span class="dv">12</span>     <span class="co"># 6 hours</span></span>
+<span id="cb20-3"><a href="#cb20-3"></a>max_lag <span class="op">=</span> <span class="dv">24</span>  <span class="co"># 12 hours</span></span>
+<span id="cb20-4"><a href="#cb20-4"></a></span>
+<span id="cb20-5"><a href="#cb20-5"></a>rows <span class="op">=</span> []</span>
+<span id="cb20-6"><a href="#cb20-6"></a><span class="cf">for</span> start <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">0</span>, <span class="bu">len</span>(df) <span class="op">-</span> window <span class="op">+</span> <span class="dv">1</span>, step):</span>
+<span id="cb20-7"><a href="#cb20-7"></a>    chunk <span class="op">=</span> df.iloc[start:start <span class="op">+</span> window]</span>
+<span id="cb20-8"><a href="#cb20-8"></a>    cc_w <span class="op">=</span> ccf(chunk[<span class="st">'solar_elevation'</span>], chunk[<span class="st">'tree_rate'</span>])</span>
+<span id="cb20-9"><a href="#cb20-9"></a>    cc_w <span class="op">=</span> cc_w[(cc_w.index <span class="op">&gt;=</span> <span class="dv">0</span>) <span class="op">&amp;</span> (cc_w.index <span class="op">&lt;=</span> max_lag)]</span>
+<span id="cb20-10"><a href="#cb20-10"></a>    k <span class="op">=</span> cc_w.idxmax()</span>
+<span id="cb20-11"><a href="#cb20-11"></a>    lag_h <span class="op">=</span> refine_peak(cc_w, k) <span class="op">/</span> <span class="dv">2</span> <span class="cf">if</span> <span class="dv">0</span> <span class="op">&lt;</span> k <span class="op">&lt;</span> max_lag <span class="cf">else</span> k <span class="op">/</span> <span class="dv">2</span></span>
+<span id="cb20-12"><a href="#cb20-12"></a>    rows.append({<span class="st">'center'</span>: chunk.index[window <span class="op">//</span> <span class="dv">2</span>], <span class="st">'lag_h'</span>: lag_h, <span class="st">'peak_cc'</span>: cc_w.<span class="bu">max</span>()})</span>
+<span id="cb20-13"><a href="#cb20-13"></a>windowed <span class="op">=</span> pd.DataFrame(rows).set_index(<span class="st">'center'</span>)</span>
+<span id="cb20-14"><a href="#cb20-14"></a></span>
+<span id="cb20-15"><a href="#cb20-15"></a>fig, ax <span class="op">=</span> plt.subplots(<span class="dv">2</span>, <span class="dv">1</span>, sharex<span class="op">=</span><span class="va">True</span>, figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">6</span>))</span>
+<span id="cb20-16"><a href="#cb20-16"></a>ax[<span class="dv">0</span>].plot(windowed[<span class="st">'lag_h'</span>], <span class="st">'o-'</span>)</span>
+<span id="cb20-17"><a href="#cb20-17"></a>ax[<span class="dv">0</span>].axhline(refined_lag <span class="op">/</span> <span class="dv">2</span>, color<span class="op">=</span><span class="st">'black'</span>, ls<span class="op">=</span><span class="st">'--'</span>, label<span class="op">=</span><span class="st">'whole series'</span>)</span>
+<span id="cb20-18"><a href="#cb20-18"></a>ax[<span class="dv">0</span>].<span class="bu">set</span>(ylabel<span class="op">=</span><span class="st">'lag (h)'</span>)</span>
+<span id="cb20-19"><a href="#cb20-19"></a>ax[<span class="dv">0</span>].legend(frameon<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb20-20"><a href="#cb20-20"></a>ax[<span class="dv">1</span>].plot(windowed[<span class="st">'peak_cc'</span>], <span class="st">'o-'</span>, color<span class="op">=</span><span class="st">'tab:gray'</span>)</span>
+<span id="cb20-21"><a href="#cb20-21"></a>ax[<span class="dv">1</span>].<span class="bu">set</span>(ylabel<span class="op">=</span><span class="st">'peak cross-</span><span class="ch">\n</span><span class="st">correlation'</span>)</span>
+<span id="cb20-22"><a href="#cb20-22"></a>date_axis(ax[<span class="dv">1</span>])</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
@@ -1317,13 +1386,29 @@ We can increase the resolution to get a more accurate shift by upsampling the da
 </div>
 </div>
 </div>
-<section id="dynamic-time-warping-dtw" class="level1" data-number="49">
-<h1 data-number="49"><span class="header-section-number">49</span> Dynamic Time Warping (DTW)</h1>
-<p>We can apply DTW to our data to find alignments between the time series.</p>
-<div id="cell-33" class="cell" data-execution_count="20">
-<div class="sourceCode cell-code" id="cb20"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1"></a><span class="im">from</span> dtw <span class="im">import</span> <span class="op">*</span></span>
-<span id="cb20-2"><a href="#cb20-2"></a></span>
-<span id="cb20-3"><a href="#cb20-3"></a>alignment <span class="op">=</span> dtw(df_z_resampled[<span class="st">'solar_elevation'</span>], df_z_resampled[<span class="st">'tree'</span>], keep_internals<span class="op">=</span><span class="va">True</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>The lag isn’t constant: it wanders between roughly 3 and 4.5 hours over these ten days. Questions to think about:</p>
+<ul>
+<li>What could make the tree respond faster or slower? Think about the weather (temperature, vapor pressure deficit, clouds) and about how much water there is in the soil.</li>
+<li>How would you choose the window length? What happens if you use 1 day, or 4 days?</li>
+<li>The peak cross-correlation (bottom panel) zig-zags from one window to the next. Is that the tree, or is it caused by where the window edges fall (midnight vs.&nbsp;noon)? How could you check?</li>
+</ul>
+</section>
+<section id="dynamic-time-warping-dtw" class="level2" data-number="48.7">
+<h2 data-number="48.7" class="anchored" data-anchor-id="dynamic-time-warping-dtw"><span class="header-section-number">48.7</span> Dynamic Time Warping (DTW)</h2>
+<p>Windowed cross-correlation gives one lag per window. DTW gives a lag for every point. Implementation will be by using the <code>dtw-python</code> package. Install <code>dtw-python</code> in anaconda using <code>conda install conda-forge::dtw-python</code>. Documentation can be found <a href="https://dynamictimewarping.github.io/py-api/html/">here</a>.</p>
+<p>We align the standardized contraction rate (the <em>reference</em>) to the standardized solar elevation (the <em>query</em>). With this order, <code>index2 - index1</code> along the path is the lag of the tree, with the same sign convention as before.</p>
+<p>We also add a constraint, as we learned in the lecture: the tree can only respond <em>after</em> the sun (lag <span class="math inline">\geq 0</span>), and not more than 8 hours later (16 points).</p>
+<div id="c034" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:11.766011Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:11.765915Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:11.784658Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:11.784119Z&quot;}" data-execution_count="20">
+<div class="sourceCode cell-code" id="cb21"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1"></a><span class="im">from</span> dtw <span class="im">import</span> dtw</span>
+<span id="cb21-2"><a href="#cb21-2"></a></span>
+<span id="cb21-3"><a href="#cb21-3"></a>x <span class="op">=</span> standardize(df[<span class="st">'solar_elevation'</span>].values)</span>
+<span id="cb21-4"><a href="#cb21-4"></a>y <span class="op">=</span> standardize(df[<span class="st">'tree_rate'</span>].values)</span>
+<span id="cb21-5"><a href="#cb21-5"></a></span>
+<span id="cb21-6"><a href="#cb21-6"></a><span class="kw">def</span> causal_window(iw, jw, query_size, reference_size, max_lag<span class="op">=</span><span class="dv">16</span>):</span>
+<span id="cb21-7"><a href="#cb21-7"></a>    <span class="cf">return</span> (jw <span class="op">-</span> iw <span class="op">&gt;=</span> <span class="dv">0</span>) <span class="op">&amp;</span> (jw <span class="op">-</span> iw <span class="op">&lt;=</span> max_lag)</span>
+<span id="cb21-8"><a href="#cb21-8"></a></span>
+<span id="cb21-9"><a href="#cb21-9"></a>alignment_free <span class="op">=</span> dtw(x, y, keep_internals<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb21-10"><a href="#cb21-10"></a>alignment <span class="op">=</span> dtw(x, y, keep_internals<span class="op">=</span><span class="va">True</span>, window_type<span class="op">=</span>causal_window)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Importing the dtw module. When using in academic works please cite:
   T. Giorgino. Computing and Visualizing Dynamic Time Warping Alignments in R: The dtw Package.
@@ -1331,8 +1416,8 @@ We can increase the resolution to get a more accurate shift by upsampling the da
 </code></pre>
 </div>
 </div>
-<div id="cell-34" class="cell" data-execution_count="21">
-<div class="sourceCode cell-code" id="cb22"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1"></a>alignment.plot(<span class="st">'threeway'</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div id="c035" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:11.785872Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:11.785718Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:11.857572Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:11.857066Z&quot;}" data-execution_count="21">
+<div class="sourceCode cell-code" id="cb23"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1"></a>alignment.plot(<span class="bu">type</span><span class="op">=</span><span class="st">"twoway"</span>, offset<span class="op">=-</span><span class="dv">4</span>, match_indices<span class="op">=</span><span class="dv">150</span>)<span class="op">;</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
@@ -1341,9 +1426,18 @@ We can increase the resolution to get a more accurate shift by upsampling the da
 </div>
 </div>
 </div>
-<div id="cell-35" class="cell" data-execution_count="22">
-<div class="sourceCode cell-code" id="cb23"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1"></a><span class="co">## Align and plot with the Rabiner-Juang type VI-c unsmoothed recursion</span></span>
-<span id="cb23-2"><a href="#cb23-2"></a>alignment.plot(<span class="bu">type</span><span class="op">=</span><span class="st">"twoway"</span>, offset<span class="op">=-</span><span class="dv">3</span>, match_indices<span class="op">=</span><span class="dv">150</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div id="c036" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:11.858912Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:11.858820Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:11.937307Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:11.936869Z&quot;}" data-execution_count="22">
+<div class="sourceCode cell-code" id="cb24"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="fl">4.5</span>))</span>
+<span id="cb24-2"><a href="#cb24-2"></a><span class="cf">for</span> al, label, color <span class="kw">in</span> [(alignment_free, <span class="st">'DTW, no constraint'</span>, <span class="st">'tab:red'</span>),</span>
+<span id="cb24-3"><a href="#cb24-3"></a>                         (alignment, <span class="st">'DTW, causal 0 to 8 h'</span>, <span class="st">'tab:green'</span>)]:</span>
+<span id="cb24-4"><a href="#cb24-4"></a>    lag_h <span class="op">=</span> (al.index2 <span class="op">-</span> al.index1) <span class="op">/</span> <span class="dv">2</span></span>
+<span id="cb24-5"><a href="#cb24-5"></a>    ax.step(df.index[al.index1], lag_h, where<span class="op">=</span><span class="st">'mid'</span>, color<span class="op">=</span>color, lw<span class="op">=</span><span class="fl">1.2</span>, label<span class="op">=</span>label)</span>
+<span id="cb24-6"><a href="#cb24-6"></a>ax.plot(windowed[<span class="st">'lag_h'</span>], <span class="st">'o'</span>, color<span class="op">=</span><span class="st">'black'</span>, label<span class="op">=</span><span class="st">'windowed cross-correlation'</span>)</span>
+<span id="cb24-7"><a href="#cb24-7"></a>ax.axhline(refined_lag <span class="op">/</span> <span class="dv">2</span>, color<span class="op">=</span><span class="st">'black'</span>, ls<span class="op">=</span><span class="st">'--'</span>, lw<span class="op">=</span><span class="dv">1</span>, label<span class="op">=</span><span class="st">'whole-series cross-correlation'</span>)</span>
+<span id="cb24-8"><a href="#cb24-8"></a>ax.axhline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">'gray'</span>, lw<span class="op">=</span><span class="fl">0.5</span>)</span>
+<span id="cb24-9"><a href="#cb24-9"></a>ax.<span class="bu">set</span>(ylabel<span class="op">=</span><span class="st">'lag (h)'</span>)</span>
+<span id="cb24-10"><a href="#cb24-10"></a>ax.legend(frameon<span class="op">=</span><span class="va">False</span>, loc<span class="op">=</span><span class="st">'upper left'</span>, bbox_to_anchor<span class="op">=</span>(<span class="dv">1</span>, <span class="dv">1</span>))</span>
+<span id="cb24-11"><a href="#cb24-11"></a>date_axis(ax)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
@@ -1352,46 +1446,53 @@ We can increase the resolution to get a more accurate shift by upsampling the da
 </div>
 </div>
 </div>
-<p>As you can see it aligned the peaks pretty well. But in general, cross correlation was better for this kind of analysis.</p>
-<section id="sound-and-dtw" class="level2" data-number="49.1">
-<h2 data-number="49.1" class="anchored" data-anchor-id="sound-and-dtw"><span class="header-section-number">49.1</span> Sound and DTW</h2>
-<p>Dynamic Time Warping (DTW) excels in aligning two time series that may vary in their rhythm or speed. This characteristic makes it particularly useful in applications such as speech recognition, where the goal is to identify specific words or phrases within audio recordings, despite variations in how different speakers might pronounce them. For instance, consider the task of recognizing the word “backpack” in various sound recordings. You might have a reference recording of someone clearly saying “backpack,” which serves as your baseline. When you attempt to find occurrences of this word in recordings of other people speaking, you’ll likely encounter variations in the rhythm — some may say it faster or slower than your reference, or even separate the words - “Back pack”.</p>
-<p>DTW addresses this challenge by allowing a flexible, non-linear alignment between the time series. This flexibility enables DTW to effectively match sequences that have the same underlying patterns but are expressed over different time scales. Therefore, even if different speakers say “backpack” with varying speeds, DTW can align these variations with the reference, making it possible to accurately recognize the word across different speech rhythms.</p>
-<section id="i-like-to-eat-hummus" class="level3" data-number="49.1.1">
-<h3 data-number="49.1.1" class="anchored" data-anchor-id="i-like-to-eat-hummus"><span class="header-section-number">49.1.1</span> “I like to eat Hummus”</h3>
-<p>Thats the sentence we will work with today. We have two recordings of me saying it. In every recording I say it a bit different. We will use DTW to align the words of the two recordings and even warp the every recording to sound like the other.<br>
-Start by listening to these two files: 1. <code>hummus1.wav</code> 1. <code>hummus2.wav</code></p>
-<p>Sound files are basically time series data. So we can import them as np arrays.</p>
-<div id="cell-38" class="cell" data-execution_count="23">
-<div class="sourceCode cell-code" id="cb24"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1"></a></span>
-<span id="cb24-2"><a href="#cb24-2"></a><span class="im">from</span> scipy.io <span class="im">import</span> wavfile</span>
-<span id="cb24-3"><a href="#cb24-3"></a></span>
-<span id="cb24-4"><a href="#cb24-4"></a>samplerate, data1 <span class="op">=</span> wavfile.read(<span class="st">'hummus1.wav'</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Compare the three estimates:</p>
+<ul>
+<li>DTW agrees with the cross-correlation on the <em>typical</em> lag, but it moves around much more, because it can change the lag from one half-hour to the next. The biggest excursions happen mostly at night, when both series are flat and there’s nothing distinctive to match.</li>
+<li>Without the constraint, DTW sometimes produces a negative lag (the tree responding <em>before</em> the sun) or a lag longer than 8 hours. The constraint removes both.</li>
+<li>Remember the edge effects: at the very beginning and end the path is forced to match the first points and the last points, so the lag drops to zero there.</li>
+</ul>
+<p>DTW is very flexible, but this flexibility is a double-edged sword: it will happily explain some of the noise as “changes in the lag”. For a question like “what is the typical lag of this tree, and does it change from day to day?”, cross-correlation (whole series and windowed) is simpler and more robust. DTW shines when the timing really is stretched and compressed, as in the next example.</p>
+</section>
+<section id="sound-and-dtw" class="level2" data-number="48.8">
+<h2 data-number="48.8" class="anchored" data-anchor-id="sound-and-dtw"><span class="header-section-number">48.8</span> sound and DTW</h2>
+<p>Dynamic Time Warping (DTW) excels at aligning two time series that vary in their rhythm or speed. This makes it particularly useful in applications such as speech recognition, where the goal is to identify specific words or phrases in audio recordings, despite variations in how different speakers pronounce them. For instance, consider the task of recognizing the word “backpack” in various sound recordings. You might have a reference recording of someone clearly saying “backpack”, which serves as your baseline. When you try to find occurrences of this word in recordings of other people speaking, you’ll likely encounter variations in rhythm: some may say it faster or slower than your reference, or even separate the words, “back pack”.</p>
+<p>DTW addresses this challenge by allowing a flexible, non-linear alignment between the time series. This flexibility enables DTW to match sequences that have the same underlying pattern but are expressed on different time scales. So, even if different speakers say “backpack” at different speeds, DTW can align these variations with the reference, making it possible to recognize the word across different speech rhythms.</p>
+<section id="i-like-to-eat-hummus" class="level3" data-number="48.8.1">
+<h3 data-number="48.8.1" class="anchored" data-anchor-id="i-like-to-eat-hummus"><span class="header-section-number">48.8.1</span> “I like to eat hummus”</h3>
+<p>That’s the sentence we will work with today. We have two recordings of me saying it, and in each recording I say it a bit differently. We will use DTW to align the words of the two recordings, and even warp each recording to sound like the other.</p>
+<p>Start by listening to these two files:</p>
+<ol type="1">
+<li><code>hummus1.wav</code></li>
+<li><code>hummus2.wav</code></li>
+</ol>
+<p>Sound files are basically time series. So we can import them as numpy arrays.</p>
+<div id="c038" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:11.938761Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:11.938671Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:11.941664Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:11.941162Z&quot;}" data-execution_count="23">
+<div class="sourceCode cell-code" id="cb25"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1"></a>samplerate, data1 <span class="op">=</span> wavfile.read(<span class="st">'hummus1.wav'</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<div id="cell-39" class="cell" data-execution_count="24">
-<div class="sourceCode cell-code" id="cb25"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1"></a>samplerate</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div id="c039" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:11.942724Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:11.942623Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:11.945024Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:11.944541Z&quot;}" data-execution_count="24">
+<div class="sourceCode cell-code" id="cb26"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1"></a>samplerate</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display" data-execution_count="24">
 <pre><code>48000</code></pre>
 </div>
 </div>
-<p>Sample rate is the number of samples per second. 48kHz is a standard sample rate for audio files.</p>
-<div id="cell-41" class="cell" data-execution_count="25">
-<div class="sourceCode cell-code" id="cb27"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1"></a>data1.shape</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>The sample rate is the number of samples per second. 48 kHz is a standard sample rate for audio files.</p>
+<div id="c041" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:11.946179Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:11.946100Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:11.947922Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:11.947573Z&quot;}" data-execution_count="25">
+<div class="sourceCode cell-code" id="cb28"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1"></a>data1.shape</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display" data-execution_count="25">
 <pre><code>(340992, 2)</code></pre>
 </div>
 </div>
-<p>Note that there are two channels, as the recording is stereo. We will work with only the first channel (left)</p>
-<div id="cell-43" class="cell" data-execution_count="26">
-<div class="sourceCode cell-code" id="cb29"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1"></a>length <span class="op">=</span> data1.shape[<span class="dv">0</span>] <span class="op">/</span> samplerate</span>
-<span id="cb29-2"><a href="#cb29-2"></a>time <span class="op">=</span> np.linspace(<span class="fl">0.</span>, length, data1.shape[<span class="dv">0</span>])</span>
-<span id="cb29-3"><a href="#cb29-3"></a></span>
-<span id="cb29-4"><a href="#cb29-4"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
-<span id="cb29-5"><a href="#cb29-5"></a>ax.plot(time, data1[:, <span class="dv">0</span>])</span>
-<span id="cb29-6"><a href="#cb29-6"></a>ax.set_xlabel(<span class="st">"Time [s]"</span>)</span>
-<span id="cb29-7"><a href="#cb29-7"></a>ax.set_ylabel(<span class="st">"Amplitude"</span>)</span>
-<span id="cb29-8"><a href="#cb29-8"></a></span>
-<span id="cb29-9"><a href="#cb29-9"></a>plt.tight_layout()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Note that there are two channels, because the recording is stereo. We will work only with the first (left) channel.</p>
+<div id="c043" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:11.949096Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:11.949023Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:12.049336Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:12.048911Z&quot;}" data-execution_count="26">
+<div class="sourceCode cell-code" id="cb30"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1"></a>length <span class="op">=</span> data1.shape[<span class="dv">0</span>] <span class="op">/</span> samplerate</span>
+<span id="cb30-2"><a href="#cb30-2"></a>time <span class="op">=</span> np.linspace(<span class="fl">0.</span>, length, data1.shape[<span class="dv">0</span>])</span>
+<span id="cb30-3"><a href="#cb30-3"></a></span>
+<span id="cb30-4"><a href="#cb30-4"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb30-5"><a href="#cb30-5"></a>ax.plot(time, data1[:, <span class="dv">0</span>])</span>
+<span id="cb30-6"><a href="#cb30-6"></a>ax.set_xlabel(<span class="st">"time (s)"</span>)</span>
+<span id="cb30-7"><a href="#cb30-7"></a>ax.set_ylabel(<span class="st">"amplitude"</span>)</span>
+<span id="cb30-8"><a href="#cb30-8"></a>plt.tight_layout()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
@@ -1400,27 +1501,25 @@ Start by listening to these two files: 1. <code>hummus1.wav</code> 1. <code>humm
 </div>
 </div>
 </div>
-<p>Now lets import the second recording</p>
-<div id="cell-45" class="cell" data-execution_count="27">
-<div class="sourceCode cell-code" id="cb30"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1"></a>samplerate, data2 <span class="op">=</span> wavfile.read(<span class="st">'hummus2.wav'</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Now let’s import the second recording.</p>
+<div id="c045" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:12.050734Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:12.050640Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:12.053646Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:12.053302Z&quot;}" data-execution_count="27">
+<div class="sourceCode cell-code" id="cb31"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1"></a>samplerate, data2 <span class="op">=</span> wavfile.read(<span class="st">'hummus2.wav'</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<p>As you can see above these time series are huge, 7 seconds of data translate to 336,000 data points (and thats only one channel). In order to speed up computation time we will resample the data so make the series smaller. <strong>Note, this wil drastically reduce the audio quality</strong></p>
-<div id="cell-47" class="cell" data-execution_count="28">
-<div class="sourceCode cell-code" id="cb31"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1"></a>resample_factor <span class="op">=</span> <span class="dv">64</span></span>
-<span id="cb31-2"><a href="#cb31-2"></a>hummus1 <span class="op">=</span> data1[:, <span class="dv">0</span>]</span>
-<span id="cb31-3"><a href="#cb31-3"></a>hummus2 <span class="op">=</span> data2[:, <span class="dv">0</span>]</span>
-<span id="cb31-4"><a href="#cb31-4"></a>hummus1_rs <span class="op">=</span> signal.resample(hummus1, <span class="bu">int</span>(<span class="bu">len</span>(hummus1)<span class="op">/</span>resample_factor))</span>
-<span id="cb31-5"><a href="#cb31-5"></a>hummus2_rs <span class="op">=</span> signal.resample(hummus2, <span class="bu">int</span>(<span class="bu">len</span>(hummus2)<span class="op">/</span>resample_factor))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>As you can see above, these time series are huge: 7 seconds of audio are 336,000 data points (and that’s only one channel). To speed up the computation, we will resample the data to make the series shorter. <strong>Note: this will drastically reduce the audio quality.</strong></p>
+<div id="c047" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:12.055108Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:12.055034Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:12.070531Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:12.070048Z&quot;}" data-execution_count="28">
+<div class="sourceCode cell-code" id="cb32"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1"></a>resample_factor <span class="op">=</span> <span class="dv">64</span></span>
+<span id="cb32-2"><a href="#cb32-2"></a>hummus1 <span class="op">=</span> data1[:, <span class="dv">0</span>]</span>
+<span id="cb32-3"><a href="#cb32-3"></a>hummus2 <span class="op">=</span> data2[:, <span class="dv">0</span>]</span>
+<span id="cb32-4"><a href="#cb32-4"></a>hummus1_rs <span class="op">=</span> signal.resample(hummus1, <span class="bu">int</span>(<span class="bu">len</span>(hummus1) <span class="op">/</span> resample_factor))</span>
+<span id="cb32-5"><a href="#cb32-5"></a>hummus2_rs <span class="op">=</span> signal.resample(hummus2, <span class="bu">int</span>(<span class="bu">len</span>(hummus2) <span class="op">/</span> resample_factor))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<div id="cell-48" class="cell" data-execution_count="29">
-<div class="sourceCode cell-code" id="cb32"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1"></a>fig, ax <span class="op">=</span> plt.subplots(<span class="dv">2</span>,<span class="dv">1</span>, sharex<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb32-2"><a href="#cb32-2"></a>ax[<span class="dv">0</span>].plot(hummus1_rs)</span>
-<span id="cb32-3"><a href="#cb32-3"></a>ax[<span class="dv">1</span>].plot(hummus2_rs)</span>
-<span id="cb32-4"><a href="#cb32-4"></a></span>
-<span id="cb32-5"><a href="#cb32-5"></a>ax[<span class="dv">1</span>].<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">'samples'</span>, ylabel<span class="op">=</span><span class="st">'amplitude'</span>)</span>
-<span id="cb32-6"><a href="#cb32-6"></a>ax[<span class="dv">0</span>].<span class="bu">set</span>( ylabel<span class="op">=</span><span class="st">'amplitude'</span>)</span>
-<span id="cb32-7"><a href="#cb32-7"></a></span>
-<span id="cb32-8"><a href="#cb32-8"></a>plt.tight_layout()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div id="c048" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:12.072023Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:12.071934Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:12.154324Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:12.153888Z&quot;}" data-execution_count="29">
+<div class="sourceCode cell-code" id="cb33"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1"></a>fig, ax <span class="op">=</span> plt.subplots(<span class="dv">2</span>, <span class="dv">1</span>, sharex<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb33-2"><a href="#cb33-2"></a>ax[<span class="dv">0</span>].plot(hummus1_rs)</span>
+<span id="cb33-3"><a href="#cb33-3"></a>ax[<span class="dv">1</span>].plot(hummus2_rs)</span>
+<span id="cb33-4"><a href="#cb33-4"></a>ax[<span class="dv">1</span>].<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">'samples'</span>, ylabel<span class="op">=</span><span class="st">'amplitude'</span>)</span>
+<span id="cb33-5"><a href="#cb33-5"></a>ax[<span class="dv">0</span>].<span class="bu">set</span>(ylabel<span class="op">=</span><span class="st">'amplitude'</span>)</span>
+<span id="cb33-6"><a href="#cb33-6"></a>plt.tight_layout()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
@@ -1429,17 +1528,13 @@ Start by listening to these two files: 1. <code>hummus1.wav</code> 1. <code>humm
 </div>
 </div>
 </div>
-<p>Implementation of DTW will be by using the dtw-python package. Install dtw-python in anaconda using <code>conda install conda-forge::dtw-python</code><br>
-Documentation can be found <a href="https://dynamictimewarping.github.io/py-api/html/">here</a></p>
-<div id="cell-50" class="cell" data-execution_count="30">
-<div class="sourceCode cell-code" id="cb33"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1"></a><span class="im">from</span> dtw <span class="im">import</span> <span class="op">*</span></span>
-<span id="cb33-2"><a href="#cb33-2"></a></span>
-<span id="cb33-3"><a href="#cb33-3"></a><span class="co"># aligning the two time series</span></span>
-<span id="cb33-4"><a href="#cb33-4"></a>alignment <span class="op">=</span> dtw(hummus1_rs, hummus2_rs, keep_internals<span class="op">=</span><span class="va">True</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div id="c049" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:12.155514Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:12.155427Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:13.279013Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:13.278471Z&quot;}" data-execution_count="30">
+<div class="sourceCode cell-code" id="cb34"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb34-1"><a href="#cb34-1"></a><span class="co"># aligning the two time series</span></span>
+<span id="cb34-2"><a href="#cb34-2"></a>alignment <span class="op">=</span> dtw(hummus1_rs, hummus2_rs, keep_internals<span class="op">=</span><span class="va">True</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<p>The package has built in functions for plotting the results.</p>
-<div id="cell-52" class="cell" data-execution_count="31">
-<div class="sourceCode cell-code" id="cb34"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb34-1"><a href="#cb34-1"></a>alignment.plot(<span class="st">'threeway'</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>The package has built-in functions for plotting the results.</p>
+<div id="c051" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:13.280652Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:13.280561Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:13.379290Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:13.378827Z&quot;}" data-execution_count="31">
+<div class="sourceCode cell-code" id="cb35"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb35-1"><a href="#cb35-1"></a>alignment.plot(<span class="st">'threeway'</span>)<span class="op">;</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
@@ -1448,9 +1543,8 @@ Documentation can be found <a href="https://dynamictimewarping.github.io/py-api/
 </div>
 </div>
 </div>
-<div id="cell-53" class="cell" data-execution_count="32">
-<div class="sourceCode cell-code" id="cb35"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb35-1"><a href="#cb35-1"></a><span class="co">## Align and plot with the Rabiner-Juang type VI-c unsmoothed recursion</span></span>
-<span id="cb35-2"><a href="#cb35-2"></a>alignment.plot(<span class="bu">type</span><span class="op">=</span><span class="st">"twoway"</span>, offset<span class="op">=-</span><span class="dv">30000</span>, match_indices<span class="op">=</span><span class="dv">150</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div id="c052" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:13.380546Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:13.380454Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:13.474927Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:13.474493Z&quot;}" data-execution_count="32">
+<div class="sourceCode cell-code" id="cb36"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb36-1"><a href="#cb36-1"></a>alignment.plot(<span class="bu">type</span><span class="op">=</span><span class="st">"twoway"</span>, offset<span class="op">=-</span><span class="dv">30000</span>, match_indices<span class="op">=</span><span class="dv">150</span>)<span class="op">;</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
@@ -1459,88 +1553,74 @@ Documentation can be found <a href="https://dynamictimewarping.github.io/py-api/
 </div>
 </div>
 </div>
-<p>In the few cells below we warp each recording to match the rhythm of the other recording.<br>
-first we get the warped index. If we are warping A to match the rhythm of B, then the <code>warped_index</code> will be an array in the length of B where each position has the matching index of A.</p>
-<div id="cell-55" class="cell" data-execution_count="33">
-<div class="sourceCode cell-code" id="cb36"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb36-1"><a href="#cb36-1"></a>hummus1_warped_index <span class="op">=</span> warp(alignment,index_reference<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb36-2"><a href="#cb36-2"></a>hummus2_warped_index <span class="op">=</span> warp(alignment,index_reference<span class="op">=</span><span class="va">True</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>In the few cells below we warp each recording to match the rhythm of the other recording. First we get the warped index. If we are warping A to match the rhythm of B, then <code>warped_index</code> will be an array with the length of B, where each position holds the matching index of A.</p>
+<div id="c054" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:13.476298Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:13.476201Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:13.479158Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:13.478673Z&quot;}" data-execution_count="33">
+<div class="sourceCode cell-code" id="cb37"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb37-1"><a href="#cb37-1"></a><span class="im">from</span> dtw <span class="im">import</span> warp</span>
+<span id="cb37-2"><a href="#cb37-2"></a>hummus1_warped_index <span class="op">=</span> warp(alignment, index_reference<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb37-3"><a href="#cb37-3"></a>hummus2_warped_index <span class="op">=</span> warp(alignment, index_reference<span class="op">=</span><span class="va">True</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<div id="cell-56" class="cell" data-execution_count="34">
-<div class="sourceCode cell-code" id="cb37"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb37-1"><a href="#cb37-1"></a>hummus1_warped_index</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div id="c055" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:13.480202Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:13.480112Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:13.482259Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:13.481838Z&quot;}" data-execution_count="34">
+<div class="sourceCode cell-code" id="cb38"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb38-1"><a href="#cb38-1"></a>hummus1_warped_index</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display" data-execution_count="34">
-<pre><code>array([   0,    0,    0, ..., 5325, 5326, 5327])</code></pre>
+<pre><code>array([   0,    0,    0, ..., 5326, 5327, 5327], shape=(8432,))</code></pre>
 </div>
 </div>
-<div id="cell-57" class="cell" data-execution_count="35">
-<div class="sourceCode cell-code" id="cb39"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb39-1"><a href="#cb39-1"></a><span class="bu">len</span>(hummus1_warped_index)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div id="c056" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:13.483225Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:13.483141Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:13.484882Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:13.484508Z&quot;}" data-execution_count="35">
+<div class="sourceCode cell-code" id="cb40"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb40-1"><a href="#cb40-1"></a><span class="bu">len</span>(hummus1_warped_index)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display" data-execution_count="35">
-<pre><code>8431</code></pre>
+<pre><code>8432</code></pre>
 </div>
 </div>
-<p>Below is a function for upsampling as we want to go back to the original sample rate so we can hear back the warped recording.</p>
-<div id="cell-59" class="cell" data-execution_count="36">
-<div class="sourceCode cell-code" id="cb41"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb41-1"><a href="#cb41-1"></a><span class="kw">def</span> upsampling(array, factor):</span>
-<span id="cb41-2"><a href="#cb41-2"></a>    <span class="co"># initialize the upsampled array with NaNs</span></span>
-<span id="cb41-3"><a href="#cb41-3"></a>    us <span class="op">=</span> np.full(<span class="bu">int</span>(<span class="bu">len</span>(array) <span class="op">*</span> factor), np.nan)</span>
-<span id="cb41-4"><a href="#cb41-4"></a>    <span class="co"># assign original array values to their new positions</span></span>
-<span id="cb41-5"><a href="#cb41-5"></a>    us[::factor] <span class="op">=</span> array<span class="op">*</span>factor</span>
-<span id="cb41-6"><a href="#cb41-6"></a>    <span class="co"># find indices of the NaNs and the non-NaNs (original values)</span></span>
-<span id="cb41-7"><a href="#cb41-7"></a>    nans <span class="op">=</span> np.isnan(us)</span>
-<span id="cb41-8"><a href="#cb41-8"></a>    non_nans <span class="op">=</span> <span class="op">~</span>nans</span>
-<span id="cb41-9"><a href="#cb41-9"></a>    <span class="co"># interpolate using np.interp</span></span>
-<span id="cb41-10"><a href="#cb41-10"></a>    <span class="co"># for x-coordinates, use np.arange(len(us)) for full array</span></span>
-<span id="cb41-11"><a href="#cb41-11"></a>    <span class="co"># for xp-coordinates (where we have actual values), use the non-NaN indices</span></span>
-<span id="cb41-12"><a href="#cb41-12"></a>    <span class="co"># for fp-coordinates (actual values to interpolate), use the non-NaN values in us</span></span>
-<span id="cb41-13"><a href="#cb41-13"></a>    us[nans] <span class="op">=</span> np.interp(np.flatnonzero(nans), np.flatnonzero(non_nans), us[non_nans])</span>
-<span id="cb41-14"><a href="#cb41-14"></a>    <span class="cf">return</span> us.astype(<span class="bu">int</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Below is a function for upsampling, because we want to go back to the original sample rate so that we can listen to the warped recording.</p>
+<div id="c058" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:13.485909Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:13.485843Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:13.487992Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:13.487633Z&quot;}" data-execution_count="36">
+<div class="sourceCode cell-code" id="cb42"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb42-1"><a href="#cb42-1"></a><span class="kw">def</span> upsampling(array, factor):</span>
+<span id="cb42-2"><a href="#cb42-2"></a>    <span class="co"># initialize the upsampled array with NaNs</span></span>
+<span id="cb42-3"><a href="#cb42-3"></a>    us <span class="op">=</span> np.full(<span class="bu">int</span>(<span class="bu">len</span>(array) <span class="op">*</span> factor), np.nan)</span>
+<span id="cb42-4"><a href="#cb42-4"></a>    <span class="co"># assign the original values (which are indices, so they are scaled too) to their new positions</span></span>
+<span id="cb42-5"><a href="#cb42-5"></a>    us[::factor] <span class="op">=</span> array <span class="op">*</span> factor</span>
+<span id="cb42-6"><a href="#cb42-6"></a>    <span class="co"># find the NaNs and the non-NaNs (original values)</span></span>
+<span id="cb42-7"><a href="#cb42-7"></a>    nans <span class="op">=</span> np.isnan(us)</span>
+<span id="cb42-8"><a href="#cb42-8"></a>    non_nans <span class="op">=</span> <span class="op">~</span>nans</span>
+<span id="cb42-9"><a href="#cb42-9"></a>    <span class="co"># fill the NaNs by linear interpolation between the known values</span></span>
+<span id="cb42-10"><a href="#cb42-10"></a>    us[nans] <span class="op">=</span> np.interp(np.flatnonzero(nans), np.flatnonzero(non_nans), us[non_nans])</span>
+<span id="cb42-11"><a href="#cb42-11"></a>    <span class="cf">return</span> us.astype(<span class="bu">int</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<div id="cell-60" class="cell" data-execution_count="37">
-<div class="sourceCode cell-code" id="cb42"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb42-1"><a href="#cb42-1"></a>hummus1_warped_index_us <span class="op">=</span> upsampling(hummus1_warped_index, resample_factor)</span>
-<span id="cb42-2"><a href="#cb42-2"></a>hummus2_warped_index_us <span class="op">=</span> upsampling(hummus2_warped_index, resample_factor)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div id="c059" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:13.489176Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:13.489113Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:13.502223Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:13.501722Z&quot;}" data-execution_count="37">
+<div class="sourceCode cell-code" id="cb43"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb43-1"><a href="#cb43-1"></a>hummus1_warped_index_us <span class="op">=</span> upsampling(hummus1_warped_index, resample_factor)</span>
+<span id="cb43-2"><a href="#cb43-2"></a>hummus2_warped_index_us <span class="op">=</span> upsampling(hummus2_warped_index, resample_factor)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<div id="cell-61" class="cell" data-execution_count="38">
-<div class="sourceCode cell-code" id="cb43"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb43-1"><a href="#cb43-1"></a>hummus1_warped_index_us.shape</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div id="c060" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:13.503435Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:13.503364Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:13.505475Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:13.505113Z&quot;}" data-execution_count="38">
+<div class="sourceCode cell-code" id="cb44"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb44-1"><a href="#cb44-1"></a>hummus1_warped_index_us.shape</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display" data-execution_count="38">
-<pre><code>(539584,)</code></pre>
+<pre><code>(539648,)</code></pre>
 </div>
 </div>
-<p>Below, we replace the index values of <code>warped_index</code> with their corresponding amplitude values.</p>
-<div id="cell-63" class="cell" data-execution_count="39">
-<div class="sourceCode cell-code" id="cb45"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb45-1"><a href="#cb45-1"></a>hummus1_warped <span class="op">=</span> hummus1[hummus1_warped_index_us]</span>
-<span id="cb45-2"><a href="#cb45-2"></a>hummus2_warped <span class="op">=</span> hummus2[hummus2_warped_index_us]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Below, we replace the index values of the warped index with their corresponding amplitude values.</p>
+<div id="c062" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:13.506745Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:13.506683Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:13.509794Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:13.509447Z&quot;}" data-execution_count="39">
+<div class="sourceCode cell-code" id="cb46"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb46-1"><a href="#cb46-1"></a>hummus1_warped <span class="op">=</span> hummus1[hummus1_warped_index_us]</span>
+<span id="cb46-2"><a href="#cb46-2"></a>hummus2_warped <span class="op">=</span> hummus2[hummus2_warped_index_us]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<div id="cell-64" class="cell" data-execution_count="40">
-<div class="sourceCode cell-code" id="cb46"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb46-1"><a href="#cb46-1"></a>complet <span class="op">=</span> [hummus1, hummus2_warped, hummus2, hummus1_warped]</span>
-<span id="cb46-2"><a href="#cb46-2"></a>labels <span class="op">=</span> [<span class="st">'hummus1'</span>, <span class="st">'hummus2_warped'</span>, <span class="st">'hummus2'</span>, <span class="st">'hummus1_warped'</span>]</span>
-<span id="cb46-3"><a href="#cb46-3"></a></span>
-<span id="cb46-4"><a href="#cb46-4"></a>fig, ax <span class="op">=</span> plt.subplots(<span class="dv">4</span>,<span class="dv">1</span>, sharex<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb46-5"><a href="#cb46-5"></a></span>
-<span id="cb46-6"><a href="#cb46-6"></a><span class="cf">for</span> i, hummus <span class="kw">in</span> <span class="bu">enumerate</span>(complet):</span>
-<span id="cb46-7"><a href="#cb46-7"></a>    ax[i].plot(hummus)</span>
-<span id="cb46-8"><a href="#cb46-8"></a>    ax[i].set_title(labels[i])</span>
-<span id="cb46-9"><a href="#cb46-9"></a>    ax[i].set_ylabel(<span class="st">'amplitude'</span>)</span>
-<span id="cb46-10"><a href="#cb46-10"></a>    <span class="bu">print</span>()</span>
-<span id="cb46-11"><a href="#cb46-11"></a></span>
-<span id="cb46-12"><a href="#cb46-12"></a>ax[<span class="dv">3</span>].set_xlabel(<span class="st">'sample'</span>)</span>
-<span id="cb46-13"><a href="#cb46-13"></a></span>
-<span id="cb46-14"><a href="#cb46-14"></a>plt.tight_layout()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>
-
-
-</code></pre>
-</div>
+<div id="c063" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:13.511223Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:13.511153Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:13.809264Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:13.808900Z&quot;}" data-execution_count="40">
+<div class="sourceCode cell-code" id="cb47"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb47-1"><a href="#cb47-1"></a>recordings <span class="op">=</span> [hummus1, hummus2_warped, hummus2, hummus1_warped]</span>
+<span id="cb47-2"><a href="#cb47-2"></a>labels <span class="op">=</span> [<span class="st">'hummus1'</span>, <span class="st">'hummus2_warped'</span>, <span class="st">'hummus2'</span>, <span class="st">'hummus1_warped'</span>]</span>
+<span id="cb47-3"><a href="#cb47-3"></a></span>
+<span id="cb47-4"><a href="#cb47-4"></a>fig, ax <span class="op">=</span> plt.subplots(<span class="dv">4</span>, <span class="dv">1</span>, sharex<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb47-5"><a href="#cb47-5"></a><span class="cf">for</span> i, rec <span class="kw">in</span> <span class="bu">enumerate</span>(recordings):</span>
+<span id="cb47-6"><a href="#cb47-6"></a>    ax[i].plot(rec)</span>
+<span id="cb47-7"><a href="#cb47-7"></a>    ax[i].set_title(labels[i])</span>
+<span id="cb47-8"><a href="#cb47-8"></a>    ax[i].set_ylabel(<span class="st">'amplitude'</span>)</span>
+<span id="cb47-9"><a href="#cb47-9"></a>ax[<span class="dv">3</span>].set_xlabel(<span class="st">'sample'</span>)</span>
+<span id="cb47-10"><a href="#cb47-10"></a>plt.tight_layout()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="lags_TA_files/figure-html/cell-41-output-2.png" class="img-fluid figure-img"></p>
+<p><img src="lags_TA_files/figure-html/cell-41-output-1.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
 </div>
 </div>
-<p>As you can see above the DTW algorithm did a great job.<br>
-Now lets export it back to an audio file and listen. Don’t forget that we downsampled and then upsampled so the quality will be bad, <strong>but what matters now is the rhythm</strong>.</p>
-<div id="cell-66" class="cell" data-execution_count="41">
+<p>As you can see above, the DTW algorithm did a great job. Now let’s export the result back to audio files and listen. Don’t forget that we downsampled and then upsampled, so the quality will be bad, <strong>but what matters now is the rhythm</strong>.</p>
+<div id="c065" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:13.810792Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:13.810656Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:13.813650Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:13.813263Z&quot;}" data-execution_count="41">
 <div class="sourceCode cell-code" id="cb48"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb48-1"><a href="#cb48-1"></a><span class="im">from</span> scipy.io.wavfile <span class="im">import</span> write</span>
 <span id="cb48-2"><a href="#cb48-2"></a></span>
 <span id="cb48-3"><a href="#cb48-3"></a>write(<span class="st">"hummus1_warped.wav"</span>, samplerate, hummus1_warped.astype(np.int16))</span>
@@ -1548,7 +1628,6 @@ Now lets export it back to an audio file and listen. Don’t forget that we down
 </div>
 
 
-</section>
 </section>
 </section>
 

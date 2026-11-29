@@ -57,7 +57,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </style>
 
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.min.js" integrity="sha512-bLT0Qm9VnAYZDflyKcBaQ2gg0hSYNQrJ8RilYldYQ1FxQYoCLtUjuuRuZo+fjqhx/qtq/1itJ0C2ejDxltZVFg==" crossorigin="anonymous"></script><script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
 <script src="../site_libs/quarto-nav/headroom.min.js"></script>
 <script src="../site_libs/clipboard/clipboard.min.js"></script>
 <script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
@@ -135,10 +135,6 @@ document.addEventListener("DOMContentLoaded", function() {
   }, 1000); 
 });
 </script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" integrity="sha512-c3Nl8+7g4LMSTdrm621y7kf9v3SDPnhxLNhcjFJbKECVnmZHTdo+IRO05sNLTH/D3vA6u1X32ehoLC7WFVdheg==" crossorigin="anonymous"></script>
-
-<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
-<script src="https://unpkg.com/@jupyter-widgets/html-manager@*/dist/embed-amd.js" crossorigin="anonymous"></script>
 
   <script>window.backupDefine = window.define; window.define = undefined;</script><script src="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.js"></script>
   <script>document.addEventListener("DOMContentLoaded", function () {
@@ -929,8 +925,24 @@ window.Quarto = {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#the-question" id="toc-the-question" class="nav-link active" data-scroll-target="#the-question"><span class="header-section-number">46.1</span> the question</a></li>
+  <li><a href="#definition" id="toc-definition" class="nav-link" data-scroll-target="#definition"><span class="header-section-number">46.2</span> definition</a></li>
+  <li><a href="#try-it-yourself" id="toc-try-it-yourself" class="nav-link" data-scroll-target="#try-it-yourself"><span class="header-section-number">46.3</span> try it yourself</a></li>
+  <li><a href="#which-peak-periodic-signals" id="toc-which-peak-periodic-signals" class="nav-link" data-scroll-target="#which-peak-periodic-signals"><span class="header-section-number">46.4</span> which peak? periodic signals</a></li>
+  <li><a href="#a-lag-is-a-phase-shift" id="toc-a-lag-is-a-phase-shift" class="nav-link" data-scroll-target="#a-lag-is-a-phase-shift"><span class="header-section-number">46.5</span> a lag is a phase shift</a></li>
+  <li><a href="#hysteresis-what-a-lag-looks-like-in-a-scatter-plot" id="toc-hysteresis-what-a-lag-looks-like-in-a-scatter-plot" class="nav-link" data-scroll-target="#hysteresis-what-a-lag-looks-like-in-a-scatter-plot"><span class="header-section-number">46.6</span> hysteresis: what a lag looks like in a scatter plot</a></li>
+  <li><a href="#spurious-cross-correlation" id="toc-spurious-cross-correlation" class="nav-link" data-scroll-target="#spurious-cross-correlation"><span class="header-section-number">46.7</span> spurious cross-correlation</a>
+  <ul class="collapse">
+  <li><a href="#prewhitening" id="toc-prewhitening" class="nav-link" data-scroll-target="#prewhitening"><span class="header-section-number">46.7.1</span> prewhitening</a></li>
+  </ul></li>
+  <li><a href="#when-the-lag-changes-over-time" id="toc-when-the-lag-changes-over-time" class="nav-link" data-scroll-target="#when-the-lag-changes-over-time"><span class="header-section-number">46.8</span> when the lag changes over time</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
@@ -954,54 +966,50 @@ window.Quarto = {
 </header>
 
 
-<div id="cell-1" class="cell" data-execution_count="10">
+<div id="c001" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:23.738429Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:23.738166Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:24.855871Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:24.855338Z&quot;}" data-execution_count="1">
 <details class="code-fold">
 <summary>import stuff</summary>
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb1-2"><a href="#cb1-2"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
-<span id="cb1-3"><a href="#cb1-3"></a><span class="im">import</span> matplotlib <span class="im">as</span> mpl</span>
-<span id="cb1-4"><a href="#cb1-4"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="cb1-5"><a href="#cb1-5"></a><span class="im">from</span> pandas.plotting <span class="im">import</span> register_matplotlib_converters</span>
-<span id="cb1-6"><a href="#cb1-6"></a>register_matplotlib_converters()  <span class="co"># datetime converter for a matplotlib</span></span>
-<span id="cb1-7"><a href="#cb1-7"></a><span class="im">import</span> seaborn <span class="im">as</span> sns</span>
-<span id="cb1-8"><a href="#cb1-8"></a>sns.set_theme(style<span class="op">=</span><span class="st">"ticks"</span>, font_scale<span class="op">=</span><span class="fl">1.5</span>)</span>
-<span id="cb1-9"><a href="#cb1-9"></a><span class="im">import</span> matplotlib.dates <span class="im">as</span> mdates</span>
-<span id="cb1-10"><a href="#cb1-10"></a><span class="im">from</span> matplotlib.dates <span class="im">import</span> DateFormatter</span>
-<span id="cb1-11"><a href="#cb1-11"></a><span class="im">from</span> datetime <span class="im">import</span> datetime <span class="im">as</span> dt</span>
-<span id="cb1-12"><a href="#cb1-12"></a><span class="im">from</span> scipy <span class="im">import</span> signal</span>
-<span id="cb1-13"><a href="#cb1-13"></a><span class="im">import</span> math</span>
-<span id="cb1-14"><a href="#cb1-14"></a><span class="im">import</span> scipy</span>
-<span id="cb1-15"><a href="#cb1-15"></a><span class="im">import</span> statsmodels.api <span class="im">as</span> sm</span>
-<span id="cb1-16"><a href="#cb1-16"></a></span>
-<span id="cb1-17"><a href="#cb1-17"></a><span class="im">from</span> ipywidgets <span class="im">import</span> interact, IntSlider</span>
-<span id="cb1-18"><a href="#cb1-18"></a><span class="im">from</span> IPython.display <span class="im">import</span> display, HTML</span>
-<span id="cb1-19"><a href="#cb1-19"></a></span>
-<span id="cb1-20"><a href="#cb1-20"></a></span>
-<span id="cb1-21"><a href="#cb1-21"></a><span class="co"># %matplotlib widget</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb1-3"><a href="#cb1-3"></a><span class="im">import</span> seaborn <span class="im">as</span> sns</span>
+<span id="cb1-4"><a href="#cb1-4"></a>sns.set_theme(style<span class="op">=</span><span class="st">"ticks"</span>, font_scale<span class="op">=</span><span class="fl">1.5</span>)</span>
+<span id="cb1-5"><a href="#cb1-5"></a><span class="im">from</span> scipy <span class="im">import</span> signal</span>
+<span id="cb1-6"><a href="#cb1-6"></a><span class="im">import</span> math</span>
+<span id="cb1-7"><a href="#cb1-7"></a><span class="im">import</span> scipy</span>
+<span id="cb1-8"><a href="#cb1-8"></a><span class="im">from</span> statsmodels.tsa.ar_model <span class="im">import</span> AutoReg</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 </div>
-<div id="cell-2" class="cell" data-execution_count="11">
+<section id="the-question" class="level2" data-number="46.1">
+<h2 data-number="46.1" class="anchored" data-anchor-id="the-question"><span class="header-section-number">46.1</span> the question</h2>
+<p>Two signals look alike, but one seems to run <em>behind</em> the other. By how much?</p>
+<p>Let’s create two synthetic signals with the same period. The second one is smaller, noisier, and delayed by <span class="math inline">1.618</span> time units (the golden ratio; there’s no special reason for that choice, it’s just a number nobody would guess).</p>
+<div id="c003" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:24.857331Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:24.857195Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:24.859909Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:24.859526Z&quot;}" data-execution_count="2">
 <details class="code-fold">
 <summary>create synthetic data</summary>
-<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1"></a>delta_t <span class="op">=</span> <span class="fl">0.1</span></span>
-<span id="cb2-2"><a href="#cb2-2"></a>time <span class="op">=</span> np.arange(<span class="dv">0</span>, <span class="dv">50</span>, delta_t)</span>
-<span id="cb2-3"><a href="#cb2-3"></a>N <span class="op">=</span> <span class="bu">len</span>(time)</span>
-<span id="cb2-4"><a href="#cb2-4"></a>period <span class="op">=</span> <span class="fl">10.0</span></span>
-<span id="cb2-5"><a href="#cb2-5"></a>time_offset <span class="op">=</span> scipy.constants.golden</span>
-<span id="cb2-6"><a href="#cb2-6"></a>omega <span class="op">=</span> math.tau <span class="op">/</span> period</span>
-<span id="cb2-7"><a href="#cb2-7"></a>signal1 <span class="op">=</span> <span class="fl">3.0</span> <span class="op">+</span> np.sin(omega<span class="op">*</span>time) <span class="op">+</span> <span class="fl">0.1</span> <span class="op">*</span> np.random.random(N)</span>
-<span id="cb2-8"><a href="#cb2-8"></a>signal2 <span class="op">=</span> <span class="op">-</span><span class="fl">0.5</span> <span class="op">+</span> <span class="fl">0.2</span> <span class="op">*</span> np.sin(omega<span class="op">*</span>time <span class="op">-</span> math.tau <span class="op">*</span> (time_offset<span class="op">/</span>period)) <span class="op">+</span> <span class="fl">0.2</span> <span class="op">*</span> np.random.random(N)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1"></a>rng <span class="op">=</span> np.random.default_rng(seed<span class="op">=</span><span class="dv">42</span>)</span>
+<span id="cb2-2"><a href="#cb2-2"></a>delta_t <span class="op">=</span> <span class="fl">0.1</span></span>
+<span id="cb2-3"><a href="#cb2-3"></a>time <span class="op">=</span> np.arange(<span class="dv">0</span>, <span class="dv">50</span>, delta_t)</span>
+<span id="cb2-4"><a href="#cb2-4"></a>N <span class="op">=</span> <span class="bu">len</span>(time)</span>
+<span id="cb2-5"><a href="#cb2-5"></a>period <span class="op">=</span> <span class="fl">10.0</span></span>
+<span id="cb2-6"><a href="#cb2-6"></a>time_offset <span class="op">=</span> scipy.constants.golden  <span class="co"># true delay of signal2, in time units</span></span>
+<span id="cb2-7"><a href="#cb2-7"></a>omega <span class="op">=</span> math.tau <span class="op">/</span> period</span>
+<span id="cb2-8"><a href="#cb2-8"></a>signal1 <span class="op">=</span> <span class="fl">3.0</span> <span class="op">+</span> np.sin(omega<span class="op">*</span>time) <span class="op">+</span> <span class="fl">0.1</span> <span class="op">*</span> rng.normal(size<span class="op">=</span>N)</span>
+<span id="cb2-9"><a href="#cb2-9"></a>signal2 <span class="op">=</span> <span class="op">-</span><span class="fl">0.5</span> <span class="op">+</span> <span class="fl">0.2</span> <span class="op">*</span> np.sin(omega<span class="op">*</span>(time <span class="op">-</span> time_offset)) <span class="op">+</span> <span class="fl">0.04</span> <span class="op">*</span> rng.normal(size<span class="op">=</span>N)</span>
+<span id="cb2-10"><a href="#cb2-10"></a><span class="bu">print</span>(<span class="ss">f"true delay: </span><span class="sc">{</span>time_offset<span class="sc">:.3f}</span><span class="ss"> time units = </span><span class="sc">{</span>time_offset<span class="op">/</span>delta_t<span class="sc">:.1f}</span><span class="ss"> points"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
+<div class="cell-output cell-output-stdout">
+<pre><code>true delay: 1.618 time units = 16.2 points</code></pre>
 </div>
-<div id="cell-3" class="cell" data-execution_count="12">
+</div>
+<div id="c004" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:24.861059Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:24.860976Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:24.927371Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:24.926933Z&quot;}" data-execution_count="3">
 <details class="code-fold">
 <summary>plot data</summary>
-<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
-<span id="cb3-2"><a href="#cb3-2"></a>ax.plot(time, signal1, label<span class="op">=</span><span class="st">"signal1"</span>)</span>
-<span id="cb3-3"><a href="#cb3-3"></a>ax.plot(time, signal2, label<span class="op">=</span><span class="st">"signal2"</span>)</span>
-<span id="cb3-4"><a href="#cb3-4"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"time"</span>,</span>
-<span id="cb3-5"><a href="#cb3-5"></a>       ylabel<span class="op">=</span><span class="st">"signal"</span>)</span>
-<span id="cb3-6"><a href="#cb3-6"></a>ax.legend(frameon<span class="op">=</span><span class="va">False</span>)<span class="op">;</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb4-2"><a href="#cb4-2"></a>ax.plot(time, signal1, label<span class="op">=</span><span class="st">"signal1"</span>)</span>
+<span id="cb4-3"><a href="#cb4-3"></a>ax.plot(time, signal2, label<span class="op">=</span><span class="st">"signal2"</span>)</span>
+<span id="cb4-4"><a href="#cb4-4"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"time"</span>,</span>
+<span id="cb4-5"><a href="#cb4-5"></a>       ylabel<span class="op">=</span><span class="st">"signal"</span>)</span>
+<span id="cb4-6"><a href="#cb4-6"></a>ax.legend(frameon<span class="op">=</span><span class="va">False</span>)<span class="op">;</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output cell-output-display">
 <div>
@@ -1011,28 +1019,28 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<p>Let’s standardize our data:</p>
+<p>The two signals have very different means and amplitudes. Since we only care about their <em>shapes</em>, let’s standardize both:</p>
 <p><span class="math display">
-x_n = \frac{x-\mu}{\sigma}.
+z = \frac{x-\mu}{\sigma}.
 </span></p>
-<p>This is the Z-score we learned before. Effectively, our data now has zero mean and unit standard deviation.</p>
-<div id="cell-5" class="cell" data-execution_count="13">
-<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1"></a><span class="kw">def</span> standardized_data(data):</span>
-<span id="cb4-2"><a href="#cb4-2"></a>    <span class="co"># standardize data to have mean=0 and standard_deviation=1</span></span>
-<span id="cb4-3"><a href="#cb4-3"></a>    <span class="cf">return</span> (data <span class="op">-</span> data.mean())<span class="op">/</span> data.std()</span>
-<span id="cb4-4"><a href="#cb4-4"></a></span>
-<span id="cb4-5"><a href="#cb4-5"></a>s1 <span class="op">=</span> standardized_data(signal1)</span>
-<span id="cb4-6"><a href="#cb4-6"></a>s2 <span class="op">=</span> standardized_data(signal2)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>This is the Z-score we learned before. Each series now has zero mean and unit standard deviation.</p>
+<div id="c006" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:24.928635Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:24.928544Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:24.930576Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:24.930204Z&quot;}" data-execution_count="4">
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1"></a><span class="kw">def</span> standardize(data):</span>
+<span id="cb5-2"><a href="#cb5-2"></a>    <span class="co"># mean=0 and standard deviation=1 (population std, ddof=0)</span></span>
+<span id="cb5-3"><a href="#cb5-3"></a>    <span class="cf">return</span> (data <span class="op">-</span> data.mean()) <span class="op">/</span> data.std()</span>
+<span id="cb5-4"><a href="#cb5-4"></a></span>
+<span id="cb5-5"><a href="#cb5-5"></a>s1 <span class="op">=</span> standardize(signal1)</span>
+<span id="cb5-6"><a href="#cb5-6"></a>s2 <span class="op">=</span> standardize(signal2)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<div id="cell-6" class="cell" data-execution_count="14">
+<div id="c007" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:24.931943Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:24.931849Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:24.987020Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:24.986570Z&quot;}" data-execution_count="5">
 <details class="code-fold">
 <summary>plot standardized data</summary>
-<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
-<span id="cb5-2"><a href="#cb5-2"></a>ax.plot(time, s1, label<span class="op">=</span><span class="st">"standardized 1"</span>)</span>
-<span id="cb5-3"><a href="#cb5-3"></a>ax.plot(time, s2, label<span class="op">=</span><span class="st">"standardized 2"</span>, zorder<span class="op">=</span><span class="dv">0</span>)</span>
-<span id="cb5-4"><a href="#cb5-4"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"time"</span>,</span>
-<span id="cb5-5"><a href="#cb5-5"></a>       ylabel<span class="op">=</span><span class="st">"signal"</span>)</span>
-<span id="cb5-6"><a href="#cb5-6"></a>ax.legend(frameon<span class="op">=</span><span class="va">False</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb6-2"><a href="#cb6-2"></a>ax.plot(time, s1, label<span class="op">=</span><span class="st">"standardized 1"</span>)</span>
+<span id="cb6-3"><a href="#cb6-3"></a>ax.plot(time, s2, label<span class="op">=</span><span class="st">"standardized 2"</span>, zorder<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb6-4"><a href="#cb6-4"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"time"</span>,</span>
+<span id="cb6-5"><a href="#cb6-5"></a>       ylabel<span class="op">=</span><span class="st">"signal"</span>)</span>
+<span id="cb6-6"><a href="#cb6-6"></a>ax.legend(frameon<span class="op">=</span><span class="va">False</span>)<span class="op">;</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output cell-output-display">
 <div>
@@ -1042,117 +1050,712 @@ x_n = \frac{x-\mu}{\sigma}.
 </div>
 </div>
 </div>
-<p>The definition of cross correlation is very similar to autocorrelation:</p>
+</section>
+<section id="definition" class="level2" data-number="46.2">
+<h2 data-number="46.2" class="anchored" data-anchor-id="definition"><span class="header-section-number">46.2</span> definition</h2>
+<p>The definition of cross-correlation is very similar to autocorrelation:</p>
 <p><span class="math display">
-\rho_{XY}(\tau) = \frac{E\left[ (X_t - \mu)(Y_{t+\tau} - \mu) \right]}{\sigma_X \sigma_Y}
+\rho_{XY}(\tau) = \frac{E\left[ (X_t - \mu_X)(Y_{t+\tau} - \mu_Y) \right]}{\sigma_X \sigma_Y}
 </span></p>
-<p>If the autocorrelation helps us check how similar a signal is to a lagged version of itself, the cross correlation measures how a signal <span class="math inline">X</span> is similar to a lagged version of another signal <span class="math inline">Y</span>.</p>
-<p>Let’s write this ourselves:</p>
-<div id="cell-8" class="cell" data-execution_count="15">
-<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1"></a><span class="kw">def</span> cross_corr(s1, s2):</span>
-<span id="cb6-2"><a href="#cb6-2"></a>    <span class="co">"""</span></span>
-<span id="cb6-3"><a href="#cb6-3"></a><span class="co">    we assume s1 and s2 to have the same length</span></span>
-<span id="cb6-4"><a href="#cb6-4"></a><span class="co">    """</span></span>
-<span id="cb6-5"><a href="#cb6-5"></a>    N <span class="op">=</span> <span class="bu">len</span>(s1)</span>
-<span id="cb6-6"><a href="#cb6-6"></a>    lags_left <span class="op">=</span> np.arange(<span class="op">-</span>(N<span class="op">-</span><span class="dv">1</span>), <span class="dv">1</span>)</span>
-<span id="cb6-7"><a href="#cb6-7"></a>    lags_right <span class="op">=</span> np.arange(<span class="dv">1</span>, N)</span>
-<span id="cb6-8"><a href="#cb6-8"></a>    cc_left <span class="op">=</span> np.array( [np.<span class="bu">sum</span>(s2[<span class="op">-</span>i:]<span class="op">*</span>s1[:i]) <span class="cf">for</span> i <span class="kw">in</span> np.arange(<span class="dv">1</span>, <span class="bu">len</span>(lags_left)<span class="op">+</span><span class="dv">1</span>)] )</span>
-<span id="cb6-9"><a href="#cb6-9"></a>    cc_right <span class="op">=</span> np.array( [np.<span class="bu">sum</span>(s2[:<span class="op">-</span>i]<span class="op">*</span>s1[i:]) <span class="cf">for</span> i <span class="kw">in</span> np.arange(<span class="dv">1</span>, <span class="bu">len</span>(lags_right)<span class="op">+</span><span class="dv">1</span>)] )</span>
-<span id="cb6-10"><a href="#cb6-10"></a>    lags <span class="op">=</span> np.hstack([lags_left, lags_right])</span>
-<span id="cb6-11"><a href="#cb6-11"></a>    cc <span class="op">=</span> np.hstack([cc_left, cc_right]) <span class="op">/</span> N</span>
-<span id="cb6-12"><a href="#cb6-12"></a>    <span class="cf">return</span> lags, cc</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>The autocorrelation checks how similar a signal is to a lagged version of <em>itself</em>. The cross-correlation checks how similar a signal <span class="math inline">X</span> is to a lagged version of <em>another</em> signal <span class="math inline">Y</span>.</p>
+<div class="callout callout-style-default callout-important no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
 </div>
-<p>Of course, there are available functions that accomplish the same, let’s compare them with our code:</p>
-<div id="cell-10" class="cell" data-execution_count="16">
+<div class="callout-title-container flex-fill">
+sign convention (read this twice)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>With the definition above, <span class="math inline">\rho_{XY}(\tau)</span> compares <span class="math inline">X</span> at time <span class="math inline">t</span> with <span class="math inline">Y</span> at the <em>later</em> time <span class="math inline">t+\tau</span>. If <span class="math inline">\rho_{XY}</span> peaks at a <strong>positive</strong> <span class="math inline">\tau</span>, then whatever <span class="math inline">X</span> does now, <span class="math inline">Y</span> does <span class="math inline">\tau</span> later: <strong><span class="math inline">Y</span> lags behind <span class="math inline">X</span> by <span class="math inline">\tau</span></strong>. A peak at a negative <span class="math inline">\tau</span> means <span class="math inline">Y</span> leads <span class="math inline">X</span>.</p>
+<p>Every software package has its own convention, and they don’t agree. Always check with a toy example where you know the answer, like the one on this page.</p>
+</div>
+</div>
+<p>For standardized series of length <span class="math inline">N</span>, the estimate we’ll use is</p>
+<p><span class="math display">
+\hat\rho_{XY}(\tau) = \frac{1}{N}\sum_{t} x_t \, y_{t+\tau},
+</span></p>
+<p>where the sum runs over all <span class="math inline">t</span> for which both <span class="math inline">x_t</span> and <span class="math inline">y_{t+\tau}</span> exist. We divide by <span class="math inline">N</span> (not by the number of overlapping points), exactly as we did for the autocorrelation. This keeps the estimate well-behaved at large lags, where only a few points overlap, and it is why the curve gets squeezed towards zero at its edges.</p>
+<p>Let’s write this ourselves:</p>
+<div id="c009" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:24.988286Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:24.988195Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:24.990486Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:24.990138Z&quot;}" data-execution_count="6">
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1"></a><span class="kw">def</span> cross_corr(x, y):</span>
+<span id="cb7-2"><a href="#cb7-2"></a>    <span class="co">"""</span></span>
+<span id="cb7-3"><a href="#cb7-3"></a><span class="co">    rho(tau) = (1/N) * sum_t x[t] * y[t+tau], for tau = -(N-1), ..., N-1.</span></span>
+<span id="cb7-4"><a href="#cb7-4"></a><span class="co">    x and y must be standardized and have the same length.</span></span>
+<span id="cb7-5"><a href="#cb7-5"></a><span class="co">    A peak at tau &gt; 0 means that y lags behind x.</span></span>
+<span id="cb7-6"><a href="#cb7-6"></a><span class="co">    """</span></span>
+<span id="cb7-7"><a href="#cb7-7"></a>    N <span class="op">=</span> <span class="bu">len</span>(x)</span>
+<span id="cb7-8"><a href="#cb7-8"></a>    lags <span class="op">=</span> np.arange(<span class="op">-</span>(N<span class="op">-</span><span class="dv">1</span>), N)</span>
+<span id="cb7-9"><a href="#cb7-9"></a>    cc <span class="op">=</span> np.empty(<span class="bu">len</span>(lags))</span>
+<span id="cb7-10"><a href="#cb7-10"></a>    <span class="cf">for</span> k, tau <span class="kw">in</span> <span class="bu">enumerate</span>(lags):</span>
+<span id="cb7-11"><a href="#cb7-11"></a>        <span class="cf">if</span> tau <span class="op">&gt;=</span> <span class="dv">0</span>:</span>
+<span id="cb7-12"><a href="#cb7-12"></a>            cc[k] <span class="op">=</span> np.<span class="bu">sum</span>(x[:N<span class="op">-</span>tau] <span class="op">*</span> y[tau:])</span>
+<span id="cb7-13"><a href="#cb7-13"></a>        <span class="cf">else</span>:</span>
+<span id="cb7-14"><a href="#cb7-14"></a>            cc[k] <span class="op">=</span> np.<span class="bu">sum</span>(x[<span class="op">-</span>tau:] <span class="op">*</span> y[:N<span class="op">+</span>tau])</span>
+<span id="cb7-15"><a href="#cb7-15"></a>    <span class="cf">return</span> lags, cc <span class="op">/</span> N</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>Of course, there are ready-made functions that do the same. <code>scipy.signal.correlate(a, b)</code> computes <span class="math inline">\sum_t a_{t+\tau}\, b_t</span>, so to get <em>our</em> convention we have to pass the arguments in the order <strong>(y, x)</strong>. Getting this order wrong flips the sign of the lag, which is probably the most common bug in lag analysis. Let’s check that both agree:</p>
+<div id="c011" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:24.991664Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:24.991572Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:24.993450Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:24.993094Z&quot;}" data-execution_count="7">
+<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1"></a><span class="kw">def</span> ccf(x, y):</span>
+<span id="cb8-2"><a href="#cb8-2"></a>    <span class="co">"""cross-correlation with our convention: a peak at tau &gt; 0 means y lags x"""</span></span>
+<span id="cb8-3"><a href="#cb8-3"></a>    N <span class="op">=</span> <span class="bu">len</span>(x)</span>
+<span id="cb8-4"><a href="#cb8-4"></a>    lags <span class="op">=</span> signal.correlation_lags(N, N)</span>
+<span id="cb8-5"><a href="#cb8-5"></a>    cc <span class="op">=</span> signal.correlate(y, x) <span class="op">/</span> N   <span class="co"># note the order: (y, x)</span></span>
+<span id="cb8-6"><a href="#cb8-6"></a>    <span class="cf">return</span> lags, cc</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div id="c012" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:24.994459Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:24.994390Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:25.151506Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:25.150953Z&quot;}" data-execution_count="8">
 <details class="code-fold">
 <summary>cross correlation plot</summary>
-<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1"></a>corr_np <span class="op">=</span> signal.correlate(s1, s2) <span class="op">/</span> N</span>
-<span id="cb7-2"><a href="#cb7-2"></a>lags <span class="op">=</span> signal.correlation_lags(<span class="bu">len</span>(s1), <span class="bu">len</span>(s2))</span>
-<span id="cb7-3"><a href="#cb7-3"></a></span>
-<span id="cb7-4"><a href="#cb7-4"></a>my_lag, my_cc <span class="op">=</span> cross_corr(s1, s2)</span>
-<span id="cb7-5"><a href="#cb7-5"></a></span>
-<span id="cb7-6"><a href="#cb7-6"></a>max_index <span class="op">=</span> np.argmax(corr_np)</span>
-<span id="cb7-7"><a href="#cb7-7"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
-<span id="cb7-8"><a href="#cb7-8"></a>ax.plot(lags, corr_np, color<span class="op">=</span><span class="st">"tab:blue"</span>, label <span class="op">=</span> <span class="st">"scipy.signal.correlate"</span>)</span>
-<span id="cb7-9"><a href="#cb7-9"></a>ax.plot(my_lag, my_cc, <span class="st">'tab:orange'</span>, dashes<span class="op">=</span>[<span class="dv">7</span>, <span class="dv">10</span>], label <span class="op">=</span> <span class="st">"our version"</span>)</span>
-<span id="cb7-10"><a href="#cb7-10"></a>ax.legend(loc<span class="op">=</span><span class="st">"lower left"</span>, frameon<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb7-11"><a href="#cb7-11"></a></span>
-<span id="cb7-12"><a href="#cb7-12"></a>ax.plot([lags[max_index]], [corr_np[max_index]], ls<span class="op">=</span><span class="st">"None"</span>, marker<span class="op">=</span><span class="st">"o"</span>, mfc<span class="op">=</span><span class="st">"None"</span>, mew<span class="op">=</span><span class="dv">3</span>, ms<span class="op">=</span><span class="dv">10</span>)</span>
-<span id="cb7-13"><a href="#cb7-13"></a>ax.text(lags[max_index], corr_np[max_index],</span>
-<span id="cb7-14"><a href="#cb7-14"></a>        <span class="ss">f"lag = </span><span class="sc">{</span>lags[max_index]<span class="sc">}</span><span class="ss">"</span>, va<span class="op">=</span><span class="st">"top"</span>, ha<span class="op">=</span><span class="st">"left"</span>)</span>
-<span id="cb7-15"><a href="#cb7-15"></a>ax.grid(<span class="va">True</span>)</span>
-<span id="cb7-16"><a href="#cb7-16"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"lag (pts)"</span>,</span>
-<span id="cb7-17"><a href="#cb7-17"></a>       ylabel<span class="op">=</span><span class="st">"cross correlation function"</span>,</span>
-<span id="cb7-18"><a href="#cb7-18"></a>       title<span class="op">=</span><span class="ss">f"s2 is best correlated with s1 when shifted by </span><span class="sc">{</span>lags[max_index]<span class="sc">}</span><span class="ss"> pts"</span>)<span class="op">;</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1"></a>lags, cc <span class="op">=</span> ccf(s1, s2)</span>
+<span id="cb9-2"><a href="#cb9-2"></a>my_lags, my_cc <span class="op">=</span> cross_corr(s1, s2)</span>
+<span id="cb9-3"><a href="#cb9-3"></a></span>
+<span id="cb9-4"><a href="#cb9-4"></a>max_index <span class="op">=</span> np.argmax(cc)</span>
+<span id="cb9-5"><a href="#cb9-5"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb9-6"><a href="#cb9-6"></a>ax.plot(lags, cc, color<span class="op">=</span><span class="st">"tab:blue"</span>, label<span class="op">=</span><span class="st">"scipy.signal.correlate"</span>)</span>
+<span id="cb9-7"><a href="#cb9-7"></a>ax.plot(my_lags, my_cc, color<span class="op">=</span><span class="st">"tab:orange"</span>, dashes<span class="op">=</span>[<span class="dv">7</span>, <span class="dv">10</span>], label<span class="op">=</span><span class="st">"our version"</span>)</span>
+<span id="cb9-8"><a href="#cb9-8"></a>ax.legend(loc<span class="op">=</span><span class="st">"lower left"</span>, frameon<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb9-9"><a href="#cb9-9"></a></span>
+<span id="cb9-10"><a href="#cb9-10"></a>ax.plot([lags[max_index]], [cc[max_index]], ls<span class="op">=</span><span class="st">"None"</span>, marker<span class="op">=</span><span class="st">"o"</span>, mfc<span class="op">=</span><span class="st">"None"</span>, mew<span class="op">=</span><span class="dv">3</span>, ms<span class="op">=</span><span class="dv">10</span>, color<span class="op">=</span><span class="st">"black"</span>)</span>
+<span id="cb9-11"><a href="#cb9-11"></a>ax.text(lags[max_index] <span class="op">+</span> <span class="dv">40</span>, cc[max_index] <span class="op">-</span> <span class="fl">0.02</span>,</span>
+<span id="cb9-12"><a href="#cb9-12"></a>        <span class="ss">f"lag = </span><span class="sc">{</span>lags[max_index]<span class="sc">}</span><span class="ss"> pts</span><span class="ch">\n</span><span class="ss">= </span><span class="sc">{</span>lags[max_index]<span class="op">*</span>delta_t<span class="sc">:.1f}</span><span class="ss"> time units"</span>, va<span class="op">=</span><span class="st">"top"</span>, ha<span class="op">=</span><span class="st">"left"</span>)</span>
+<span id="cb9-13"><a href="#cb9-13"></a>ax.grid(<span class="va">True</span>)</span>
+<span id="cb9-14"><a href="#cb9-14"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="vs">r"lag $\tau$ (pts)"</span>,</span>
+<span id="cb9-15"><a href="#cb9-15"></a>       ylabel<span class="op">=</span><span class="vs">r"$\rho_</span><span class="sc">{XY}</span><span class="vs">(\tau)$"</span>,</span>
+<span id="cb9-16"><a href="#cb9-16"></a>       title<span class="op">=</span><span class="st">"signal2 lags behind signal1"</span>)<span class="op">;</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="cross-correlation_files/figure-html/cell-8-output-1.png" class="img-fluid figure-img"></p>
+<p><img src="cross-correlation_files/figure-html/cell-9-output-1.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
 </div>
 </div>
-<div id="cell-11" class="cell" data-execution_count="17">
-<details class="code-fold">
-<summary>prepare padded versions of the array</summary>
-<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1"></a>nann <span class="op">=</span> np.zeros(N) <span class="op">*</span> np.nan</span>
-<span id="cb8-2"><a href="#cb8-2"></a>s1_padded <span class="op">=</span> np.hstack([nann, s1, nann])</span>
-<span id="cb8-3"><a href="#cb8-3"></a>N_padded <span class="op">=</span> <span class="bu">len</span>(s1_padded)</span>
-<span id="cb8-4"><a href="#cb8-4"></a>lag_padded <span class="op">=</span> np.arange(N_padded) <span class="op">-</span> N</span>
-<span id="cb8-5"><a href="#cb8-5"></a>s2_padded <span class="op">=</span> np.hstack([nann, nann, s2, nann, nann])</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</details>
+<p>The highest peak is at <span class="math inline">\tau = +16</span> points <span class="math inline">= 1.6</span> time units. That’s positive, so signal2 lags signal1, and it’s the closest we can get to the true value of <span class="math inline">1.618</span> with a resolution of <span class="math inline">\Delta t = 0.1</span>. (In the practice page we’ll see how to squeeze out a bit more resolution.)</p>
+</section>
+<section id="try-it-yourself" class="level2" data-number="46.3">
+<h2 data-number="46.3" class="anchored" data-anchor-id="try-it-yourself"><span class="header-section-number">46.3</span> try it yourself</h2>
+<p>Pick a pair of series, then drag the slider. The red curve is <span class="math inline">Y</span> slid back by <span class="math inline">\tau</span> steps. When it lines up with the blue <span class="math inline">X</span>, the cross-correlation (bottom) peaks. The dashed lines at <span class="math inline">\pm 2/\sqrt{N}</span> show roughly how large a cross-correlation can get <em>by chance</em> between two unrelated white-noise series. Keep that phrase “white-noise” in mind for the random walk example.</p>
+<div id="xcf-lab" class="xcf-lab">
+  <div class="xcf-tabs" role="tablist" aria-label="Choose a pair of time series"></div>
+  <div class="xcf-note" aria-live="polite"></div>
+
+  <div class="xcf-toggle">
+    <button type="button" class="xcf-diff-btn" aria-pressed="false">difference both series first (ΔX, ΔY)</button>
+  </div>
+
+  <div class="xcf-plots">
+    <div class="xcf-plot-box">
+      <div class="xcf-plot-title"><span class="xcf-blue">X(t)</span> and <span class="xcf-red">Y(t+τ)</span> — Y slid back by τ steps (both standardized)</div>
+      <canvas class="xcf-canvas" id="xcf-signal-canvas" width="760" height="190"></canvas>
+    </div>
+    <div class="xcf-plot-box">
+      <div class="xcf-plot-title">cross-correlation ρ<sub>XY</sub>(τ) — dashed lines: ±2/√N</div>
+      <canvas class="xcf-canvas" id="xcf-curve-canvas" width="760" height="190"></canvas>
+    </div>
+  </div>
+
+  <div class="xcf-controls">
+    <label for="xcf-tau-slider">τ = <output id="xcf-tau-value">0</output></label>
+    <input type="range" id="xcf-tau-slider" min="-120" max="120" step="1" value="0">
+    <span class="xcf-readout">ρ<sub>XY</sub>(τ) = <output id="xcf-rho-value">0</output></span>
+    <span class="xcf-readout xcf-peak">highest peak at τ = <output id="xcf-peak-value">0</output></span>
+  </div>
 </div>
-<div id="cell-12" class="cell" data-execution_count="18">
-<details class="code-fold">
-<summary>Widget, should work in VSCode, not on the website</summary>
-<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1"></a><span class="co"># Define a function to plot the time series with a shift</span></span>
-<span id="cb9-2"><a href="#cb9-2"></a><span class="kw">def</span> plot_time_series(shift<span class="op">=-</span><span class="dv">500</span>):</span>
-<span id="cb9-3"><a href="#cb9-3"></a>    sh <span class="op">=</span> shift <span class="op">+</span> N <span class="op">+</span> <span class="dv">1</span></span>
-<span id="cb9-4"><a href="#cb9-4"></a>    fig, ax <span class="op">=</span> plt.subplots(<span class="dv">2</span>, <span class="dv">1</span>, figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">6</span>))</span>
-<span id="cb9-5"><a href="#cb9-5"></a>    fig.subplots_adjust(hspace<span class="op">=</span><span class="fl">0.3</span>)  <span class="co"># increase vertical space between panels</span></span>
-<span id="cb9-6"><a href="#cb9-6"></a>    ax[<span class="dv">0</span>].plot(lag_padded <span class="op">*</span> delta_t, s1_padded, label<span class="op">=</span><span class="st">"standardized 1"</span>)</span>
-<span id="cb9-7"><a href="#cb9-7"></a>    ax[<span class="dv">0</span>].plot(lag_padded <span class="op">*</span> delta_t, s2_padded[<span class="dv">2</span><span class="op">*</span>N<span class="op">-</span>sh:<span class="op">-</span>sh], label<span class="op">=</span><span class="st">"standardized 2"</span>, zorder<span class="op">=</span><span class="dv">0</span>)</span>
-<span id="cb9-8"><a href="#cb9-8"></a>    ax[<span class="dv">0</span>].<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"time"</span>,</span>
-<span id="cb9-9"><a href="#cb9-9"></a>           ylabel<span class="op">=</span><span class="st">"standardized signal"</span>,</span>
-<span id="cb9-10"><a href="#cb9-10"></a>           xlim<span class="op">=</span>[delta_t<span class="op">*</span>lag_padded.<span class="bu">min</span>(), delta_t<span class="op">*</span>lag_padded.<span class="bu">max</span>()])</span>
-<span id="cb9-11"><a href="#cb9-11"></a>    ax[<span class="dv">1</span>].plot(lags, corr_np, color<span class="op">=</span><span class="st">"black"</span>, alpha<span class="op">=</span><span class="fl">0.2</span>)</span>
-<span id="cb9-12"><a href="#cb9-12"></a>    ax[<span class="dv">1</span>].plot(lags[:sh], corr_np[:sh], lw<span class="op">=</span><span class="dv">3</span>, color<span class="op">=</span><span class="st">"xkcd:hot pink"</span>)</span>
-<span id="cb9-13"><a href="#cb9-13"></a>    ax[<span class="dv">1</span>].<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"lag (pts)"</span>,</span>
-<span id="cb9-14"><a href="#cb9-14"></a>           ylabel<span class="op">=</span><span class="st">"CCF"</span>,</span>
-<span id="cb9-15"><a href="#cb9-15"></a>           xlim<span class="op">=</span>[lags.<span class="bu">min</span>(), lags.<span class="bu">max</span>()],</span>
-<span id="cb9-16"><a href="#cb9-16"></a>           ylim<span class="op">=</span>[<span class="op">-</span><span class="dv">1</span>,<span class="dv">1</span>])</span>
-<span id="cb9-17"><a href="#cb9-17"></a></span>
-<span id="cb9-18"><a href="#cb9-18"></a>    plt.show()</span>
-<span id="cb9-19"><a href="#cb9-19"></a></span>
-<span id="cb9-20"><a href="#cb9-20"></a><span class="co"># Use interact to create the widget</span></span>
-<span id="cb9-21"><a href="#cb9-21"></a>interact(plot_time_series, shift<span class="op">=</span>IntSlider(<span class="bu">min</span><span class="op">=-</span><span class="dv">500</span>, <span class="bu">max</span><span class="op">=</span><span class="dv">499</span>, step<span class="op">=</span><span class="dv">1</span>, value<span class="op">=-</span><span class="dv">500</span>))</span>
-<span id="cb9-22"><a href="#cb9-22"></a></span>
-<span id="cb9-23"><a href="#cb9-23"></a><span class="co"># Add custom CSS to change the length of the slider</span></span>
-<span id="cb9-24"><a href="#cb9-24"></a>display(HTML(<span class="st">"""</span></span>
-<span id="cb9-25"><a href="#cb9-25"></a><span class="st">&lt;style&gt;</span></span>
-<span id="cb9-26"><a href="#cb9-26"></a><span class="st">.widget-slider {</span></span>
-<span id="cb9-27"><a href="#cb9-27"></a><span class="st">    width: 100%;</span></span>
-<span id="cb9-28"><a href="#cb9-28"></a><span class="st">}</span></span>
-<span id="cb9-29"><a href="#cb9-29"></a><span class="st">&lt;/style&gt;</span></span>
-<span id="cb9-30"><a href="#cb9-30"></a><span class="st">"""</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</details>
-<div class="cell-output cell-output-display">
-<script type="application/vnd.jupyter.widget-view+json">
-{"model_id":"4e408926001e4693a9cc900d56796a70","version_major":2,"version_minor":0,"quarto_mimetype":"application/vnd.jupyter.widget-view+json"}
-</script>
-</div>
-<div class="cell-output cell-output-display">
 
 <style>
-.widget-slider {
-    width: 100%;
+.xcf-lab {
+  border: 1px solid #dce4e8;
+  border-radius: 12px;
+  padding: 1rem 1.25rem 1.25rem;
+  margin: 1.5rem 0;
+  background: #fafbfc;
+  font-family: inherit;
+  color: #2b3440;
 }
+@media (prefers-color-scheme: dark) {
+  .xcf-lab { background: #1e2228; border-color: #333a42; color: #dfe4e8; }
+}
+.xcf-tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.6rem; }
+.xcf-tab-btn, .xcf-diff-btn {
+  border: 1px solid #c7d0d6;
+  background: #fff;
+  border-radius: 999px;
+  padding: 0.35rem 0.9rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+  color: #2b3440;
+}
+.xcf-diff-btn { border-radius: 6px; font-size: 0.8rem; padding: 0.25rem 0.6rem; }
+.xcf-tab-btn[aria-selected="true"] { background: #2f6f9e; border-color: #2f6f9e; color: #fff; }
+.xcf-diff-btn[aria-pressed="true"] { background: #3a3f46; border-color: #3a3f46; color: #fff; }
+.xcf-tab-btn:focus-visible, .xcf-diff-btn:focus-visible, .xcf-controls input:focus-visible {
+  outline: 2px solid #e08a1e; outline-offset: 2px;
+}
+@media (prefers-color-scheme: dark) {
+  .xcf-tab-btn, .xcf-diff-btn { background: #2a2f36; border-color: #454d56; color: #dfe4e8; }
+  .xcf-tab-btn[aria-selected="true"] { background: #5aa4d8; border-color: #5aa4d8; color: #10151a; }
+  .xcf-diff-btn[aria-pressed="true"] { background: #dfe4e8; border-color: #dfe4e8; color: #10151a; }
+}
+.xcf-note { font-size: 0.85rem; margin-bottom: 0.75rem; color: #5a6570; min-height: 2.6em; }
+@media (prefers-color-scheme: dark) { .xcf-note { color: #a9b2ba; } }
+.xcf-toggle { margin-bottom: 0.9rem; }
+.xcf-plots { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }
+.xcf-plot-box { width: 100%; }
+.xcf-plot-title { font-size: 0.85rem; margin-bottom: 0.25rem; color: #4a5560; }
+@media (prefers-color-scheme: dark) { .xcf-plot-title { color: #a9b2ba; } }
+.xcf-blue { color: #2f6f9e; font-weight: 600; }
+.xcf-red { color: #c0392b; font-weight: 600; }
+@media (prefers-color-scheme: dark) {
+  .xcf-blue { color: #5aa4d8; }
+  .xcf-red { color: #e8735f; }
+}
+.xcf-canvas { width: 100%; height: 190px; display: block; border-radius: 8px; background: #fff; }
+@media (prefers-color-scheme: dark) { .xcf-canvas { background: #11151a; } }
+.xcf-controls {
+  display: flex; align-items: center; gap: 0.75rem; margin-top: 1rem; flex-wrap: wrap; font-size: 0.9rem;
+}
+.xcf-controls input[type="range"] { flex: 1 1 260px; }
+.xcf-readout { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.xcf-controls output { font-variant-numeric: tabular-nums; }
 </style>
+
+<script>
+(function () {
+  const root = document.getElementById("xcf-lab");
+  if (!root) return;
+
+  const N = 300;
+  const MAX_LAG = 120;
+
+  function mulberry32(seed) {
+    return function () {
+      seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function gaussian(rng) {
+    const u1 = Math.max(rng(), 1e-9), u2 = rng();
+    return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+  }
+
+  // Y is X delayed by 12 steps (and scaled), plus independent noise.
+  function makeSines() {
+    const rng = mulberry32(7);
+    const x = [], y = [];
+    for (let i = 0; i < N; i++) {
+      x.push(Math.sin((2 * Math.PI * i) / 50) + 0.25 * gaussian(rng));
+      y.push(0.7 * Math.sin((2 * Math.PI * (i - 12)) / 50) + 0.25 * gaussian(rng));
+    }
+    return { x, y };
+  }
+
+  // Rain pulses (X) routed through a delayed, smoothing catchment response (Y).
+  function makeRainRunoff() {
+    const rng = mulberry32(31);
+    const rain = [];
+    for (let i = 0; i < N; i++) rain.push(rng() < 0.05 ? -3 * Math.log(Math.max(rng(), 1e-9)) : 0);
+    const delay = 10, kernel = [];
+    let ksum = 0;
+    for (let m = 0; m < 60; m++) {
+      const v = m < delay ? 0 : (m - delay) * Math.exp(-(m - delay) / 4);
+      kernel.push(v); ksum += v;
+    }
+    const flow = [];
+    for (let i = 0; i < N; i++) {
+      let s = 0;
+      for (let m = 0; m < kernel.length && m <= i; m++) s += kernel[m] * rain[i - m];
+      flow.push(s / ksum + 0.05 * gaussian(rng));
+    }
+    return { x: rain, y: flow };
+  }
+
+  // Two independent random walks: no relationship at all.
+  function makeRandomWalks() {
+    const r1 = mulberry32(2024), r2 = mulberry32(5150);
+    const x = [0], y = [0];
+    for (let i = 1; i < N; i++) {
+      x.push(x[i - 1] + gaussian(r1));
+      y.push(y[i - 1] + gaussian(r2));
+    }
+    return { x, y };
+  }
+
+  const SERIES = [
+    { label: "delayed sine", gen: makeSines,
+      note: "Y is X delayed by 12 steps, plus noise. The highest peak sits at τ = 12, but since both signals repeat every 50 steps, there are almost equally high peaks at 12 − 50 and 12 + 50. Which one is \"the\" lag?" },
+    { label: "rain → runoff", gen: makeRainRunoff,
+      note: "X is rain (sparse pulses), Y is streamflow: each pulse arrives at least 10 steps later and is smeared out. The peak gives the typical travel time; its width tells you how much the catchment spreads the response." },
+    { label: "two unrelated random walks", gen: makeRandomWalks,
+      note: "X and Y were generated independently: they have nothing to do with each other. Still, the cross-correlation is huge and wanders far outside the dashed lines. Now press \"difference both series first\"." },
+  ];
+
+  function diff(a) { const d = []; for (let i = 1; i < a.length; i++) d.push(a[i] - a[i - 1]); return d; }
+  function standardize(a) {
+    const n = a.length;
+    const mu = a.reduce((s, v) => s + v, 0) / n;
+    const sd = Math.sqrt(a.reduce((s, v) => s + (v - mu) * (v - mu), 0) / n) || 1;
+    return a.map((v) => (v - mu) / sd);
+  }
+  // rho(tau) = (1/n) sum_t x[t] * y[t+tau], for standardized x, y
+  function ccf(x, y, tau) {
+    const n = x.length;
+    let s = 0;
+    for (let t = 0; t < n; t++) {
+      const j = t + tau;
+      if (j < 0 || j >= n) continue;
+      s += x[t] * y[j];
+    }
+    return s / n;
+  }
+
+  const tabsEl = root.querySelector(".xcf-tabs");
+  const noteEl = root.querySelector(".xcf-note");
+  const diffBtn = root.querySelector(".xcf-diff-btn");
+  const sigCanvas = document.getElementById("xcf-signal-canvas");
+  const curveCanvas = document.getElementById("xcf-curve-canvas");
+  const sigCtx = sigCanvas.getContext("2d");
+  const curveCtx = curveCanvas.getContext("2d");
+  const slider = document.getElementById("xcf-tau-slider");
+  slider.min = -MAX_LAG; slider.max = MAX_LAG;
+  const tauEl = document.getElementById("xcf-tau-value");
+  const rhoEl = document.getElementById("xcf-rho-value");
+  const peakEl = document.getElementById("xcf-peak-value");
+  const darkQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+
+  function palette() {
+    const dark = darkQuery && darkQuery.matches;
+    return dark
+      ? { x: "#5aa4d8", y: "#e8735f", curve: "#dfe4e8", grid: "#333a42", label: "#a9b2ba", band: "#7b8590", shade: "rgba(90,164,216,0.10)", peak: "#e0a03a" }
+      : { x: "#2f6f9e", y: "#c0392b", curve: "#3a3f46", grid: "#e3e8eb", label: "#8b96a0", band: "#9aa5ae", shade: "rgba(47,111,158,0.08)", peak: "#c07a12" };
+  }
+
+  const state = { idx: 0, tau: 0, differenced: false, raw: null, x: null, y: null, curve: null, peak: 0 };
+
+  function recompute() {
+    let x = state.raw.x, y = state.raw.y;
+    if (state.differenced) { x = diff(x); y = diff(y); }
+    state.x = standardize(x);
+    state.y = standardize(y);
+    state.curve = [];
+    let best = -Infinity;
+    for (let tau = -MAX_LAG; tau <= MAX_LAG; tau++) {
+      const r = ccf(state.x, state.y, tau);
+      state.curve.push(r);
+      if (r > best) { best = r; state.peak = tau; }
+    }
+  }
+
+  function setSeries(idx) {
+    state.idx = idx;
+    state.raw = SERIES[idx].gen();
+    state.tau = 0;
+    slider.value = 0;
+    noteEl.textContent = SERIES[idx].note;
+    [...tabsEl.children].forEach((b, i) => b.setAttribute("aria-selected", i === idx ? "true" : "false"));
+    recompute();
+    draw();
+  }
+
+  SERIES.forEach((s, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "xcf-tab-btn";
+    b.textContent = s.label;
+    b.setAttribute("role", "tab");
+    b.setAttribute("aria-selected", i === 0 ? "true" : "false");
+    b.addEventListener("click", () => setSeries(i));
+    tabsEl.appendChild(b);
+  });
+
+  diffBtn.addEventListener("click", () => {
+    state.differenced = !state.differenced;
+    diffBtn.setAttribute("aria-pressed", state.differenced ? "true" : "false");
+    recompute();
+    draw();
+  });
+
+  function setupCanvas(canvas, ctx) {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    const w = rect.width || 760, h = 190;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { w, h };
+  }
+
+  function drawSignal(col) {
+    const { w, h } = setupCanvas(sigCanvas, sigCtx);
+    const ctx = sigCtx;
+    ctx.clearRect(0, 0, w, h);
+    const pad = { l: 10, r: 10, t: 12, b: 12 };
+    const plotW = w - pad.l - pad.r, plotH = h - pad.t - pad.b;
+    const x = state.x, y = state.y, n = x.length, tau = state.tau;
+    let lo = Infinity, hi = -Infinity;
+    for (const v of x.concat(y)) { if (v < lo) lo = v; if (v > hi) hi = v; }
+    const range = Math.max(hi - lo, 1e-6);
+    const yAt = (v) => pad.t + plotH - ((v - lo) / range) * plotH;
+    const xAt = (i) => pad.l + (i / (n - 1)) * plotW;
+
+    const i0 = Math.max(0, -tau), i1 = Math.min(n - 1, n - 1 - tau);
+    if (i1 > i0) { ctx.fillStyle = col.shade; ctx.fillRect(xAt(i0), pad.t, xAt(i1) - xAt(i0), plotH); }
+
+    ctx.strokeStyle = col.grid; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(pad.l, yAt(0)); ctx.lineTo(w - pad.r, yAt(0)); ctx.stroke();
+
+    ctx.strokeStyle = col.x; ctx.lineWidth = 1.6; ctx.beginPath();
+    for (let i = 0; i < n; i++) { const px = xAt(i), py = yAt(x[i]); if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); }
+    ctx.stroke();
+
+    ctx.strokeStyle = col.y; ctx.lineWidth = 1.6; ctx.beginPath();
+    let started = false;
+    for (let i = 0; i < n; i++) {
+      const j = i + tau;
+      if (j < 0 || j >= n) continue;
+      const px = xAt(i), py = yAt(y[j]);
+      if (!started) { ctx.moveTo(px, py); started = true; } else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+  }
+
+  function drawCurve(col) {
+    const { w, h } = setupCanvas(curveCanvas, curveCtx);
+    const ctx = curveCtx;
+    ctx.clearRect(0, 0, w, h);
+    const pad = { l: 34, r: 10, t: 12, b: 22 };
+    const plotW = w - pad.l - pad.r, plotH = h - pad.t - pad.b;
+    const xAt = (tau) => pad.l + ((tau + MAX_LAG) / (2 * MAX_LAG)) * plotW;
+    const yAt = (r) => pad.t + plotH - ((r + 1) / 2) * plotH;
+
+    ctx.font = "10px sans-serif";
+    ctx.strokeStyle = col.grid; ctx.fillStyle = col.label; ctx.lineWidth = 1;
+    [-1, 0, 1].forEach((v) => {
+      const yy = yAt(v);
+      ctx.beginPath(); ctx.moveTo(pad.l, yy); ctx.lineTo(w - pad.r, yy); ctx.stroke();
+      ctx.fillText(v.toFixed(0), 6, yy + 3);
+    });
+    [-100, -50, 0, 50, 100].forEach((t) => {
+      const xx = xAt(t);
+      ctx.beginPath(); ctx.moveTo(xx, pad.t); ctx.lineTo(xx, h - pad.b); ctx.stroke();
+      ctx.fillText(String(t), xx - 8, h - 6);
+    });
+
+    const band = 2 / Math.sqrt(state.x.length);
+    ctx.strokeStyle = col.band; ctx.setLineDash([4, 4]);
+    [band, -band].forEach((v) => { ctx.beginPath(); ctx.moveTo(pad.l, yAt(v)); ctx.lineTo(w - pad.r, yAt(v)); ctx.stroke(); });
+    ctx.setLineDash([]);
+
+    ctx.strokeStyle = col.curve; ctx.lineWidth = 1.6; ctx.beginPath();
+    state.curve.forEach((r, k) => { const px = xAt(k - MAX_LAG), py = yAt(r); if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); });
+    ctx.stroke();
+
+    // highest peak marker
+    const pr = state.curve[state.peak + MAX_LAG];
+    ctx.strokeStyle = col.peak; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(xAt(state.peak), yAt(pr), 6, 0, 2 * Math.PI); ctx.stroke();
+
+    // current tau marker
+    const tau = state.tau, r = state.curve[tau + MAX_LAG];
+    ctx.strokeStyle = col.y; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(xAt(tau), pad.t); ctx.lineTo(xAt(tau), h - pad.b); ctx.stroke();
+    ctx.fillStyle = col.y; ctx.beginPath(); ctx.arc(xAt(tau), yAt(r), 4, 0, 2 * Math.PI); ctx.fill();
+
+    tauEl.textContent = tau;
+    rhoEl.textContent = r.toFixed(3);
+    peakEl.textContent = state.peak;
+  }
+
+  function draw() { const col = palette(); drawSignal(col); drawCurve(col); }
+
+  slider.addEventListener("input", () => { state.tau = parseInt(slider.value, 10); draw(); });
+  window.addEventListener("resize", draw);
+  if (darkQuery && darkQuery.addEventListener) darkQuery.addEventListener("change", draw);
+
+  setSeries(0);
+})();
+</script>
+<p>Also try the “difference” button on the delayed sine. Its peak drowns, because differencing amplifies the fast, noisy wiggles and weakens the slow oscillation. Differencing is a cure for drifting series, not a step to apply blindly.</p>
+</section>
+<section id="which-peak-periodic-signals" class="level2" data-number="46.4">
+<h2 data-number="46.4" class="anchored" data-anchor-id="which-peak-periodic-signals"><span class="header-section-number">46.4</span> which peak? periodic signals</h2>
+<p>Look again at our first cross-correlation plot. It doesn’t have one peak, it has many: since both signals repeat every <span class="math inline">10</span> time units (<span class="math inline">100</span> points), shifting signal2 by <span class="math inline">16</span>, by <span class="math inline">16-100=-84</span>, or by <span class="math inline">16+100=116</span> points all line them up equally well. The peak at <span class="math inline">+16</span> only wins because we divide by <span class="math inline">N</span>, which penalizes large shifts.</p>
+<p>So, for periodic signals, the data alone can’t tell you whether <span class="math inline">Y</span> lags <span class="math inline">X</span> by <span class="math inline">16</span> points or leads it by <span class="math inline">84</span>. <strong>You</strong> have to decide, using what you know about the system. For example: “the tree can’t respond to the sun <em>before</em> sunrise, and the response must happen within the same day.” We’ll do exactly this in the practice page.</p>
+</section>
+<section id="a-lag-is-a-phase-shift" class="level2" data-number="46.5">
+<h2 data-number="46.5" class="anchored" data-anchor-id="a-lag-is-a-phase-shift"><span class="header-section-number">46.5</span> a lag is a phase shift</h2>
+<p>For a pure sine wave with period <span class="math inline">P</span>, a time lag <span class="math inline">\tau</span> is the same thing as a <strong>phase shift</strong></p>
+<p><span class="math display">
+\varphi = 2\pi \frac{\tau}{P},
+</span></p>
+<p>and since phase is only defined up to multiples of <span class="math inline">2\pi</span>, the lag is only defined up to multiples of <span class="math inline">P</span>, which is exactly the ambiguity we just saw. In our example, <span class="math inline">\varphi = 2\pi \cdot 1.618/10 \approx 1.02</span> rad <span class="math inline">\approx 58°</span>.</p>
+<p>Real signals are made of many frequencies, and each frequency can have its own phase shift. We’ll come back to this in the <em>frequency</em> part of the course, where the “cross-spectrum” gives a lag for each frequency separately.</p>
+</section>
+<section id="hysteresis-what-a-lag-looks-like-in-a-scatter-plot" class="level2" data-number="46.6">
+<h2 data-number="46.6" class="anchored" data-anchor-id="hysteresis-what-a-lag-looks-like-in-a-scatter-plot"><span class="header-section-number">46.6</span> hysteresis: what a lag looks like in a scatter plot</h2>
+<p>Here’s another way to see a lag. Instead of plotting <span class="math inline">X</span> and <span class="math inline">Y</span> against time, plot <span class="math inline">Y</span> against <span class="math inline">X</span>.</p>
+<div id="c017" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:25.152811Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:25.152724Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:25.251083Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:25.250621Z&quot;}" data-execution_count="9">
+<details class="code-fold">
+<summary>hysteresis loops for different lags</summary>
+<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1"></a>t <span class="op">=</span> np.linspace(<span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">400</span>)  <span class="co"># two full periods, period = 1</span></span>
+<span id="cb10-2"><a href="#cb10-2"></a>x <span class="op">=</span> np.sin(math.tau <span class="op">*</span> t)</span>
+<span id="cb10-3"><a href="#cb10-3"></a>lag_fractions <span class="op">=</span> [<span class="dv">0</span>, <span class="dv">1</span><span class="op">/</span><span class="dv">8</span>, <span class="dv">1</span><span class="op">/</span><span class="dv">4</span>, <span class="dv">1</span><span class="op">/</span><span class="dv">2</span>]</span>
+<span id="cb10-4"><a href="#cb10-4"></a>titles <span class="op">=</span> [<span class="st">"no lag"</span>, <span class="st">"lag = P/8"</span>, <span class="st">"lag = P/4"</span>, <span class="st">"lag = P/2"</span>]</span>
+<span id="cb10-5"><a href="#cb10-5"></a></span>
+<span id="cb10-6"><a href="#cb10-6"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">4</span>, figsize<span class="op">=</span>(<span class="dv">16</span>, <span class="fl">4.4</span>), sharey<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb10-7"><a href="#cb10-7"></a><span class="cf">for</span> ax, frac, title <span class="kw">in</span> <span class="bu">zip</span>(axes, lag_fractions, titles):</span>
+<span id="cb10-8"><a href="#cb10-8"></a>    y <span class="op">=</span> np.sin(math.tau <span class="op">*</span> (t <span class="op">-</span> frac))</span>
+<span id="cb10-9"><a href="#cb10-9"></a>    ax.plot(x, y, color<span class="op">=</span><span class="st">"tab:purple"</span>, lw<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb10-10"><a href="#cb10-10"></a>    <span class="co"># arrows show the direction of time</span></span>
+<span id="cb10-11"><a href="#cb10-11"></a>    <span class="cf">for</span> k <span class="kw">in</span> [<span class="dv">40</span>, <span class="dv">140</span>]:</span>
+<span id="cb10-12"><a href="#cb10-12"></a>        ax.annotate(<span class="st">""</span>, xy<span class="op">=</span>(x[k<span class="op">+</span><span class="dv">3</span>], y[k<span class="op">+</span><span class="dv">3</span>]), xytext<span class="op">=</span>(x[k], y[k]),</span>
+<span id="cb10-13"><a href="#cb10-13"></a>                    arrowprops<span class="op">=</span><span class="bu">dict</span>(arrowstyle<span class="op">=</span><span class="st">"-|&gt;"</span>, color<span class="op">=</span><span class="st">"tab:purple"</span>, lw<span class="op">=</span><span class="dv">2</span>, mutation_scale<span class="op">=</span><span class="dv">22</span>))</span>
+<span id="cb10-14"><a href="#cb10-14"></a>    ax.<span class="bu">set</span>(title<span class="op">=</span>title, xlabel<span class="op">=</span><span class="st">"X"</span>, aspect<span class="op">=</span><span class="st">"equal"</span>, xlim<span class="op">=</span>[<span class="op">-</span><span class="fl">1.2</span>, <span class="fl">1.2</span>], ylim<span class="op">=</span>[<span class="op">-</span><span class="fl">1.2</span>, <span class="fl">1.2</span>],</span>
+<span id="cb10-15"><a href="#cb10-15"></a>           xticks<span class="op">=</span>[<span class="op">-</span><span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>], yticks<span class="op">=</span>[<span class="op">-</span><span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>])</span>
+<span id="cb10-16"><a href="#cb10-16"></a>axes[<span class="dv">0</span>].set_ylabel(<span class="st">"Y"</span>)</span>
+<span id="cb10-17"><a href="#cb10-17"></a>fig.tight_layout()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="cross-correlation_files/figure-html/cell-10-output-1.png" class="img-fluid figure-img"></p>
+</figure>
 </div>
 </div>
+</div>
+<ul>
+<li>No lag: <span class="math inline">Y</span> goes up and down together with <span class="math inline">X</span>, and the points fall on a straight line.</li>
+<li>As the lag grows, the line opens up into an <strong>ellipse</strong>. For the same value of <span class="math inline">X</span>, <span class="math inline">Y</span> is different on the way up and on the way down: the system “remembers” where it came from. This is called <strong>hysteresis</strong>.</li>
+<li>At a quarter period the ellipse is widest (a circle, for equal amplitudes), and at half a period it closes again into a line, now with a negative slope (<span class="math inline">Y</span> is just <span class="math inline">-X</span>).</li>
+<li>The <strong>direction of rotation</strong> tells you who leads: here the loops run counter-clockwise because <span class="math inline">Y</span> lags <span class="math inline">X</span>. If <span class="math inline">Y</span> led <span class="math inline">X</span>, they would run clockwise.</li>
+</ul>
+<p>Hysteresis loops are everywhere in environmental science: plot sap flow against vapor pressure deficit, sediment concentration against river discharge, or soil temperature against air temperature, and you’ll get loops. In the practice page we’ll see one made by a tree.</p>
+</section>
+<section id="spurious-cross-correlation" class="level2" data-number="46.7">
+<h2 data-number="46.7" class="anchored" data-anchor-id="spurious-cross-correlation"><span class="header-section-number">46.7</span> spurious cross-correlation</h2>
+<p>Here’s the most important warning on this page. <strong>A big cross-correlation peak does not mean that two series are related.</strong></p>
+<p>Below are two random walks, generated completely independently of each other:</p>
+<div id="c019" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:25.252335Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:25.252239Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:25.446300Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:25.445746Z&quot;}" data-execution_count="10">
+<details class="code-fold">
+<summary>two independent random walks</summary>
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1"></a>rng <span class="op">=</span> np.random.default_rng(seed<span class="op">=</span><span class="dv">7</span>)</span>
+<span id="cb11-2"><a href="#cb11-2"></a>N_rw <span class="op">=</span> <span class="dv">500</span></span>
+<span id="cb11-3"><a href="#cb11-3"></a>rw1 <span class="op">=</span> np.cumsum(rng.normal(size<span class="op">=</span>N_rw))</span>
+<span id="cb11-4"><a href="#cb11-4"></a>rw2 <span class="op">=</span> np.cumsum(rng.normal(size<span class="op">=</span>N_rw))</span>
+<span id="cb11-5"><a href="#cb11-5"></a></span>
+<span id="cb11-6"><a href="#cb11-6"></a>lags_rw, cc_rw <span class="op">=</span> ccf(standardize(rw1), standardize(rw2))</span>
+<span id="cb11-7"><a href="#cb11-7"></a>d1, d2 <span class="op">=</span> np.diff(rw1), np.diff(rw2)</span>
+<span id="cb11-8"><a href="#cb11-8"></a>lags_d, cc_d <span class="op">=</span> ccf(standardize(d1), standardize(d2))</span>
+<span id="cb11-9"><a href="#cb11-9"></a></span>
+<span id="cb11-10"><a href="#cb11-10"></a>fig, ax <span class="op">=</span> plt.subplots(<span class="dv">2</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">14</span>, <span class="dv">7</span>))</span>
+<span id="cb11-11"><a href="#cb11-11"></a>ax[<span class="dv">0</span>, <span class="dv">0</span>].plot(rw1, label<span class="op">=</span><span class="st">"X"</span>)</span>
+<span id="cb11-12"><a href="#cb11-12"></a>ax[<span class="dv">0</span>, <span class="dv">0</span>].plot(rw2, label<span class="op">=</span><span class="st">"Y"</span>)</span>
+<span id="cb11-13"><a href="#cb11-13"></a>ax[<span class="dv">0</span>, <span class="dv">0</span>].<span class="bu">set</span>(title<span class="op">=</span><span class="st">"two independent random walks"</span>, xlabel<span class="op">=</span><span class="st">"time"</span>)</span>
+<span id="cb11-14"><a href="#cb11-14"></a>ax[<span class="dv">0</span>, <span class="dv">0</span>].legend(frameon<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb11-15"><a href="#cb11-15"></a>ax[<span class="dv">0</span>, <span class="dv">1</span>].plot(lags_rw, cc_rw, color<span class="op">=</span><span class="st">"black"</span>)</span>
+<span id="cb11-16"><a href="#cb11-16"></a>ax[<span class="dv">0</span>, <span class="dv">1</span>].<span class="bu">set</span>(title<span class="op">=</span><span class="st">"their cross-correlation"</span>, xlim<span class="op">=</span>[<span class="op">-</span><span class="dv">150</span>, <span class="dv">150</span>], ylim<span class="op">=</span>[<span class="op">-</span><span class="dv">1</span>, <span class="dv">1</span>])</span>
+<span id="cb11-17"><a href="#cb11-17"></a>ax[<span class="dv">1</span>, <span class="dv">0</span>].plot(d1, alpha<span class="op">=</span><span class="fl">0.8</span>)</span>
+<span id="cb11-18"><a href="#cb11-18"></a>ax[<span class="dv">1</span>, <span class="dv">0</span>].plot(d2, alpha<span class="op">=</span><span class="fl">0.8</span>)</span>
+<span id="cb11-19"><a href="#cb11-19"></a>ax[<span class="dv">1</span>, <span class="dv">0</span>].<span class="bu">set</span>(title<span class="op">=</span><span class="vs">r"differenced: $\Delta X$, $\Delta Y$"</span>, xlabel<span class="op">=</span><span class="st">"time"</span>)</span>
+<span id="cb11-20"><a href="#cb11-20"></a>ax[<span class="dv">1</span>, <span class="dv">1</span>].plot(lags_d, cc_d, color<span class="op">=</span><span class="st">"black"</span>)</span>
+<span id="cb11-21"><a href="#cb11-21"></a>ax[<span class="dv">1</span>, <span class="dv">1</span>].<span class="bu">set</span>(title<span class="op">=</span><span class="st">"cross-correlation of the differences"</span>, xlim<span class="op">=</span>[<span class="op">-</span><span class="dv">150</span>, <span class="dv">150</span>], ylim<span class="op">=</span>[<span class="op">-</span><span class="dv">1</span>, <span class="dv">1</span>], xlabel<span class="op">=</span><span class="vs">r"lag $\tau$"</span>)</span>
+<span id="cb11-22"><a href="#cb11-22"></a><span class="cf">for</span> a, n <span class="kw">in</span> [(ax[<span class="dv">0</span>, <span class="dv">1</span>], N_rw), (ax[<span class="dv">1</span>, <span class="dv">1</span>], N_rw <span class="op">-</span> <span class="dv">1</span>)]:</span>
+<span id="cb11-23"><a href="#cb11-23"></a>    band <span class="op">=</span> <span class="dv">2</span> <span class="op">/</span> np.sqrt(n)</span>
+<span id="cb11-24"><a href="#cb11-24"></a>    a.axhspan(<span class="op">-</span>band, band, color<span class="op">=</span><span class="st">"tab:gray"</span>, alpha<span class="op">=</span><span class="fl">0.3</span>, lw<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb11-25"><a href="#cb11-25"></a>fig.tight_layout()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="cross-correlation_files/figure-html/cell-11-output-1.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The gray band shows <span class="math inline">\pm 2/\sqrt{N}</span>: if both series were white noise, about 95% of the cross-correlation values would fall inside it. The raw random walks blow way past it, even though they are unrelated. After differencing they behave as expected.</p>
+<p>Was this just bad luck? Let’s repeat the experiment 1000 times and record, each time, the largest <span class="math inline">|\rho_{XY}(\tau)|</span> within <span class="math inline">|\tau| \leq 50</span>:</p>
+<div id="c021" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:25.447531Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:25.447435Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:25.695303Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:25.694916Z&quot;}" data-execution_count="11">
+<details class="code-fold">
+<summary>Monte Carlo: largest cross-correlation between unrelated series</summary>
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1"></a>rng <span class="op">=</span> np.random.default_rng(seed<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb12-2"><a href="#cb12-2"></a>n_trials <span class="op">=</span> <span class="dv">1000</span></span>
+<span id="cb12-3"><a href="#cb12-3"></a>max_lag <span class="op">=</span> <span class="dv">50</span></span>
+<span id="cb12-4"><a href="#cb12-4"></a>max_raw, max_diff <span class="op">=</span> [], []</span>
+<span id="cb12-5"><a href="#cb12-5"></a><span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(n_trials):</span>
+<span id="cb12-6"><a href="#cb12-6"></a>    a <span class="op">=</span> np.cumsum(rng.normal(size<span class="op">=</span>N_rw))</span>
+<span id="cb12-7"><a href="#cb12-7"></a>    b <span class="op">=</span> np.cumsum(rng.normal(size<span class="op">=</span>N_rw))</span>
+<span id="cb12-8"><a href="#cb12-8"></a>    l, c <span class="op">=</span> ccf(standardize(a), standardize(b))</span>
+<span id="cb12-9"><a href="#cb12-9"></a>    max_raw.append(np.<span class="bu">abs</span>(c[np.<span class="bu">abs</span>(l) <span class="op">&lt;=</span> max_lag]).<span class="bu">max</span>())</span>
+<span id="cb12-10"><a href="#cb12-10"></a>    l, c <span class="op">=</span> ccf(standardize(np.diff(a)), standardize(np.diff(b)))</span>
+<span id="cb12-11"><a href="#cb12-11"></a>    max_diff.append(np.<span class="bu">abs</span>(c[np.<span class="bu">abs</span>(l) <span class="op">&lt;=</span> max_lag]).<span class="bu">max</span>())</span>
+<span id="cb12-12"><a href="#cb12-12"></a></span>
+<span id="cb12-13"><a href="#cb12-13"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">5</span>))</span>
+<span id="cb12-14"><a href="#cb12-14"></a>bins <span class="op">=</span> np.linspace(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">51</span>)</span>
+<span id="cb12-15"><a href="#cb12-15"></a>ax.hist(max_raw, bins<span class="op">=</span>bins, alpha<span class="op">=</span><span class="fl">0.7</span>, label<span class="op">=</span><span class="st">"random walks"</span>)</span>
+<span id="cb12-16"><a href="#cb12-16"></a>ax.hist(max_diff, bins<span class="op">=</span>bins, alpha<span class="op">=</span><span class="fl">0.7</span>, label<span class="op">=</span><span class="st">"their differences"</span>)</span>
+<span id="cb12-17"><a href="#cb12-17"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="vs">r"largest $|\rho_</span><span class="sc">{XY}</span><span class="vs">(\tau)|$ for $|\tau|\leq 50$"</span>,</span>
+<span id="cb12-18"><a href="#cb12-18"></a>       ylabel<span class="op">=</span><span class="st">"count (out of 1000 pairs)"</span>)</span>
+<span id="cb12-19"><a href="#cb12-19"></a>ax.legend(frameon<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb12-20"><a href="#cb12-20"></a><span class="bu">print</span>(<span class="ss">f"median of largest |rho|, random walks: </span><span class="sc">{</span>np<span class="sc">.</span>median(max_raw)<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
+<span id="cb12-21"><a href="#cb12-21"></a><span class="bu">print</span>(<span class="ss">f"median of largest |rho|, differences:  </span><span class="sc">{</span>np<span class="sc">.</span>median(max_diff)<span class="sc">:.2f}</span><span class="ss">"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>median of largest |rho|, random walks: 0.54
+median of largest |rho|, differences:  0.12</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="cross-correlation_files/figure-html/cell-12-output-2.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>For unrelated random walks, a cross-correlation of <span class="math inline">0.5</span> or more is completely ordinary.</p>
+<p>Why does this happen? Each random walk has a very strong autocorrelation (remember the AR(1) with <span class="math inline">\phi=1</span>). A series that drifts slowly has very few “independent” pieces of information in it, so two of them can easily drift in the same (or opposite) direction for a long time, just by chance. The <span class="math inline">\pm 2/\sqrt{N}</span> rule assumes <span class="math inline">N</span> independent points, and that assumption is badly wrong here.</p>
+<p>This is the same story we saw in the <strong>stationarity</strong> part: before you correlate two series, make them (at least approximately) stationary.</p>
+<section id="prewhitening" class="level3" data-number="46.7.1">
+<h3 data-number="46.7.1" class="anchored" data-anchor-id="prewhitening"><span class="header-section-number">46.7.1</span> prewhitening</h3>
+<p>Differencing is a great fix for random walks. But many environmental series are strongly autocorrelated without being random walks, for example an AR(1) with <span class="math inline">\phi=0.9</span>. A more general fix is called <strong>prewhitening</strong>:</p>
+<ol type="1">
+<li>Fit an AR model to <span class="math inline">X</span>, so that the residuals are (nearly) white noise.</li>
+<li>Apply <em>the same</em> filter to both <span class="math inline">X</span> and <span class="math inline">Y</span>. For an AR(1) with coefficient <span class="math inline">\hat\phi</span>, that means computing <span class="math inline">x_t - \hat\phi x_{t-1}</span> and <span class="math inline">y_t - \hat\phi y_{t-1}</span>.</li>
+<li>Cross-correlate the filtered series.</li>
+</ol>
+<p>Filtering both series with the same filter doesn’t destroy a true lagged relationship between them, but it removes most of the “slow drift” that creates fake peaks. (Differencing is just prewhitening with <span class="math inline">\hat\phi=1</span>.)</p>
+<p>Let’s test this with a case where we know the answer. <span class="math inline">X</span> is an AR(1) process, and <span class="math inline">Y</span> responds to <span class="math inline">X</span> with a lag of exactly 10 steps, plus its own strongly autocorrelated noise:</p>
+<p><span class="math display">
+Y_t = 0.5\, X_{t-10} + \text{AR(1) noise}.
+</span></p>
+<div id="c023" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:25.696642Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:25.696547Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:25.791713Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:25.791244Z&quot;}" data-execution_count="12">
+<details class="code-fold">
+<summary>prewhitening example</summary>
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1"></a><span class="kw">def</span> ar1(phi, n, rng):</span>
+<span id="cb14-2"><a href="#cb14-2"></a>    out <span class="op">=</span> np.zeros(n)</span>
+<span id="cb14-3"><a href="#cb14-3"></a>    eps <span class="op">=</span> rng.normal(size<span class="op">=</span>n)</span>
+<span id="cb14-4"><a href="#cb14-4"></a>    <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, n):</span>
+<span id="cb14-5"><a href="#cb14-5"></a>        out[i] <span class="op">=</span> phi <span class="op">*</span> out[i<span class="op">-</span><span class="dv">1</span>] <span class="op">+</span> eps[i]</span>
+<span id="cb14-6"><a href="#cb14-6"></a>    <span class="cf">return</span> out</span>
+<span id="cb14-7"><a href="#cb14-7"></a></span>
+<span id="cb14-8"><a href="#cb14-8"></a>rng <span class="op">=</span> np.random.default_rng(seed<span class="op">=</span><span class="dv">3</span>)</span>
+<span id="cb14-9"><a href="#cb14-9"></a>n <span class="op">=</span> <span class="dv">600</span></span>
+<span id="cb14-10"><a href="#cb14-10"></a>true_lag <span class="op">=</span> <span class="dv">10</span></span>
+<span id="cb14-11"><a href="#cb14-11"></a>x <span class="op">=</span> ar1(<span class="fl">0.9</span>, n <span class="op">+</span> true_lag, rng)</span>
+<span id="cb14-12"><a href="#cb14-12"></a>y <span class="op">=</span> <span class="fl">0.5</span> <span class="op">*</span> np.roll(x, true_lag) <span class="op">+</span> ar1(<span class="fl">0.9</span>, n <span class="op">+</span> true_lag, rng)</span>
+<span id="cb14-13"><a href="#cb14-13"></a>x, y <span class="op">=</span> x[true_lag:], y[true_lag:]   <span class="co"># drop the start, where np.roll wrapped around</span></span>
+<span id="cb14-14"><a href="#cb14-14"></a></span>
+<span id="cb14-15"><a href="#cb14-15"></a><span class="co"># step 1: fit AR(1) to x</span></span>
+<span id="cb14-16"><a href="#cb14-16"></a>phi_hat <span class="op">=</span> AutoReg(x, lags<span class="op">=</span><span class="dv">1</span>).fit().params[<span class="dv">1</span>]</span>
+<span id="cb14-17"><a href="#cb14-17"></a><span class="co"># step 2: the same filter for both series</span></span>
+<span id="cb14-18"><a href="#cb14-18"></a>x_w <span class="op">=</span> x[<span class="dv">1</span>:] <span class="op">-</span> phi_hat <span class="op">*</span> x[:<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb14-19"><a href="#cb14-19"></a>y_w <span class="op">=</span> y[<span class="dv">1</span>:] <span class="op">-</span> phi_hat <span class="op">*</span> y[:<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb14-20"><a href="#cb14-20"></a></span>
+<span id="cb14-21"><a href="#cb14-21"></a>l_raw, c_raw <span class="op">=</span> ccf(standardize(x), standardize(y))</span>
+<span id="cb14-22"><a href="#cb14-22"></a>l_w, c_w <span class="op">=</span> ccf(standardize(x_w), standardize(y_w))</span>
+<span id="cb14-23"><a href="#cb14-23"></a></span>
+<span id="cb14-24"><a href="#cb14-24"></a>fig, ax <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">14</span>, <span class="fl">4.5</span>), sharey<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb14-25"><a href="#cb14-25"></a>ax[<span class="dv">0</span>].plot(l_raw, c_raw, color<span class="op">=</span><span class="st">"black"</span>)</span>
+<span id="cb14-26"><a href="#cb14-26"></a>ax[<span class="dv">0</span>].<span class="bu">set</span>(title<span class="op">=</span><span class="st">"raw series"</span>, xlabel<span class="op">=</span><span class="vs">r"lag $\tau$"</span>, ylabel<span class="op">=</span><span class="vs">r"$\rho_</span><span class="sc">{XY}</span><span class="vs">(\tau)$"</span>)</span>
+<span id="cb14-27"><a href="#cb14-27"></a>ax[<span class="dv">1</span>].plot(l_w, c_w, color<span class="op">=</span><span class="st">"black"</span>)</span>
+<span id="cb14-28"><a href="#cb14-28"></a>ax[<span class="dv">1</span>].<span class="bu">set</span>(title<span class="op">=</span><span class="vs">fr"prewhitened, $\hat\phi$ = </span><span class="sc">{</span>phi_hat<span class="sc">:.2f}</span><span class="vs">"</span>, xlabel<span class="op">=</span><span class="vs">r"lag $\tau$"</span>)</span>
+<span id="cb14-29"><a href="#cb14-29"></a><span class="cf">for</span> a, nn <span class="kw">in</span> [(ax[<span class="dv">0</span>], n), (ax[<span class="dv">1</span>], n <span class="op">-</span> <span class="dv">1</span>)]:</span>
+<span id="cb14-30"><a href="#cb14-30"></a>    a.axvline(true_lag, color<span class="op">=</span><span class="st">"tab:red"</span>, ls<span class="op">=</span><span class="st">"--"</span>, label<span class="op">=</span><span class="st">"true lag"</span>)</span>
+<span id="cb14-31"><a href="#cb14-31"></a>    band <span class="op">=</span> <span class="dv">2</span> <span class="op">/</span> np.sqrt(nn)</span>
+<span id="cb14-32"><a href="#cb14-32"></a>    a.axhspan(<span class="op">-</span>band, band, color<span class="op">=</span><span class="st">"tab:gray"</span>, alpha<span class="op">=</span><span class="fl">0.3</span>, lw<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb14-33"><a href="#cb14-33"></a>    a.<span class="bu">set</span>(xlim<span class="op">=</span>[<span class="op">-</span><span class="dv">60</span>, <span class="dv">60</span>])</span>
+<span id="cb14-34"><a href="#cb14-34"></a>ax[<span class="dv">0</span>].legend(frameon<span class="op">=</span><span class="va">False</span>, loc<span class="op">=</span><span class="st">"upper left"</span>)<span class="op">;</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="cross-correlation_files/figure-html/cell-13-output-1.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>In the raw cross-correlation the true lag is somewhere inside a broad hill, and there are plenty of “significant” values at lags that mean nothing. After prewhitening there’s one sharp spike at <span class="math inline">\tau=10</span>, and everything else is back inside the gray band.</p>
+</section>
+</section>
+<section id="when-the-lag-changes-over-time" class="level2" data-number="46.8">
+<h2 data-number="46.8" class="anchored" data-anchor-id="when-the-lag-changes-over-time"><span class="header-section-number">46.8</span> when the lag changes over time</h2>
+<p>So far we assumed <strong>one</strong> lag for the whole series. But lags in nature change: a river responds faster to rain when the soil is already wet, and a tree responds differently on a hot day than on a mild one.</p>
+<p>A simple way to follow a changing lag is a <strong>windowed (rolling) cross-correlation</strong>: cut both series into overlapping windows, compute the cross-correlation inside each window, and record where it peaks.</p>
+<p>In the example below, <span class="math inline">Y</span> is a copy of <span class="math inline">X</span> with a delay that slowly drifts between 10 and 40 steps.</p>
+<div id="c025" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:25.792956Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:25.792865Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:25.880346Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:25.879895Z&quot;}" data-execution_count="13">
+<details class="code-fold">
+<summary>a series with a time-varying lag</summary>
+<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1"></a>rng <span class="op">=</span> np.random.default_rng(seed<span class="op">=</span><span class="dv">11</span>)</span>
+<span id="cb15-2"><a href="#cb15-2"></a>n <span class="op">=</span> <span class="dv">2000</span></span>
+<span id="cb15-3"><a href="#cb15-3"></a><span class="co"># X: smooth, non-periodic random driver (white noise smoothed by a Gaussian kernel)</span></span>
+<span id="cb15-4"><a href="#cb15-4"></a>kernel <span class="op">=</span> signal.windows.gaussian(<span class="dv">41</span>, std<span class="op">=</span><span class="dv">6</span>)</span>
+<span id="cb15-5"><a href="#cb15-5"></a>x <span class="op">=</span> np.convolve(rng.normal(size<span class="op">=</span>n <span class="op">+</span> <span class="dv">200</span>), kernel <span class="op">/</span> kernel.<span class="bu">sum</span>(), mode<span class="op">=</span><span class="st">"same"</span>)[<span class="dv">100</span>:<span class="op">-</span><span class="dv">100</span>]</span>
+<span id="cb15-6"><a href="#cb15-6"></a>t_idx <span class="op">=</span> np.arange(n)</span>
+<span id="cb15-7"><a href="#cb15-7"></a>true_lag_t <span class="op">=</span> <span class="dv">25</span> <span class="op">+</span> <span class="dv">15</span> <span class="op">*</span> np.sin(math.tau <span class="op">*</span> t_idx <span class="op">/</span> n)        <span class="co"># drifts between 10 and 40</span></span>
+<span id="cb15-8"><a href="#cb15-8"></a>y <span class="op">=</span> np.interp(t_idx <span class="op">-</span> true_lag_t, t_idx, x) <span class="op">+</span> <span class="fl">0.02</span> <span class="op">*</span> rng.normal(size<span class="op">=</span>n)</span>
+<span id="cb15-9"><a href="#cb15-9"></a></span>
+<span id="cb15-10"><a href="#cb15-10"></a>fig, ax <span class="op">=</span> plt.subplots(<span class="dv">2</span>, <span class="dv">1</span>, figsize<span class="op">=</span>(<span class="dv">14</span>, <span class="dv">6</span>), sharex<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb15-11"><a href="#cb15-11"></a>ax[<span class="dv">0</span>].plot(t_idx, x, label<span class="op">=</span><span class="st">"X"</span>)</span>
+<span id="cb15-12"><a href="#cb15-12"></a>ax[<span class="dv">0</span>].plot(t_idx, y, label<span class="op">=</span><span class="st">"Y"</span>, alpha<span class="op">=</span><span class="fl">0.8</span>)</span>
+<span id="cb15-13"><a href="#cb15-13"></a>ax[<span class="dv">0</span>].<span class="bu">set</span>(xlim<span class="op">=</span>[<span class="dv">0</span>, <span class="dv">600</span>], ylabel<span class="op">=</span><span class="st">"signal"</span>, title<span class="op">=</span><span class="st">"first 600 points"</span>)</span>
+<span id="cb15-14"><a href="#cb15-14"></a>ax[<span class="dv">0</span>].legend(frameon<span class="op">=</span><span class="va">False</span>, ncols<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb15-15"><a href="#cb15-15"></a>ax[<span class="dv">1</span>].plot(t_idx, true_lag_t, color<span class="op">=</span><span class="st">"tab:red"</span>)</span>
+<span id="cb15-16"><a href="#cb15-16"></a>ax[<span class="dv">1</span>].<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"time step"</span>, ylabel<span class="op">=</span><span class="st">"true lag (steps)"</span>)<span class="op">;</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="cross-correlation_files/figure-html/cell-14-output-1.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<div id="c026" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T10:34:25.881758Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T10:34:25.881666Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T10:34:25.989382Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T10:34:25.989000Z&quot;}" data-execution_count="14">
+<details class="code-fold">
+<summary>windowed cross-correlation</summary>
+<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1"></a>window <span class="op">=</span> <span class="dv">300</span></span>
+<span id="cb16-2"><a href="#cb16-2"></a>step <span class="op">=</span> <span class="dv">25</span></span>
+<span id="cb16-3"><a href="#cb16-3"></a>max_lag <span class="op">=</span> <span class="dv">60</span></span>
+<span id="cb16-4"><a href="#cb16-4"></a>centers, peak_lags, ccf_matrix <span class="op">=</span> [], [], []</span>
+<span id="cb16-5"><a href="#cb16-5"></a><span class="cf">for</span> start <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">0</span>, n <span class="op">-</span> window <span class="op">+</span> <span class="dv">1</span>, step):</span>
+<span id="cb16-6"><a href="#cb16-6"></a>    xs <span class="op">=</span> standardize(x[start:start <span class="op">+</span> window])</span>
+<span id="cb16-7"><a href="#cb16-7"></a>    ys <span class="op">=</span> standardize(y[start:start <span class="op">+</span> window])</span>
+<span id="cb16-8"><a href="#cb16-8"></a>    l, c <span class="op">=</span> ccf(xs, ys)</span>
+<span id="cb16-9"><a href="#cb16-9"></a>    keep <span class="op">=</span> (l <span class="op">&gt;=</span> <span class="op">-</span>max_lag) <span class="op">&amp;</span> (l <span class="op">&lt;=</span> max_lag)</span>
+<span id="cb16-10"><a href="#cb16-10"></a>    ccf_matrix.append(c[keep])</span>
+<span id="cb16-11"><a href="#cb16-11"></a>    centers.append(start <span class="op">+</span> window <span class="op">//</span> <span class="dv">2</span>)</span>
+<span id="cb16-12"><a href="#cb16-12"></a>    peak_lags.append(l[keep][np.argmax(c[keep])])</span>
+<span id="cb16-13"><a href="#cb16-13"></a>lag_axis <span class="op">=</span> l[keep]</span>
+<span id="cb16-14"><a href="#cb16-14"></a>ccf_matrix <span class="op">=</span> np.array(ccf_matrix)</span>
+<span id="cb16-15"><a href="#cb16-15"></a></span>
+<span id="cb16-16"><a href="#cb16-16"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">14</span>, <span class="dv">5</span>))</span>
+<span id="cb16-17"><a href="#cb16-17"></a>mesh <span class="op">=</span> ax.pcolormesh(centers, lag_axis, ccf_matrix.T, cmap<span class="op">=</span><span class="st">"RdBu_r"</span>, vmin<span class="op">=-</span><span class="dv">1</span>, vmax<span class="op">=</span><span class="dv">1</span>, shading<span class="op">=</span><span class="st">"nearest"</span>)</span>
+<span id="cb16-18"><a href="#cb16-18"></a>fig.colorbar(mesh, ax<span class="op">=</span>ax, label<span class="op">=</span><span class="vs">r"$\rho_</span><span class="sc">{XY}</span><span class="vs">(\tau)$ inside the window"</span>)</span>
+<span id="cb16-19"><a href="#cb16-19"></a>ax.plot(t_idx, true_lag_t, color<span class="op">=</span><span class="st">"black"</span>, lw<span class="op">=</span><span class="dv">2</span>, label<span class="op">=</span><span class="st">"true lag"</span>)</span>
+<span id="cb16-20"><a href="#cb16-20"></a>ax.plot(centers, peak_lags, <span class="st">"o"</span>, color<span class="op">=</span><span class="st">"gold"</span>, mec<span class="op">=</span><span class="st">"black"</span>, label<span class="op">=</span><span class="st">"peak of windowed CCF"</span>)</span>
+<span id="cb16-21"><a href="#cb16-21"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"window center (time step)"</span>, ylabel<span class="op">=</span><span class="vs">r"lag $\tau$ (steps)"</span>, xlim<span class="op">=</span>[<span class="dv">0</span>, n], ylim<span class="op">=</span>[<span class="op">-</span>max_lag, max_lag])</span>
+<span id="cb16-22"><a href="#cb16-22"></a>ax.legend(frameon<span class="op">=</span><span class="va">False</span>, loc<span class="op">=</span><span class="st">"lower left"</span>)<span class="op">;</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="cross-correlation_files/figure-html/cell-15-output-1.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Each vertical strip of this image is the cross-correlation inside one window. The red ridge (high correlation) moves up and down with the true lag, and the peak of each window tracks it nicely.</p>
+<p>There’s a trade-off in choosing the window length:</p>
+<ul>
+<li>a <strong>long</strong> window gives a cleaner cross-correlation, but it averages over lags that are changing;</li>
+<li>a <strong>short</strong> window follows fast changes, but each estimate is noisier.</li>
+</ul>
+<p>Windowed cross-correlation still assumes that the lag is (roughly) constant <em>inside</em> each window. The next page introduces <strong>dynamic time warping</strong>, which drops this assumption completely and finds a lag for every single point.</p>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">

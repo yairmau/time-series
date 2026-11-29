@@ -1,1 +1,70 @@
-## motivation
+---
+title: "motivation"
+jupyter: python3
+execute:
+  echo: false
+  warning: false
+---
+
+## a tree that breathes
+
+Strap a very precise ruler around the trunk of a pine tree in Jerusalem (that's what a **dendrometer** is) and record it every half hour. Here are three summer days:
+
+```{python}
+#| fig-cap: "Solar elevation (top) and trunk size, measured by a dendrometer (bottom). Gray bands are nighttime."
+import pandas as pd
+import matplotlib.pyplot as plt
+import matplotlib.dates as mdates
+
+df = pd.read_csv("dendrometer.csv", index_col="time", parse_dates=True)
+d = df.loc["2018-07-29":"2018-07-31"]
+
+fig, ax = plt.subplots(2, 1, sharex=True, figsize=(9, 5))
+ax[0].plot(d["solar_elevation"], color="tab:orange", lw=2)
+ax[0].axhline(0, color="gray", lw=0.8)
+ax[0].set_ylabel("solar\nelevation (°)")
+ax[1].plot(d["tree"], color="tab:green", lw=2)
+ax[1].set_ylabel("trunk (mm)")
+
+night = d["solar_elevation"] < 0
+starts = d.index[night & ~night.shift(1, fill_value=False)]
+ends = d.index[night & ~night.shift(-1, fill_value=False)]
+for a in ax:
+    for s, e in zip(starts, ends):
+        a.axvspan(s, e, color="gray", alpha=0.15, lw=0)
+    a.spines[["top", "right"]].set_visible(False)
+
+locator = mdates.AutoDateLocator()
+ax[1].xaxis.set_major_locator(locator)
+ax[1].xaxis.set_major_formatter(mdates.ConciseDateFormatter(locator))
+fig.tight_layout()
+```
+
+The trunk shrinks during the day and swells back at night. The tree is "breathing": during the day it pulls water out of its own trunk faster than the roots can replace it, and at night it refills.
+
+But look closely. The trunk doesn't start shrinking at sunrise, and it doesn't stop shrinking when the sun is highest. The tree follows the sun, but **late**. How late? Is it always equally late, or does it depend on the day? And how do we even define "late" when one signal is an angle in degrees and the other is a trunk size in millimeters?
+
+## lags are everywhere
+
+Almost any time a cause and an effect are both measured over time, there is a lag between them, and the lag tells you something about the system in between:
+
+* **rain → streamflow.** A storm hits a catchment, and the river peaks hours or days later. The lag (and how much the peak is smeared out) tells hydrologists how water moves through soil and channels.
+* **air temperature → soil temperature.** The daily heat wave travels down into the soil and arrives later the deeper you go. The lag tells you about the soil's thermal properties.
+* **El Niño → global temperature.** A warm Pacific shows up in the global mean temperature months later.
+* **CO₂ ↔ temperature in ice cores.** Which one led and which one followed at the end of the ice ages has been the subject of a long scientific debate. A lag is a statement about timing, and in a system full of feedbacks, timing alone doesn't tell you who caused what.
+
+A lag is useful in two ways. It is a clue about **mechanism** (storage, travel time, inertia), and it is a gift for **forecasting**: if $X$ leads $Y$ by 4 hours, then today's $X$ tells you something about $Y$ 4 hours from now.
+
+## questions
+
+* How do we measure the lag between two time series?
+* Two series can look strongly related at some lag just by chance. How can we tell a real lag from a fake one?
+* What if the lag isn't constant, but changes over time?
+* What if one series is a stretched and squeezed version of the other, like the same sentence spoken slowly and then quickly?
+* Some lags are physically impossible: a tree can't respond to the sun before sunrise. How do we tell our methods that?
+
+## what's in this part
+
+1. [cross-correlation](cross-correlation.ipynb): measuring one lag between two series, choosing between peaks, hysteresis loops, spurious correlations, and lags that change over time.
+1. [dynamic time warping](DTW.ipynb): matching two series point by point, reading a lag for every point, and adding constraints that keep the matching physically sensible.
+1. [practice](lags_TA.ipynb): the tree from this page, and a sentence about hummus.

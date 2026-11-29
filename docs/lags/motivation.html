@@ -102,6 +102,49 @@ document.addEventListener("DOMContentLoaded", function() {
 });
 </script>
 
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () {
+ var mathElements = document.getElementsByClassName("math");
+ var macros = [];
+ for (var i = 0; i < mathElements.length; i++) {
+  var texText = mathElements[i].firstChild;
+  if (mathElements[i].tagName == "SPAN") {
+   katex.render(texText.data, mathElements[i], {
+    displayMode: mathElements[i].classList.contains('display'),
+    throwOnError: false,
+    macros: macros,
+    fleqn: false
+   });
+}}});
+  </script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.css">
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 </head>
 
@@ -848,8 +891,17 @@ document.addEventListener("DOMContentLoaded", function() {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#a-tree-that-breathes" id="toc-a-tree-that-breathes" class="nav-link active" data-scroll-target="#a-tree-that-breathes"><span class="header-section-number">45.1</span> a tree that breathes</a></li>
+  <li><a href="#lags-are-everywhere" id="toc-lags-are-everywhere" class="nav-link" data-scroll-target="#lags-are-everywhere"><span class="header-section-number">45.2</span> lags are everywhere</a></li>
+  <li><a href="#questions" id="toc-questions" class="nav-link" data-scroll-target="#questions"><span class="header-section-number">45.3</span> questions</a></li>
+  <li><a href="#whats-in-this-part" id="toc-whats-in-this-part" class="nav-link" data-scroll-target="#whats-in-this-part"><span class="header-section-number">45.4</span> what’s in this part</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
@@ -873,8 +925,53 @@ document.addEventListener("DOMContentLoaded", function() {
 </header>
 
 
+<section id="a-tree-that-breathes" class="level2" data-number="45.1">
+<h2 data-number="45.1" class="anchored" data-anchor-id="a-tree-that-breathes"><span class="header-section-number">45.1</span> a tree that breathes</h2>
+<p>Strap a very precise ruler around the trunk of a pine tree in Jerusalem (that’s what a <strong>dendrometer</strong> is) and record it every half hour. Here are three summer days:</p>
+<div id="f57aada5" class="cell" data-execution_count="1">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="motivation_files/figure-html/cell-2-output-1.png" class="img-fluid figure-img"></p>
+<figcaption>Solar elevation (top) and trunk size, measured by a dendrometer (bottom). Gray bands are nighttime.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The trunk shrinks during the day and swells back at night. The tree is “breathing”: during the day it pulls water out of its own trunk faster than the roots can replace it, and at night it refills.</p>
+<p>But look closely. The trunk doesn’t start shrinking at sunrise, and it doesn’t stop shrinking when the sun is highest. The tree follows the sun, but <strong>late</strong>. How late? Is it always equally late, or does it depend on the day? And how do we even define “late” when one signal is an angle in degrees and the other is a trunk size in millimeters?</p>
+</section>
+<section id="lags-are-everywhere" class="level2" data-number="45.2">
+<h2 data-number="45.2" class="anchored" data-anchor-id="lags-are-everywhere"><span class="header-section-number">45.2</span> lags are everywhere</h2>
+<p>Almost any time a cause and an effect are both measured over time, there is a lag between them, and the lag tells you something about the system in between:</p>
+<ul>
+<li><strong>rain → streamflow.</strong> A storm hits a catchment, and the river peaks hours or days later. The lag (and how much the peak is smeared out) tells hydrologists how water moves through soil and channels.</li>
+<li><strong>air temperature → soil temperature.</strong> The daily heat wave travels down into the soil and arrives later the deeper you go. The lag tells you about the soil’s thermal properties.</li>
+<li><strong>El Niño → global temperature.</strong> A warm Pacific shows up in the global mean temperature months later.</li>
+<li><strong>CO₂ ↔︎ temperature in ice cores.</strong> Which one led and which one followed at the end of the ice ages has been the subject of a long scientific debate. A lag is a statement about timing, and in a system full of feedbacks, timing alone doesn’t tell you who caused what.</li>
+</ul>
+<p>A lag is useful in two ways. It is a clue about <strong>mechanism</strong> (storage, travel time, inertia), and it is a gift for <strong>forecasting</strong>: if <span class="math inline">X</span> leads <span class="math inline">Y</span> by 4 hours, then today’s <span class="math inline">X</span> tells you something about <span class="math inline">Y</span> 4 hours from now.</p>
+</section>
+<section id="questions" class="level2" data-number="45.3">
+<h2 data-number="45.3" class="anchored" data-anchor-id="questions"><span class="header-section-number">45.3</span> questions</h2>
+<ul>
+<li>How do we measure the lag between two time series?</li>
+<li>Two series can look strongly related at some lag just by chance. How can we tell a real lag from a fake one?</li>
+<li>What if the lag isn’t constant, but changes over time?</li>
+<li>What if one series is a stretched and squeezed version of the other, like the same sentence spoken slowly and then quickly?</li>
+<li>Some lags are physically impossible: a tree can’t respond to the sun before sunrise. How do we tell our methods that?</li>
+</ul>
+</section>
+<section id="whats-in-this-part" class="level2" data-number="45.4">
+<h2 data-number="45.4" class="anchored" data-anchor-id="whats-in-this-part"><span class="header-section-number">45.4</span> what’s in this part</h2>
+<ol type="1">
+<li><a href="../lags/cross-correlation.html">cross-correlation</a>: measuring one lag between two series, choosing between peaks, hysteresis loops, spurious correlations, and lags that change over time.</li>
+<li><a href="../lags/DTW.html">dynamic time warping</a>: matching two series point by point, reading a lag for every point, and adding constraints that keep the matching physically sensible.</li>
+<li><a href="../lags/lags_TA.html">practice</a>: the tree from this page, and a sentence about hummus.</li>
+</ol>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
