@@ -12,26 +12,35 @@ GitHub Pages — it is generated, not hand-edited.
 
 ## Rendering
 
-- Render a single changed file with `quarto render path/to/file.qmd`, not a full-book render,
-  unless you specifically intend to rebuild everything.
-- A render — even of a single file — can touch repo-wide generated files that have nothing to do
-  with your change: `docs/index.html`, `docs/search.json`, and new hashed files under
-  `docs/site_libs/`. Check `git status` after rendering and revert anything unrelated to your
-  edit (`git checkout -- <file>`, `rm` for new untracked lib files) so the diff stays scoped to
-  the actual change.
-- Quarto does **not** execute `.ipynb` chapters; it renders the outputs already stored in the
-  notebook. After changing a notebook's code, execute it first (e.g.
+- **Don't render unless the user asks.** The user follows incremental changes with
+  `quarto preview`, and builds (`quarto render`) themselves or asks for a build, usually right
+  before pushing. After editing a `.qmd`, `.ipynb`, or `_quarto.yml`, just leave the source
+  changed: no `quarto render`, single-file or full-book, and no syncing of `docs/` by hand. That
+  `docs/` lags behind the sources between builds is expected.
+- `quarto preview` doesn't execute `.ipynb` chapters either: it shows the outputs already stored
+  in the notebook. So after changing a notebook's code, still execute the notebook (e.g.
   `jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.kernel_name=python3 file.ipynb`
-  from the notebook's own directory) and then `quarto render` it. Notebooks that write files as a
-  side effect (e.g. `lags/lags_TA.ipynb` rewrites the `hummus*_warped.wav` files) will dirty
-  those files; restore them with `git checkout --` if they're unrelated to your change.
-- Treat `docs/` as build output: if you edit a `.qmd`, re-render it so the corresponding
-  `docs/**/*.html` stays in sync, but don't hand-edit files under `docs/` directly.
-- Adding, removing, or reordering a chapter in `_quarto.yml`'s book nav changes the sidebar that
-  gets baked into *every* page at render time. Rendering only the new/changed file leaves the
-  sidebar on every other already-built page stale (it won't link to the new page, or will still
-  link to a removed one), even though the new page itself renders fine in isolation. In that case
-  a full `quarto render` (full-book, no path argument) is required, not just the one file.
+  from the notebook's own directory) so its stored outputs are up to date. Notebooks that write
+  files as a side effect (e.g. `lags/lags_TA.ipynb` rewrites the `hummus*_warped.wav` files) will
+  dirty those files; restore them with `git checkout --` if they're unrelated to your change.
+- Never hand-edit files under `docs/`; it's build output.
+
+When the user does ask for a build:
+
+- Adding, removing, or reordering a chapter in `_quarto.yml`'s book nav changes the sidebar baked
+  into *every* page, so it needs a full `quarto render` (no path argument); rendering just the new
+  page leaves every other page's sidebar stale. Otherwise, a single-file
+  `quarto render path/to/file` is enough if that's all that changed.
+- A render, even of a single file, can touch repo-wide generated files unrelated to the change
+  (`docs/index.html`, `docs/search.json`, new hashed files under `docs/site_libs/`, other pages
+  re-rendered by a newer Quarto). Check `git status` afterwards and revert what's unrelated, so
+  the diff stays scoped.
+- A full render deletes the built output of pages that aren't in the book nav, even if other pages
+  link to them. Known case: `stationarity/dickey-fuller.qmd` (linked from
+  `stationarity/practice_ARIMA.ipynb`). Restore it afterwards with
+  `git checkout -- docs/stationarity/dickey-fuller.html docs/stationarity/dickey-fuller_files`,
+  together with any `docs/site_libs/` files it references that the render deleted. Re-rendering it
+  locally fails because Quarto's Python environment lacks `statsmodels`.
 
 ## Interactive widgets
 
