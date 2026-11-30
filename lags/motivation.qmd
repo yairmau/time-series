@@ -6,65 +6,119 @@ execute:
   warning: false
 ---
 
-## a tree that breathes
+## the ocean is late
 
-Strap a very precise ruler around the trunk of a pine tree in Jerusalem (that's what a **dendrometer** is) and record it every half hour. Here are three summer days:
+Remember the North Atlantic sea surface temperature from the seasonality part? Here are its last few years, together with the elevation of the sun at noon in the middle of the region (30°N):
 
 ```{python}
-#| fig-cap: "Solar elevation (top) and trunk size, measured by a dendrometer (bottom). Gray bands are nighttime."
+#| fig-cap: "Noon solar elevation at 30°N (top) and North Atlantic sea surface temperature (bottom). Dashed lines: June solstices. Dots: the warmest day of each year."
+import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
+from scipy import signal
 
-df = pd.read_csv("dendrometer.csv", index_col="time", parse_dates=True)
-d = df.loc["2018-07-29":"2018-07-31"]
+df = pd.read_csv("../seasonality/sst_north.csv", index_col="date", parse_dates=True)
+# solar declination (degrees) and noon solar elevation at 30°N
+doy = df.index.day_of_year.values
+declination = 23.44 * np.sin(2 * np.pi * (284 + doy) / 365.25)
+df["elevation"] = 90 - np.abs(30 - declination)
 
-fig, ax = plt.subplots(2, 1, sharex=True, figsize=(9, 5))
-ax[0].plot(d["solar_elevation"], color="tab:orange", lw=2)
-ax[0].axhline(0, color="gray", lw=0.8)
-ax[0].set_ylabel("solar\nelevation (°)")
-ax[1].plot(d["tree"], color="tab:green", lw=2)
-ax[1].set_ylabel("trunk (mm)")
+d = df.loc["2021-01-01":"2025-12-31"]
+fig, ax = plt.subplots(2, 1, sharex=True, figsize=(9, 5.5))
+ax[0].plot(d["elevation"], color="tab:orange", lw=2)
+ax[0].set_ylabel("noon solar\nelevation (°)")
+ax[1].plot(d["sst"], color="tab:blue", lw=2)
+ax[1].set_ylabel("SST (°C)")
 
-night = d["solar_elevation"] < 0
-starts = d.index[night & ~night.shift(1, fill_value=False)]
-ends = d.index[night & ~night.shift(-1, fill_value=False)]
+for year in range(2021, 2026):
+    solstice = pd.Timestamp(f"{year}-06-21")
+    hottest = d.loc[str(year), "sst"].idxmax()
+    for a in ax:
+        a.axvline(solstice, color="gray", ls="--", lw=1)
+    ax[1].plot(hottest, d.loc[hottest, "sst"], "o", color="black", ms=6)
+    ax[1].annotate("", xy=(hottest, 19.3), xytext=(solstice, 19.3),
+                   arrowprops=dict(arrowstyle="->", color="tab:red", lw=1.5))
+ax[1].set_ylim(bottom=18.9)
 for a in ax:
-    for s, e in zip(starts, ends):
-        a.axvspan(s, e, color="gray", alpha=0.15, lw=0)
     a.spines[["top", "right"]].set_visible(False)
-
-locator = mdates.AutoDateLocator()
+locator = mdates.YearLocator()
 ax[1].xaxis.set_major_locator(locator)
-ax[1].xaxis.set_major_formatter(mdates.ConciseDateFormatter(locator))
+ax[1].xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
 fig.tight_layout()
 ```
 
-The trunk shrinks during the day and swells back at night. The tree is "breathing": during the day it pulls water out of its own trunk faster than the roots can replace it, and at night it refills.
+The sun is highest on the June solstice, around June 21. But the ocean is warmest at the end of August, more than two months later (red arrows). The same happens in winter: the sun is lowest in late December, but the ocean is coldest in early March.
 
-But look closely. The trunk doesn't start shrinking at sunrise, and it doesn't stop shrinking when the sun is highest. The tree follows the sun, but **late**. How late? Is it always equally late, or does it depend on the day? And how do we even define "late" when one signal is an angle in degrees and the other is a trunk size in millimeters?
+Let's look at the *typical* year, averaging every calendar day over all the years since 1982:
+
+```{python}
+#| fig-cap: "Average annual cycle (1982–2025) of noon solar elevation at 30°N and North Atlantic SST, both standardized."
+full_years = df.loc["1982-01-01":"2025-12-31"]
+clim = full_years.groupby(full_years.index.day_of_year).mean().loc[1:365]
+z = (clim - clim.mean()) / clim.std()
+
+fig, ax = plt.subplots(figsize=(9, 4))
+ax.plot(z.index, z["elevation"], color="tab:orange", lw=2.5, label="noon solar elevation")
+ax.plot(z.index, z["sst"], color="tab:blue", lw=2.5, label="SST")
+
+day_max_sun, day_max_sst = z["elevation"].idxmax(), z["sst"].idxmax()
+day_min_sun, day_min_sst = z["elevation"].idxmin(), z["sst"].idxmin()
+for d0, d1, y, va in [(day_max_sun, day_max_sst, 1.75, "bottom"), (day_min_sun - 365, day_min_sst, -1.75, "top")]:
+    ax.annotate("", xy=(d1, y), xytext=(max(d0, 1), y),
+                arrowprops=dict(arrowstyle="->", color="tab:red", lw=2))
+    ax.text((max(d0, 1) + d1) / 2, y + (0.08 if va == "bottom" else -0.08),
+            f"{d1 - d0} days", color="tab:red", ha="center", va=va, fontsize=12)
+# the winter arrow starts at the previous December solstice
+ax.annotate("", xy=(365, -1.75), xytext=(day_min_sun, -1.75),
+            arrowprops=dict(arrowstyle="-", color="tab:red", lw=2))
+
+month_starts = pd.date_range("2001-01-01", periods=12, freq="MS").day_of_year
+ax.set_xticks(month_starts, ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"])
+ax.set(xlim=[1, 365], ylim=[-2.2, 2.2], ylabel="standardized")
+ax.spines[["top", "right"]].set_visible(False)
+ax.legend(frameon=False, loc="upper left", ncols=2)
+fig.tight_layout()
+
+summer_lag, winter_lag = day_max_sst - day_max_sun, day_min_sst - (day_min_sun - 365)
+```
+
+On average, the warmest ocean comes `{python} int(summer_lag)` days after the highest sun, and the coldest ocean comes `{python} int(winter_lag)` days after the lowest sun. The ocean follows the sun, but **late**. Why?
+
+The ocean is an enormous heat reservoir. As long as it receives more energy than it loses, it keeps warming up, even after the sun has started to decline. It only starts cooling when the incoming energy falls below what it loses, weeks after the solstice. The size of the lag is a clue about how much heat the upper ocean can store.
+
+::: {.column-margin}
+Noon solar elevation at 30°N is a simple stand-in for the energy the region receives. The daily total of sunlight also peaks at the June solstice, so the timing is the same.
+:::
+
+This raises questions we don't know how to answer yet:
+
+* How do we *measure* "late" properly, using the whole series, and not just the peaks and troughs? (On this page we found 68 days in summer and 77 in winter. Which one is "the" lag?)
+* Is the lag the same every year? (Look at the black dots in the first figure.)
+* The sun repeats every year, so the ocean could just as well be lagging 68 days, or *leading* by 297 days. How do we decide?
+* And how do we even compare an angle in degrees with a temperature in °C?
 
 ## lags are everywhere
 
 Almost any time a cause and an effect are both measured over time, there is a lag between them, and the lag tells you something about the system in between:
 
+* **sun → trunk of a tree.** A tree shrinks during the day, when it loses water faster than it can take it up, and swells back at night, hours after the sun. We'll measure this lag in the practice page.
 * **rain → streamflow.** A storm hits a catchment, and the river peaks hours or days later. The lag (and how much the peak is smeared out) tells hydrologists how water moves through soil and channels.
 * **air temperature → soil temperature.** The daily heat wave travels down into the soil and arrives later the deeper you go. The lag tells you about the soil's thermal properties.
 * **El Niño → global temperature.** A warm Pacific shows up in the global mean temperature months later.
 * **CO₂ ↔ temperature in ice cores.** Which one led and which one followed at the end of the ice ages has been the subject of a long scientific debate. A lag is a statement about timing, and in a system full of feedbacks, timing alone doesn't tell you who caused what.
 
-A lag is useful in two ways. It is a clue about **mechanism** (storage, travel time, inertia), and it is a gift for **forecasting**: if $X$ leads $Y$ by 4 hours, then today's $X$ tells you something about $Y$ 4 hours from now.
+A lag is useful in two ways. It is a clue about **mechanism** (storage, travel time, inertia), and it is a gift for **forecasting**: if $X$ leads $Y$ by 10 weeks, then today's $X$ tells you something about $Y$ 10 weeks from now.
 
-## questions
+## more questions
 
-* How do we measure the lag between two time series?
 * Two series can look strongly related at some lag just by chance. How can we tell a real lag from a fake one?
 * What if the lag isn't constant, but changes over time?
-* What if one series is a stretched and squeezed version of the other, like the same sentence spoken slowly and then quickly?
-* Some lags are physically impossible: a tree can't respond to the sun before sunrise. How do we tell our methods that?
+* What if one series is a stretched and squeezed version of the other? Can we apply the logic behind time lags to relate one to the other?
+* Some lags are physically impossible: the ocean can't respond to the sun before it shines. How do we tell our methods that?
 
 ## what's in this part
 
 1. [cross-correlation](cross-correlation.ipynb): measuring one lag between two series, choosing between peaks, hysteresis loops, spurious correlations, and lags that change over time.
 1. [dynamic time warping](DTW.ipynb): matching two series point by point, reading a lag for every point, and adding constraints that keep the matching physically sensible.
-1. [practice](lags_TA.ipynb): the tree from this page, and a sentence about hummus.
+1. [practice](lags_TA.ipynb): a pine tree that follows the sun by a few hours, and a sentence about hummus.

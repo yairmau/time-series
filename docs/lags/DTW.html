@@ -995,7 +995,7 @@ D[i,j] = C[i,j] + \min\big(D[i-1,j-1],\; D[i-1,j],\; D[i,j-1]\big).
 <li><strong>Backtrack.</strong> Starting from the last corner, walk back to <span class="math inline">(0,0)</span>, always stepping to the cheapest of the three neighbors. This is the <strong>warping path</strong>: a list of pairs <span class="math inline">(i,j)</span> saying “<span class="math inline">P[i]</span> is matched with <span class="math inline">Q[j]</span>”.</li>
 </ol>
 <p>The rules for moving through the matrix guarantee that the matching is sensible: the first points are matched with each other, the last points are matched with each other, and time never runs backwards (if <span class="math inline">P[i]</span> is matched with <span class="math inline">Q[j]</span>, then <span class="math inline">P[i+1]</span> can’t be matched with an earlier point of <span class="math inline">Q</span>).</p>
-<div id="c002" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T13:13:30.952988Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T13:13:30.952888Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T13:13:32.664836Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T13:13:32.664365Z&quot;}" data-execution_count="1">
+<div id="c002" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-30T14:31:37.147327Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-30T14:31:37.147215Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-30T14:31:38.757272Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-30T14:31:38.756687Z&quot;}" data-execution_count="1">
 <details class="code-fold">
 <summary>import stuff</summary>
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
@@ -1007,7 +1007,7 @@ D[i,j] = C[i,j] + \min\big(D[i-1,j-1],\; D[i-1,j],\; D[i,j-1]\big).
 <span id="cb1-7"><a href="#cb1-7"></a><span class="im">import</span> math</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 </div>
-<div id="c003" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T13:13:32.666951Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T13:13:32.666781Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T13:13:32.671395Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T13:13:32.670891Z&quot;}" data-execution_count="2">
+<div id="c003" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-30T14:31:38.759141Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-30T14:31:38.758885Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-30T14:31:38.763565Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-30T14:31:38.762785Z&quot;}" data-execution_count="2">
 <div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1"></a><span class="kw">def</span> local_cost(P, Q):</span>
 <span id="cb2-2"><a href="#cb2-2"></a>    <span class="co">"""C[i, j] = |P[i] - Q[j]|, shape (len(P), len(Q))"""</span></span>
 <span id="cb2-3"><a href="#cb2-3"></a>    <span class="cf">return</span> np.<span class="bu">abs</span>(np.subtract.outer(P, Q))</span>
@@ -1057,7 +1057,7 @@ D[i,j] = C[i,j] + \min\big(D[i-1,j-1],\; D[i-1,j],\; D[i,j-1]\big).
 <li>Nothing in the code assumes that <span class="math inline">P</span> and <span class="math inline">Q</span> have the same length.</li>
 <li>The <code>allowed</code> argument isn’t used yet. We’ll need it at the end of this page.</li>
 </ul>
-<div id="c005" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T13:13:32.672589Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T13:13:32.672515Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T13:13:32.679120Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T13:13:32.678750Z&quot;}" data-execution_count="3">
+<div id="c005" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-30T14:31:38.765557Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-30T14:31:38.765402Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-30T14:31:38.772664Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-30T14:31:38.772243Z&quot;}" data-execution_count="3">
 <details class="code-fold">
 <summary>useful functions for plotting</summary>
 <div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1"></a><span class="kw">def</span> standardize(series):</span>
@@ -1137,7 +1137,7 @@ D[i,j] = C[i,j] + \min\big(D[i-1,j-1],\; D[i-1,j],\; D[i,j-1]\big).
 <section id="a-first-example" class="level2" data-number="47.2">
 <h2 data-number="47.2" class="anchored" data-anchor-id="a-first-example"><span class="header-section-number">47.2</span> a first example</h2>
 <p>Let’s start with two very short series, <span class="math inline">P</span> and <span class="math inline">Q</span>.</p>
-<div id="c007" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T13:13:32.680414Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T13:13:32.680346Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T13:13:32.844123Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T13:13:32.843749Z&quot;}" data-execution_count="4">
+<div id="c007" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-30T14:31:38.773991Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-30T14:31:38.773912Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-30T14:31:38.962087Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-30T14:31:38.961355Z&quot;}" data-execution_count="4">
 <details class="code-fold">
 <summary>a short example</summary>
 <div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1"></a>P_b <span class="op">=</span> np.array([<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">1</span>, <span class="dv">2</span>]) <span class="op">-</span> <span class="fl">2.0</span></span>
@@ -1154,7 +1154,7 @@ D[i,j] = C[i,j] + \min\big(D[i-1,j-1],\; D[i-1,j],\; D[i,j-1]\big).
 </div>
 </div>
 <p>Step 1: the local cost matrix. Each cell is the distance between one point of <span class="math inline">P</span> (rows) and one point of <span class="math inline">Q</span> (columns).</p>
-<div id="c009" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T13:13:32.845470Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T13:13:32.845377Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T13:13:32.955777Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T13:13:32.955332Z&quot;}" data-execution_count="5">
+<div id="c009" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-30T14:31:38.963949Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-30T14:31:38.963837Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-30T14:31:39.091746Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-30T14:31:39.091292Z&quot;}" data-execution_count="5">
 <details class="code-fold">
 <summary>local cost matrix</summary>
 <div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1"></a>plot_local_cost(P_b, Q_b, C_b)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
@@ -1168,7 +1168,7 @@ D[i,j] = C[i,j] + \min\big(D[i-1,j-1],\; D[i-1,j],\; D[i,j-1]\big).
 </div>
 </div>
 <p>Steps 2 and 3: the accumulated cost matrix <span class="math inline">D</span> and the cheapest path through it. Try filling in a few cells of <span class="math inline">D</span> by hand, starting from the bottom-left corner, using <span class="math inline">D[i,j] = C[i,j] + \min(\text{diagonal}, \text{below}, \text{left})</span>.</p>
-<div id="c011" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T13:13:32.957090Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T13:13:32.957009Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T13:13:33.081329Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T13:13:33.080911Z&quot;}" data-execution_count="6">
+<div id="c011" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-30T14:31:39.093099Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-30T14:31:39.093018Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-30T14:31:39.224677Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-30T14:31:39.224147Z&quot;}" data-execution_count="6">
 <details class="code-fold">
 <summary>accumulated cost matrix and the best path</summary>
 <div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1"></a>plot_cost_and_path(D_b, path_b)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
@@ -1181,7 +1181,7 @@ D[i,j] = C[i,j] + \min\big(D[i-1,j-1],\; D[i-1,j],\; D[i,j-1]\big).
 </div>
 </div>
 </div>
-<div id="c012" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T13:13:33.082582Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T13:13:33.082486Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T13:13:33.129923Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T13:13:33.129506Z&quot;}" data-execution_count="7">
+<div id="c012" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-30T14:31:39.225945Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-30T14:31:39.225847Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-30T14:31:39.276327Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-30T14:31:39.275869Z&quot;}" data-execution_count="7">
 <details class="code-fold">
 <summary>plot warped time series</summary>
 <div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1"></a>plot_warped_series(P_b, Q_b, path_b)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
@@ -1889,7 +1889,7 @@ Click a step in the bar under the plots to jump to its beginning, and use <stron
 <section id="a-longer-example" class="level2" data-number="47.4">
 <h2 data-number="47.4" class="anchored" data-anchor-id="a-longer-example"><span class="header-section-number">47.4</span> a longer example</h2>
 <p>These are the same series from before, with more points, standardized:</p>
-<div id="c016" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T13:13:33.131294Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T13:13:33.131205Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T13:13:33.199344Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T13:13:33.198924Z&quot;}" data-execution_count="8">
+<div id="c016" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-30T14:31:39.277820Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-30T14:31:39.277727Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-30T14:31:39.349540Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-30T14:31:39.348622Z&quot;}" data-execution_count="8">
 <details class="code-fold">
 <summary>a longer example</summary>
 <div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1"></a>P_c <span class="op">=</span> standardize(np.array([<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">3</span>, <span class="fl">3.0</span>]))</span>
@@ -1905,7 +1905,7 @@ Click a step in the bar under the plots to jump to its beginning, and use <stron
 </div>
 </div>
 </div>
-<div id="c017" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T13:13:33.200641Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T13:13:33.200546Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T13:13:33.394085Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T13:13:33.393642Z&quot;}" data-execution_count="9">
+<div id="c017" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-30T14:31:39.351464Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-30T14:31:39.351318Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-30T14:31:39.559181Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-30T14:31:39.558609Z&quot;}" data-execution_count="9">
 <details class="code-fold">
 <summary>accumulated cost matrix and the best path</summary>
 <div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1"></a>plot_cost_and_path(D_c, path_c)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
@@ -1918,7 +1918,7 @@ Click a step in the bar under the plots to jump to its beginning, and use <stron
 </div>
 </div>
 </div>
-<div id="c018" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T13:13:33.395419Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T13:13:33.395321Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T13:13:33.442332Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T13:13:33.441853Z&quot;}" data-execution_count="10">
+<div id="c018" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-30T14:31:39.560767Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-30T14:31:39.560656Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-30T14:31:39.613679Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-30T14:31:39.613283Z&quot;}" data-execution_count="10">
 <details class="code-fold">
 <summary>plot warped time series</summary>
 <div class="sourceCode cell-code" id="cb10"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1"></a>plot_warped_series(P_c, Q_c, path_c)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
@@ -1940,7 +1940,7 @@ Click a step in the bar under the plots to jump to its beginning, and use <stron
 \text{lag} = j - i
 </span></p>
 <p>is the lag at that point of the path, with the same convention as on the cross-correlation page: <strong>positive means <span class="math inline">Q</span> lags behind <span class="math inline">P</span></strong>. Unlike cross-correlation, we get a lag for every point, not one number for the whole series.</p>
-<div id="c020" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T13:13:33.443632Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T13:13:33.443535Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T13:13:33.487447Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T13:13:33.486931Z&quot;}" data-execution_count="11">
+<div id="c020" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-30T14:31:39.615302Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-30T14:31:39.615203Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-30T14:31:39.667288Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-30T14:31:39.666762Z&quot;}" data-execution_count="11">
 <details class="code-fold">
 <summary>lag along the path for the longer example</summary>
 <div class="sourceCode cell-code" id="cb11"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">4</span>))</span>
@@ -1956,8 +1956,8 @@ Click a step in the bar under the plots to jump to its beginning, and use <stron
 </div>
 </div>
 </div>
-<p>Let’s test this on the example from the end of the cross-correlation page, where <span class="math inline">Y</span> is a copy of <span class="math inline">X</span> whose delay drifts slowly between 10 and 40 steps.</p>
-<div id="c022" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T13:13:33.488703Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T13:13:33.488627Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T13:13:33.725929Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T13:13:33.725472Z&quot;}" data-execution_count="12">
+<p>Let’s test this on the example from the “going further” section of the cross-correlation page, where <span class="math inline">Y</span> is a copy of <span class="math inline">X</span> whose delay drifts slowly between 10 and 40 steps.</p>
+<div id="c022" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-30T14:31:39.668637Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-30T14:31:39.668541Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-30T14:31:39.921198Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-30T14:31:39.920701Z&quot;}" data-execution_count="12">
 <details class="code-fold">
 <summary>DTW on a series with a time-varying lag</summary>
 <div class="sourceCode cell-code" id="cb12"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1"></a>rng <span class="op">=</span> np.random.default_rng(seed<span class="op">=</span><span class="dv">11</span>)</span>
@@ -1998,7 +1998,7 @@ Click a step in the bar under the plots to jump to its beginning, and use <stron
 <section id="series-of-different-lengths" class="level2" data-number="47.6">
 <h2 data-number="47.6" class="anchored" data-anchor-id="series-of-different-lengths"><span class="header-section-number">47.6</span> series of different lengths</h2>
 <p>DTW doesn’t need the two series to have the same length. Below, <span class="math inline">Q</span> is the same shape as <span class="math inline">P</span>, but “played” more slowly and non-uniformly, with 30 points instead of 20.</p>
-<div id="c024" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T13:13:33.727420Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T13:13:33.727330Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T13:13:33.788434Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T13:13:33.788022Z&quot;}" data-execution_count="13">
+<div id="c024" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-30T14:31:39.922594Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-30T14:31:39.922498Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-30T14:31:39.987270Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-30T14:31:39.986752Z&quot;}" data-execution_count="13">
 <details class="code-fold">
 <summary>two series of different lengths</summary>
 <div class="sourceCode cell-code" id="cb13"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1"></a>P_u <span class="op">=</span> np.sin(np.linspace(<span class="dv">0</span>, math.tau, <span class="dv">20</span>))</span>
@@ -2043,7 +2043,7 @@ apply constraints <em>before</em> accumulating, not after
 <p>The forbidden cells must get infinite cost <em>while</em> <span class="math inline">D</span> is being filled. If you fill <span class="math inline">D</span> first and then erase some cells, the remaining cells still “remember” cheap routes that went through forbidden territory, and the path you get isn’t the best allowed path.</p>
 </div>
 </div>
-<div id="c026" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T13:13:33.789769Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T13:13:33.789683Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T13:13:33.791656Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T13:13:33.791262Z&quot;}" data-execution_count="14">
+<div id="c026" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-30T14:31:39.988650Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-30T14:31:39.988550Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-30T14:31:39.990649Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-30T14:31:39.990188Z&quot;}" data-execution_count="14">
 <div class="sourceCode cell-code" id="cb14"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1"></a><span class="kw">def</span> band(N1, N2, min_lag, max_lag):</span>
 <span id="cb14-2"><a href="#cb14-2"></a>    <span class="co">"""Boolean matrix: True where min_lag &lt;= j - i &lt;= max_lag."""</span></span>
 <span id="cb14-3"><a href="#cb14-3"></a>    i <span class="op">=</span> np.arange(N1)[:, <span class="va">None</span>]</span>
@@ -2052,7 +2052,7 @@ apply constraints <em>before</em> accumulating, not after
 </div>
 <p>You can explore both constraints in the <a href="#try-it-yourself">widget above</a>: pick a constraint and change <span class="math inline">w</span>. Forbidden cells are marked with <span class="math inline">\times</span>, and the “cells computed” box shows how much work the band saves. In the “different lengths” example, try a band narrower than 4: there’s no allowed path at all, because the last points (with lag <span class="math inline">j-i = 11-7 = 4</span>) must always be matched.</p>
 <p>Let’s apply both constraints to the 10-point example from before, and compare them with the unconstrained path. Forbidden cells are marked with <span class="math inline">\times</span>.</p>
-<div id="c028" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T13:13:33.792955Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T13:13:33.792870Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T13:13:34.277677Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T13:13:34.277216Z&quot;}" data-execution_count="15">
+<div id="c028" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-30T14:31:39.991988Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-30T14:31:39.991900Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-30T14:31:40.500998Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-30T14:31:40.500582Z&quot;}" data-execution_count="15">
 <details class="code-fold">
 <summary>three versions of the same problem</summary>
 <div class="sourceCode cell-code" id="cb15"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1"></a>N1, N2 <span class="op">=</span> <span class="bu">len</span>(P_c), <span class="bu">len</span>(Q_c)</span>
@@ -2078,7 +2078,7 @@ apply constraints <em>before</em> accumulating, not after
 </div>
 </div>
 </div>
-<div id="c029" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T13:13:34.279188Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T13:13:34.279097Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T13:13:34.348082Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T13:13:34.347649Z&quot;}" data-execution_count="16">
+<div id="c029" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-30T14:31:40.502642Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-30T14:31:40.502548Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-30T14:31:40.571378Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-30T14:31:40.570936Z&quot;}" data-execution_count="16">
 <details class="code-fold">
 <summary>lag along the path, for each version</summary>
 <div class="sourceCode cell-code" id="cb16"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="fl">4.5</span>))</span>
@@ -2100,7 +2100,7 @@ apply constraints <em>before</em> accumulating, not after
 <section id="an-example-where-it-really-matters" class="level3" data-number="47.7.1">
 <h3 data-number="47.7.1" class="anchored" data-anchor-id="an-example-where-it-really-matters"><span class="header-section-number">47.7.1</span> an example where it really matters</h3>
 <p>On the toy example above the differences are small. Here’s a more realistic situation. <span class="math inline">P</span> is a periodic driver (think of the daily cycle of the sun), and <span class="math inline">Q</span> responds 12 steps later. But during one cycle, the response simply doesn’t happen (think of a cloudy day, or a broken sensor).</p>
-<div id="c031" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T13:13:34.349606Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T13:13:34.349513Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T13:13:34.418981Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T13:13:34.418566Z&quot;}" data-execution_count="17">
+<div id="c031" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-30T14:31:40.572758Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-30T14:31:40.572663Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-30T14:31:40.639021Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-30T14:31:40.638474Z&quot;}" data-execution_count="17">
 <details class="code-fold">
 <summary>a response with one missing cycle</summary>
 <div class="sourceCode cell-code" id="cb17"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1"></a>rng <span class="op">=</span> np.random.default_rng(seed<span class="op">=</span><span class="dv">6</span>)</span>
@@ -2129,7 +2129,7 @@ apply constraints <em>before</em> accumulating, not after
 </div>
 </div>
 </div>
-<div id="c032" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T13:13:34.420352Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T13:13:34.420257Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T13:13:34.805414Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T13:13:34.804984Z&quot;}" data-execution_count="18">
+<div id="c032" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-30T14:31:40.640318Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-30T14:31:40.640222Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-30T14:31:41.055762Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-30T14:31:41.055080Z&quot;}" data-execution_count="18">
 <details class="code-fold">
 <summary>unconstrained vs.&nbsp;constrained DTW</summary>
 <div class="sourceCode cell-code" id="cb18"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1"></a>N1, N2 <span class="op">=</span> <span class="bu">len</span>(P_m), <span class="bu">len</span>(Q_m)</span>
@@ -2171,7 +2171,7 @@ apply constraints <em>before</em> accumulating, not after
 </section>
 <section id="the-speed-bonus" class="level3" data-number="47.7.2">
 <h3 data-number="47.7.2" class="anchored" data-anchor-id="the-speed-bonus"><span class="header-section-number">47.7.2</span> the speed bonus</h3>
-<div id="c034" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-29T13:13:34.808411Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-29T13:13:34.808309Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-29T13:13:34.810521Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-29T13:13:34.810122Z&quot;}" data-execution_count="19">
+<div id="c034" class="cell" data-execution="{&quot;iopub.execute_input&quot;:&quot;2026-11-30T14:31:41.058910Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-30T14:31:41.058792Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-30T14:31:41.061380Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-30T14:31:41.060946Z&quot;}" data-execution_count="19">
 <details class="code-fold">
 <summary>how many cells does each version need to compute?</summary>
 <div class="sourceCode cell-code" id="cb19"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1"></a>plain_names <span class="op">=</span> [<span class="st">"no constraint"</span>, <span class="st">"Sakoe-Chiba, |j-i| &lt;= 25"</span>, <span class="st">"causal, 0 &lt;= j-i &lt;= 25"</span>]</span>
