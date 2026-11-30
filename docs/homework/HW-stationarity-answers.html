@@ -1,0 +1,2017 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.7.31">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>77&nbsp; HW: stationarity answers – Time Series Analysis</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.min.js" integrity="sha512-bLT0Qm9VnAYZDflyKcBaQ2gg0hSYNQrJ8RilYldYQ1FxQYoCLtUjuuRuZo+fjqhx/qtq/1itJ0C2ejDxltZVFg==" crossorigin="anonymous"></script><script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../homework/HW-seasonality.html" rel="next">
+<link href="../homework/HW-stationarity.html" rel="prev">
+<link href="../archive/clock-history.png" rel="icon" type="image/png">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-a588049bcf6ba0aff1d03aeee07a0105.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-ee0acfef5549ad2fea8ffff538b25b71.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-43N4LS3BPR"></script>
+
+<script type="text/javascript">
+
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-43N4LS3BPR', { 'anonymize_ip': true});
+</script>
+<link href="//netdna.bootstrapcdn.com/font-awesome/3.2.1/css/font-awesome.css" rel="stylesheet">
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  // Wait for Quarto to finish building tooltips
+  setTimeout(() => {
+    document.querySelectorAll('.footnote-ref').forEach(el => {
+      // 1. Prevent page jump
+      el.addEventListener('click', (e) => e.preventDefault());
+      
+      // 2. Switch to Click trigger
+      if (el._tippy) {
+        el._tippy.setProps({
+          trigger: 'click',
+          hideOnClick: true,
+          interactive: true,
+          arrow: true
+        });
+      }
+    });
+  }, 1000); 
+});
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" integrity="sha512-c3Nl8+7g4LMSTdrm621y7kf9v3SDPnhxLNhcjFJbKECVnmZHTdo+IRO05sNLTH/D3vA6u1X32ehoLC7WFVdheg==" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () {
+ var mathElements = document.getElementsByClassName("math");
+ var macros = [];
+ for (var i = 0; i < mathElements.length; i++) {
+  var texText = mathElements[i].firstChild;
+  if (mathElements[i].tagName == "SPAN") {
+   katex.render(texText.data, mathElements[i], {
+    displayMode: mathElements[i].classList.contains('display'),
+    throwOnError: false,
+    macros: macros,
+    fleqn: false
+   });
+}}});
+  </script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.css">
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../homework/HW-resampling.html">homework</a></li><li class="breadcrumb-item"><a href="../homework/HW-stationarity-answers.html"><span class="chapter-number">77</span>&nbsp; <span class="chapter-title">HW: stationarity answers</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto"><div class="quarto-sidebar-header"><div class="sidebar-header-item">
+<p><a href="https://yairmau.com/" class="back-home">← Back to yairmau.com</a></p>
+</div></div>
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="../index.html" class="sidebar-logo-link">
+      <img src="../archive/clock-history.png" alt="" class="sidebar-logo py-0 d-lg-inline d-none">
+      </a>
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">Time Series Analysis</a> 
+        <div class="sidebar-tools-main tools-wide">
+    <a href="../sources.html" title="" class="quarto-navigation-tool px-1" aria-label=""><i class="bi bi-bookmark-fill"></i></a>
+    <a href="../things-to-remember.html" title="" class="quarto-navigation-tool px-1" aria-label=""><i class="bi bi-asterisk"></i></a>
+    <a href="https://github.com/yairmau/time-series/" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">about</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../schedule.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2026/2027 Schedule</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../who-cares.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">who cares?</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false">
+ <span class="menu-text">start here</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../basics/boring.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">the boring stuff you absolutely need to do</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../basics/numpy-pandas-matplotlib.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">numpy, pandas, matplotlib</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../basics/example.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">learn by example</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../basics/AI-policy.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">AI policy</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false">
+ <span class="menu-text">resampling</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../resampling/motivation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">motivation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../resampling/resampling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">resampling</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../resampling/upsampling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">upsampling</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../resampling/interpolation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">interpolation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../resampling/practice.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">practice</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../resampling/FAQ.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">FAQ</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false">
+ <span class="menu-text">smoothing</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../smoothing/motivation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">motivation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../smoothing/sliding.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">sliding window</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../smoothing/not-only-averages.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">not only averages</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../smoothing/practice.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">practice</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../smoothing/lab.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">smoothing lab</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../smoothing/fit.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">fit</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../smoothing/savgol.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Savitzky–Golay</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false">
+ <span class="menu-text">outliers and gaps</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../outliers/motivation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">motivation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../outliers/outlier-identification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">outlier identification</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../outliers/robust-analysis.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">robust analysis</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../outliers/sliding-algorithms.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">sliding algorithms</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../outliers/substituting-outliers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">substituting outliers</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../outliers/outliers_challenge.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">challenge</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../outliers/outliers_challenge_part2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">24</span>&nbsp; <span class="chapter-title">challenge part 2</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../outliers/fill-missing-values.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">25</span>&nbsp; <span class="chapter-title">filling missing values</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false">
+ <span class="menu-text">stationarity</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../stationarity/motivation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">motivation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../stationarity/random.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">27</span>&nbsp; <span class="chapter-title">random variables</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../stationarity/AR.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">autoregressive processes</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../stationarity/autocorrelation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">autocorrelation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../stationarity/stationarity.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">stationarity</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../stationarity/ACF_and_PACF_graphs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">ACF and PACF graphs</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../stationarity/circling-back.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">32</span>&nbsp; <span class="chapter-title">circling back</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../stationarity/from_AR_to_ARIMA.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">33</span>&nbsp; <span class="chapter-title">from AR to ARIMA</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../stationarity/practice_ARIMA.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">34</span>&nbsp; <span class="chapter-title">practice</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false">
+ <span class="menu-text">seasonality</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../seasonality/motivation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">35</span>&nbsp; <span class="chapter-title">motivation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../seasonality/seasonal-decomposition-from-scratch.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">36</span>&nbsp; <span class="chapter-title">seasonal decomposition from scratch</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../seasonality/theory.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">37</span>&nbsp; <span class="chapter-title">theory</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../seasonality/stl-mstl.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">38</span>&nbsp; <span class="chapter-title">STL and MSTL</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../seasonality/widget.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">39</span>&nbsp; <span class="chapter-title">widgets</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../seasonality/circling-back.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">40</span>&nbsp; <span class="chapter-title">circling back</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="false">
+ <span class="menu-text">seasonality · TA practice</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../seasonality/ta-finding-periods.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">41</span>&nbsp; <span class="chapter-title">Finding a period</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../seasonality/ta-temperature.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">42</span>&nbsp; <span class="chapter-title">Which temperature component?</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../seasonality/ta-dendrometers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">43</span>&nbsp; <span class="chapter-title">A tree’s daily cycle</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../seasonality/ta-tree-rings.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">44</span>&nbsp; <span class="chapter-title">Tree rings: divide out the trend</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="false">
+ <span class="menu-text">time lags</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-8" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lags/motivation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">45</span>&nbsp; <span class="chapter-title">motivation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lags/cross-correlation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">46</span>&nbsp; <span class="chapter-title">cross-correlation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lags/DTW.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">47</span>&nbsp; <span class="chapter-title">dynamic time warping</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lags/lags_TA.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">48</span>&nbsp; <span class="chapter-title">time lags practice</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" role="navigation" aria-expanded="false">
+ <span class="menu-text">frequency</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-9" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../frequency/motivation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">49</span>&nbsp; <span class="chapter-title">motivation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../frequency/fourier.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">50</span>&nbsp; <span class="chapter-title">Fourier transform</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../frequency/dft-and-fft.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">51</span>&nbsp; <span class="chapter-title">DFT and FFT</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../frequency/sound.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">52</span>&nbsp; <span class="chapter-title">sound &amp; music</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../frequency/frequencies.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">53</span>&nbsp; <span class="chapter-title">frequencies</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../frequency/filtering.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">54</span>&nbsp; <span class="chapter-title">filtering</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../frequency/convolution-theorem.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">55</span>&nbsp; <span class="chapter-title">convolution theorem</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../frequency/fft_practice_temperature.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">56</span>&nbsp; <span class="chapter-title">practice 1</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../frequency/fft_practice_stomata.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">57</span>&nbsp; <span class="chapter-title">practice 2</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../frequency/fft_practice_stayin_alive.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">58</span>&nbsp; <span class="chapter-title">practice 3</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../frequency/filtering_temp.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">59</span>&nbsp; <span class="chapter-title">filtering 1</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../frequency/filtering_scipy.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">60</span>&nbsp; <span class="chapter-title">filtering 2</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../frequency/filtering_hummus.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">61</span>&nbsp; <span class="chapter-title">filtering 3</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" role="navigation" aria-expanded="false">
+ <span class="menu-text">rates of change</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-10" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../rates-of-change/motivation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">62</span>&nbsp; <span class="chapter-title">motivation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../rates-of-change/fourier-based-derivatives.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">63</span>&nbsp; <span class="chapter-title">Fourier-based derivatives</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../rates-of-change/LOESS-based-derivatives.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">64</span>&nbsp; <span class="chapter-title">LOESS-based derivatives</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../rates-of-change/does-order-matter.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">65</span>&nbsp; <span class="chapter-title">does order matter?</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-11" role="navigation" aria-expanded="false">
+ <span class="menu-text">forecasting</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-11" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-11" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../forecasting/motivation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">66</span>&nbsp; <span class="chapter-title">motivation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../forecasting/forecasting-tutorial.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">67</span>&nbsp; <span class="chapter-title">forecasting tutorial</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../forecasting/filling-gaps.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">68</span>&nbsp; <span class="chapter-title">filling gaps</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../forecasting/arima.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">69</span>&nbsp; <span class="chapter-title">ARIMA</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-12" role="navigation" aria-expanded="true">
+ <span class="menu-text">homework</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-12" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-12" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../homework/HW-resampling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">70</span>&nbsp; <span class="chapter-title">HW: resampling</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../homework/HW-resampling-answers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">71</span>&nbsp; <span class="chapter-title">HW: resampling answers</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../homework/HW-smoothing.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">72</span>&nbsp; <span class="chapter-title">HW: smoothing</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../homework/HW-smoothing-answers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">73</span>&nbsp; <span class="chapter-title">HW: smoothing answers</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../homework/HW-outliers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">74</span>&nbsp; <span class="chapter-title">HW: outliers</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../homework/HW-outliers-answers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">75</span>&nbsp; <span class="chapter-title">HW: outliers answers</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../homework/HW-stationarity.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">76</span>&nbsp; <span class="chapter-title">HW: stationarity</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../homework/HW-stationarity-answers.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">77</span>&nbsp; <span class="chapter-title">HW: stationarity answers</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../homework/HW-seasonality.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">78</span>&nbsp; <span class="chapter-title">HW: seasonality</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../homework/HW-seasonality-answers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">79</span>&nbsp; <span class="chapter-title">HW: seasonality answers</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../homework/HW-lags.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">80</span>&nbsp; <span class="chapter-title">HW: time lags</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../homework/HW-lags-answers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">81</span>&nbsp; <span class="chapter-title">HW: time lags answers</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../assignments/final-project.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">final project</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-13" role="navigation" aria-expanded="false">
+ <span class="menu-text">technical stuff</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-13" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-13" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../technical-stuff/technical-stuff.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">82</span>&nbsp; <span class="chapter-title">technical stuff</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../technical-stuff/datasets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">83</span>&nbsp; <span class="chapter-title">datasets</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../technical-stuff/date-formatting.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">84</span>&nbsp; <span class="chapter-title">date formatting</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../technical-stuff/sources.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">85</span>&nbsp; <span class="chapter-title">sources</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-14" role="navigation" aria-expanded="false">
+ <span class="menu-text">behind-the-scenes</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-14" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-14" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../behind-the-scenes/sliding-window-video.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">86</span>&nbsp; <span class="chapter-title">sliding window video</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../behind-the-scenes/savgol-video.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">87</span>&nbsp; <span class="chapter-title">savgol video</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../behind-the-scenes/API-IMS.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">88</span>&nbsp; <span class="chapter-title">API to download data from IMS</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../behind-the-scenes/consecutive_sequence.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">89</span>&nbsp; <span class="chapter-title">remove consecutive values</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../behind-the-scenes/outliers_graphs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">90</span>&nbsp; <span class="chapter-title">outliers graphs</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../behind-the-scenes/make_your_own_website.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">make your own website</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#setup" id="toc-setup" class="nav-link active" data-scroll-target="#setup"><span class="header-section-number">77.1</span> Setup</a></li>
+  <li><a href="#a-simulator-i-reuse" id="toc-a-simulator-i-reuse" class="nav-link" data-scroll-target="#a-simulator-i-reuse"><span class="header-section-number">77.2</span> A simulator I reuse</a></li>
+  <li><a href="#part-1-noise-that-forgets-and-noise-that-doesnt" id="toc-part-1-noise-that-forgets-and-noise-that-doesnt" class="nav-link" data-scroll-target="#part-1-noise-that-forgets-and-noise-that-doesnt"><span class="header-section-number">77.3</span> Part 1: noise that forgets, and noise that doesn’t</a></li>
+  <li><a href="#part-2-ar1-one-knob-that-controls-everything" id="toc-part-2-ar1-one-knob-that-controls-everything" class="nav-link" data-scroll-target="#part-2-ar1-one-knob-that-controls-everything"><span class="header-section-number">77.4</span> Part 2: AR(1), one knob that controls everything</a></li>
+  <li><a href="#part-3-the-autocorrelation-function-by-hand" id="toc-part-3-the-autocorrelation-function-by-hand" class="nav-link" data-scroll-target="#part-3-the-autocorrelation-function-by-hand"><span class="header-section-number">77.5</span> Part 3: the autocorrelation function, by hand</a></li>
+  <li><a href="#part-4-ar2-two-lags-of-memory" id="toc-part-4-ar2-two-lags-of-memory" class="nav-link" data-scroll-target="#part-4-ar2-two-lags-of-memory"><span class="header-section-number">77.6</span> Part 4: AR(2), two lags of memory</a></li>
+  <li><a href="#part-5-finding-the-order" id="toc-part-5-finding-the-order" class="nav-link" data-scroll-target="#part-5-finding-the-order"><span class="header-section-number">77.7</span> Part 5: finding the order</a>
+  <ul class="collapse">
+  <li><a href="#the-noise-floor" id="toc-the-noise-floor" class="nav-link" data-scroll-target="#the-noise-floor"><span class="header-section-number">77.7.1</span> The noise floor</a></li>
+  <li><a href="#the-mystery-process" id="toc-the-mystery-process" class="nav-link" data-scroll-target="#the-mystery-process"><span class="header-section-number">77.7.2</span> The mystery process</a></li>
+  </ul></li>
+  <li><a href="#part-6-back-to-your-own-data" id="toc-part-6-back-to-your-own-data" class="nav-link" data-scroll-target="#part-6-back-to-your-own-data"><span class="header-section-number">77.8</span> Part 6: back to your own data</a></li>
+  <li><a href="#part-7-think-like-in-the-exam" id="toc-part-7-think-like-in-the-exam" class="nav-link" data-scroll-target="#part-7-think-like-in-the-exam"><span class="header-section-number">77.9</span> Part 7: think like in the exam</a></li>
+  <li><a href="#bonus" id="toc-bonus" class="nav-link" data-scroll-target="#bonus"><span class="header-section-number">77.10</span> Bonus</a></li>
+  <li><a href="#ai-declaration" id="toc-ai-declaration" class="nav-link" data-scroll-target="#ai-declaration"><span class="header-section-number">77.11</span> AI declaration</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../homework/HW-resampling.html">homework</a></li><li class="breadcrumb-item"><a href="../homework/HW-stationarity-answers.html"><span class="chapter-number">77</span>&nbsp; <span class="chapter-title">HW: stationarity answers</span></a></li></ol></nav>
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title"><span class="chapter-number">77</span>&nbsp; <span class="chapter-title">HW: stationarity answers</span></h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source" data-quarto-source-url="https://github.com/yairmau/time-series/blob/main/homework/HW-stationarity-answers.ipynb"><i class="bi"></i> Code</button></div></div>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><strong>Station:</strong> Ashalim, 10-minute data from the IMS (<code>ashalim_2024.csv</code>), in the Negev desert. <strong>Period:</strong> 10 days in January 2024. <strong>seed = 123</strong> (used throughout).</p>
+<section id="setup" class="level2" data-number="77.1">
+<h2 data-number="77.1" class="anchored" data-anchor-id="setup"><span class="header-section-number">77.1</span> Setup</h2>
+<div id="2783490e" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-24T12:20:18.266088Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-24T12:20:18.265105Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-24T12:20:31.927128Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-24T12:20:31.923452Z&quot;}}" data-execution_count="1">
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-3"><a href="#cb1-3"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb1-4"><a href="#cb1-4"></a><span class="im">import</span> matplotlib.dates <span class="im">as</span> mdates</span>
+<span id="cb1-5"><a href="#cb1-5"></a><span class="im">from</span> statsmodels.graphics.tsaplots <span class="im">import</span> plot_acf, plot_pacf</span>
+<span id="cb1-6"><a href="#cb1-6"></a></span>
+<span id="cb1-7"><a href="#cb1-7"></a><span class="co"># settings for all the graphs: resolution, and no lines on the top and right of the axes</span></span>
+<span id="cb1-8"><a href="#cb1-8"></a>plt.rcParams.update({<span class="st">'figure.dpi'</span>: <span class="dv">110</span>,</span>
+<span id="cb1-9"><a href="#cb1-9"></a>                     <span class="st">'axes.spines.top'</span>: <span class="va">False</span>,</span>
+<span id="cb1-10"><a href="#cb1-10"></a>                     <span class="st">'axes.spines.right'</span>: <span class="va">False</span>})</span>
+<span id="cb1-11"><a href="#cb1-11"></a></span>
+<span id="cb1-12"><a href="#cb1-12"></a><span class="kw">def</span> day_axis(ax):</span>
+<span id="cb1-13"><a href="#cb1-13"></a>    <span class="co">"""show the day and the month on the horizontal axis"""</span></span>
+<span id="cb1-14"><a href="#cb1-14"></a>    ax.xaxis.set_major_locator(mdates.DayLocator(interval<span class="op">=</span><span class="dv">2</span>))</span>
+<span id="cb1-15"><a href="#cb1-15"></a>    ax.xaxis.set_major_formatter(mdates.DateFormatter(<span class="st">'</span><span class="sc">%d</span><span class="st"> %b'</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+<section id="a-simulator-i-reuse" class="level2" data-number="77.2">
+<h2 data-number="77.2" class="anchored" data-anchor-id="a-simulator-i-reuse"><span class="header-section-number">77.2</span> A simulator I reuse</h2>
+<p><code>simulate_ar(phis, n, seed)</code> simulates an AR(<span class="math inline">p</span>) process. White noise is <code>simulate_ar([], n, seed)</code>, since with no <span class="math inline">\phi</span>’s each point is just the noise draw.</p>
+<div id="976dfd2b" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-24T12:20:31.944469Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-24T12:20:31.942372Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-24T12:20:31.979228Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-24T12:20:31.975874Z&quot;}}" data-execution_count="2">
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1"></a><span class="kw">def</span> simulate_ar(phis, n, seed):</span>
+<span id="cb2-2"><a href="#cb2-2"></a>    <span class="co">"""phis: list of AR coefficients, e.g. [0.7] for AR(1), [0.5, -0.8] for AR(2)"""</span></span>
+<span id="cb2-3"><a href="#cb2-3"></a>    rng <span class="op">=</span> np.random.default_rng(seed)</span>
+<span id="cb2-4"><a href="#cb2-4"></a>    p <span class="op">=</span> <span class="bu">len</span>(phis)</span>
+<span id="cb2-5"><a href="#cb2-5"></a>    eps <span class="op">=</span> rng.normal(size<span class="op">=</span>n)</span>
+<span id="cb2-6"><a href="#cb2-6"></a>    x <span class="op">=</span> <span class="bu">list</span>(eps[:<span class="bu">max</span>(p, <span class="dv">1</span>)])</span>
+<span id="cb2-7"><a href="#cb2-7"></a>    <span class="cf">for</span> t <span class="kw">in</span> <span class="bu">range</span>(<span class="bu">len</span>(x), n):</span>
+<span id="cb2-8"><a href="#cb2-8"></a>        x.append(eps[t] <span class="op">+</span> <span class="bu">sum</span>(phi <span class="op">*</span> x[t <span class="op">-</span> <span class="dv">1</span> <span class="op">-</span> i] <span class="cf">for</span> i, phi <span class="kw">in</span> <span class="bu">enumerate</span>(phis)))</span>
+<span id="cb2-9"><a href="#cb2-9"></a>    <span class="cf">return</span> pd.Series(x[:n])</span>
+<span id="cb2-10"><a href="#cb2-10"></a></span>
+<span id="cb2-11"><a href="#cb2-11"></a>seed <span class="op">=</span> <span class="dv">123</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+<section id="part-1-noise-that-forgets-and-noise-that-doesnt" class="level2" data-number="77.3">
+<h2 data-number="77.3" class="anchored" data-anchor-id="part-1-noise-that-forgets-and-noise-that-doesnt"><span class="header-section-number">77.3</span> Part 1: noise that forgets, and noise that doesn’t</h2>
+<p><strong>My prediction:</strong> white noise should bounce around a fixed level forever, since every point is an independent draw. The random walk is a running sum of those same draws, so it has no reason to come back to any particular level — I expect it to wander off, up or down, and never settle. For much longer series I expect white noise’s mean and variance to stay the same, but the random walk’s variance to just keep growing (it adds one more random step every time), and its “mean” to be meaningless since it depends entirely on which way it happened to wander.</p>
+<div id="4de5eff3" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-24T12:20:31.996943Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-24T12:20:31.994462Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-24T12:20:34.515655Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-24T12:20:34.512815Z&quot;}}" data-execution_count="3">
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1"></a>rng <span class="op">=</span> np.random.default_rng(seed)</span>
+<span id="cb3-2"><a href="#cb3-2"></a>noise <span class="op">=</span> rng.normal(size<span class="op">=</span><span class="dv">500</span>)</span>
+<span id="cb3-3"><a href="#cb3-3"></a>walk <span class="op">=</span> noise.cumsum()</span>
+<span id="cb3-4"><a href="#cb3-4"></a>noise <span class="op">=</span> pd.Series(noise)</span>
+<span id="cb3-5"><a href="#cb3-5"></a>walk <span class="op">=</span> pd.Series(walk)</span>
+<span id="cb3-6"><a href="#cb3-6"></a></span>
+<span id="cb3-7"><a href="#cb3-7"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">2</span>, <span class="dv">1</span>, sharex<span class="op">=</span><span class="va">True</span>, figsize<span class="op">=</span>(<span class="dv">9</span>, <span class="dv">6</span>))</span>
+<span id="cb3-8"><a href="#cb3-8"></a>axes[<span class="dv">0</span>].plot(noise, color<span class="op">=</span><span class="st">'tab:blue'</span>)</span>
+<span id="cb3-9"><a href="#cb3-9"></a>axes[<span class="dv">0</span>].set_title(<span class="st">'white noise'</span>)</span>
+<span id="cb3-10"><a href="#cb3-10"></a>axes[<span class="dv">0</span>].set_ylabel(<span class="st">'value'</span>)</span>
+<span id="cb3-11"><a href="#cb3-11"></a>axes[<span class="dv">1</span>].plot(walk, color<span class="op">=</span><span class="st">'tab:orange'</span>)</span>
+<span id="cb3-12"><a href="#cb3-12"></a>axes[<span class="dv">1</span>].set_title(<span class="st">'random walk'</span>)</span>
+<span id="cb3-13"><a href="#cb3-13"></a>axes[<span class="dv">1</span>].set_ylabel(<span class="st">'value'</span>)</span>
+<span id="cb3-14"><a href="#cb3-14"></a>axes[<span class="dv">1</span>].set_xlabel(<span class="st">'t'</span>)</span>
+<span id="cb3-15"><a href="#cb3-15"></a>fig.tight_layout()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="HW-stationarity-answers_files/figure-html/cell-4-output-1.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<div id="a64565f1" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-24T12:20:34.560501Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-24T12:20:34.558616Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-24T12:20:34.606642Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-24T12:20:34.593662Z&quot;}}" data-execution_count="4">
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1"></a><span class="cf">for</span> name, s <span class="kw">in</span> [(<span class="st">'white noise'</span>, noise), (<span class="st">'random walk'</span>, walk)]:</span>
+<span id="cb4-2"><a href="#cb4-2"></a>    half <span class="op">=</span> <span class="bu">len</span>(s) <span class="op">//</span> <span class="dv">2</span></span>
+<span id="cb4-3"><a href="#cb4-3"></a>    h1, h2 <span class="op">=</span> s[:half], s[half:]</span>
+<span id="cb4-4"><a href="#cb4-4"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>name<span class="sc">:12s}</span><span class="ss">  mean1=</span><span class="sc">{</span>h1<span class="sc">.</span>mean()<span class="sc">:6.2f}</span><span class="ss">  mean2=</span><span class="sc">{</span>h2<span class="sc">.</span>mean()<span class="sc">:6.2f}</span><span class="ss">   var1=</span><span class="sc">{</span>h1<span class="sc">.</span>var()<span class="sc">:7.2f}</span><span class="ss">  var2=</span><span class="sc">{</span>h2<span class="sc">.</span>var()<span class="sc">:7.2f}</span><span class="ss">"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>white noise   mean1=  0.09  mean2= -0.08   var1=   0.93  var2=   1.03
+random walk   mean1= 12.22  mean2= 12.09   var1=  52.34  var2=  17.37</code></pre>
+</div>
+</div>
+<p><strong>What I found, and why:</strong> I was right. The white noise plot looks the same from start to end: mean close to 0 and variance close to 1 in both halves (mean1=0.09, mean2=-0.08, var1=0.93, var2=1.03 — the small differences are just sampling noise). The random walk wanders far from 0 (mean1=12.2, mean2=12.1 in this realization — it happened to drift up, but that is pure luck, another seed would drift elsewhere) and, more importantly, its variance is very different in the two halves (52.3 vs 17.4): it keeps growing over time, it does not settle.</p>
+<p>Which condition of weak stationarity fails for the random walk? Not the mean, exactly — in this realization the two halves happen to have similar means (it is a different story with a different seed). What really breaks is the <strong>variance</strong>: <span class="math inline">\text{Var}(X_t) = t\sigma^2</span> grows with <span class="math inline">t</span>, so it is not constant, and that alone is enough to violate weak stationarity. (The covariance condition fails too, for the same reason: <span class="math inline">\text{Cov}(X_t, X_{t+\tau})=t\sigma^2</span> depends on <span class="math inline">t</span>, not only on <span class="math inline">\tau</span>.)</p>
+<p><strong>What if…</strong> five realizations of each, overlaid?</p>
+<div id="336349ba" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-24T12:20:34.616697Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-24T12:20:34.612498Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-24T12:20:39.103487Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-24T12:20:39.088062Z&quot;}}" data-execution_count="5">
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">4</span>), sharey<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb6-2"><a href="#cb6-2"></a><span class="cf">for</span> s <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">5</span>):</span>
+<span id="cb6-3"><a href="#cb6-3"></a>    r <span class="op">=</span> np.random.default_rng(s)</span>
+<span id="cb6-4"><a href="#cb6-4"></a>    eps <span class="op">=</span> r.normal(size<span class="op">=</span><span class="dv">500</span>)</span>
+<span id="cb6-5"><a href="#cb6-5"></a>    axes[<span class="dv">0</span>].plot(eps, lw<span class="op">=</span><span class="fl">0.8</span>)</span>
+<span id="cb6-6"><a href="#cb6-6"></a>    axes[<span class="dv">1</span>].plot(eps.cumsum(), lw<span class="op">=</span><span class="fl">0.8</span>)</span>
+<span id="cb6-7"><a href="#cb6-7"></a>axes[<span class="dv">0</span>].set_title(<span class="st">'5 white noise realizations'</span>)</span>
+<span id="cb6-8"><a href="#cb6-8"></a>axes[<span class="dv">1</span>].set_title(<span class="st">'5 random walk realizations'</span>)</span>
+<span id="cb6-9"><a href="#cb6-9"></a><span class="cf">for</span> ax <span class="kw">in</span> axes:</span>
+<span id="cb6-10"><a href="#cb6-10"></a>    ax.set_xlabel(<span class="st">'t'</span>)</span>
+<span id="cb6-11"><a href="#cb6-11"></a>fig.tight_layout()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="HW-stationarity-answers_files/figure-html/cell-6-output-1.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>What I found, and why:</strong> the five white-noise lines form a tight, flat band around 0 — they overlap almost completely, because each one is drawing from the same fixed distribution forever. The five random-walk lines start together at 0 but <strong>fan out</strong> as <span class="math inline">t</span> grows, each wandering its own way, some up, some down, ending up far apart. That fanning-out is exactly the growing variance from above, made visible: the “cloud” of possible values gets wider and wider the further out you look, which is the opposite of a stationary process, where the cloud of possible values would stay the same width forever.</p>
+</section>
+<section id="part-2-ar1-one-knob-that-controls-everything" class="level2" data-number="77.4">
+<h2 data-number="77.4" class="anchored" data-anchor-id="part-2-ar1-one-knob-that-controls-everything"><span class="header-section-number">77.4</span> Part 2: AR(1), one knob that controls everything</h2>
+<p><strong>My prediction:</strong> I expect <span class="math inline">\phi</span> close to <span class="math inline">\pm1</span> to look “smooth and wandering” (today’s value is almost entirely carried over from yesterday, so the series drifts slowly), <span class="math inline">\phi</span> close to 0 to look “flat and jittery” (almost no memory, just noise), and <span class="math inline">\phi=1.05</span> to blow up, since it amplifies every step. I expect <span class="math inline">\phi=1</span> to look like a random walk.</p>
+<div id="f0df80da" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-24T12:20:39.271295Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-24T12:20:39.139531Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-24T12:20:43.737735Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-24T12:20:43.732503Z&quot;}}" data-execution_count="6">
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1"></a>phis_list <span class="op">=</span> [<span class="op">-</span><span class="fl">0.9</span>, <span class="op">-</span><span class="fl">0.5</span>, <span class="dv">0</span>, <span class="fl">0.5</span>, <span class="fl">0.9</span>, <span class="fl">0.99</span>, <span class="fl">1.0</span>, <span class="fl">1.05</span>]</span>
+<span id="cb7-2"><a href="#cb7-2"></a></span>
+<span id="cb7-3"><a href="#cb7-3"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="bu">len</span>(phis_list), <span class="dv">1</span>, sharex<span class="op">=</span><span class="va">True</span>, figsize<span class="op">=</span>(<span class="dv">9</span>, <span class="dv">14</span>))</span>
+<span id="cb7-4"><a href="#cb7-4"></a><span class="cf">for</span> ax, phi <span class="kw">in</span> <span class="bu">zip</span>(axes, phis_list):</span>
+<span id="cb7-5"><a href="#cb7-5"></a>    x <span class="op">=</span> simulate_ar([phi], <span class="dv">500</span>, seed)</span>
+<span id="cb7-6"><a href="#cb7-6"></a>    ax.plot(x)</span>
+<span id="cb7-7"><a href="#cb7-7"></a>    ax.set_ylabel(<span class="ss">f'$</span><span class="er">\</span><span class="ss">phi$=</span><span class="sc">{</span>phi<span class="sc">}</span><span class="ss">'</span>)</span>
+<span id="cb7-8"><a href="#cb7-8"></a>axes[<span class="op">-</span><span class="dv">1</span>].set_xlabel(<span class="st">'t'</span>)</span>
+<span id="cb7-9"><a href="#cb7-9"></a>fig.suptitle(<span class="st">'AR(1) for several values of $</span><span class="er">\</span><span class="st">phi$ (same noise draws)'</span>)</span>
+<span id="cb7-10"><a href="#cb7-10"></a>fig.tight_layout()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="HW-stationarity-answers_files/figure-html/cell-7-output-1.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<div id="59112c12" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-24T12:20:43.745053Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-24T12:20:43.744651Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-24T12:20:43.774273Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-24T12:20:43.772630Z&quot;}}" data-execution_count="7">
+<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1"></a><span class="cf">for</span> phi <span class="kw">in</span> [<span class="fl">0.9</span>, <span class="fl">0.95</span>, <span class="fl">0.99</span>, <span class="fl">1.0</span>, <span class="fl">1.01</span>, <span class="fl">1.05</span>]:</span>
+<span id="cb8-2"><a href="#cb8-2"></a>    x <span class="op">=</span> simulate_ar([phi], <span class="dv">500</span>, seed)</span>
+<span id="cb8-3"><a href="#cb8-3"></a>    <span class="bu">print</span>(<span class="ss">f"phi=</span><span class="sc">{</span>phi<span class="sc">:5.2f}</span><span class="ss">   max|x|=</span><span class="sc">{</span>x<span class="sc">.</span><span class="bu">abs</span>()<span class="sc">.</span><span class="bu">max</span>()<span class="sc">:12.2f}</span><span class="ss">"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>phi= 0.90   max|x|=        5.19
+phi= 0.95   max|x|=        6.45
+phi= 0.99   max|x|=       12.55
+phi= 1.00   max|x|=       26.09
+phi= 1.01   max|x|=     1178.21
+phi= 1.05   max|x|=88768930987.27</code></pre>
+</div>
+</div>
+<p><strong>What I found, and why:</strong> mostly right. <span class="math inline">\phi=\pm0.9</span> both wander slowly (long memory), <span class="math inline">\phi=\pm0.5</span> is in between, and <span class="math inline">\phi=0</span> is just the white noise from part 1 — flat and jittery, no memory at all, because <span class="math inline">X_t</span> depends only on <span class="math inline">\varepsilon_t</span>.</p>
+<p>Increasing <span class="math inline">\phi</span> from 0.9 in small steps: the series stays bounded (max <span class="math inline">|x|</span> in the dozens) all the way through <span class="math inline">\phi=1.0</span> — even at <span class="math inline">\phi=1</span> it is “only” a random walk, which wanders but does not explode, it just grows like <span class="math inline">\sqrt t</span> on average. The real break happens right <strong>after</strong> 1: at <span class="math inline">\phi=1.01</span> the max jumps to the thousands, and at <span class="math inline">\phi=1.05</span> it is in the tens of billions over just 500 steps. This matches the chapter exactly: stationarity (and boundedness) needs <span class="math inline">|\phi|&lt;1</span>; <span class="math inline">\phi=1</span> is the unit-root boundary case (not stationary, but not exploding either); anything with <span class="math inline">|\phi|&gt;1</span> explodes geometrically.</p>
+<p>What is special about <span class="math inline">\phi=0</span> and <span class="math inline">\phi=1</span>: <span class="math inline">\phi=0</span> means <em>no</em> memory (<span class="math inline">X_t=\varepsilon_t</span>, pure white noise), <span class="math inline">\phi=1</span> means <em>perfect</em> memory (<span class="math inline">X_t=X_{t-1}+\varepsilon_t</span>, every past shock is carried forward forever, undiminished) — they are the two extremes of how much of the past survives into the present.</p>
+<p><strong>What if…</strong> you compare <span class="math inline">\phi=0.9</span> with <span class="math inline">\phi=-0.9</span>?</p>
+<div id="14598e9f" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-24T12:20:43.780820Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-24T12:20:43.780250Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-24T12:20:44.630301Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-24T12:20:44.628887Z&quot;}}" data-execution_count="8">
+<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">2</span>, <span class="dv">1</span>, sharex<span class="op">=</span><span class="va">True</span>, figsize<span class="op">=</span>(<span class="dv">9</span>, <span class="dv">5</span>))</span>
+<span id="cb10-2"><a href="#cb10-2"></a><span class="cf">for</span> ax, phi <span class="kw">in</span> <span class="bu">zip</span>(axes, [<span class="fl">0.9</span>, <span class="op">-</span><span class="fl">0.9</span>]):</span>
+<span id="cb10-3"><a href="#cb10-3"></a>    x <span class="op">=</span> simulate_ar([phi], <span class="dv">200</span>, seed)</span>
+<span id="cb10-4"><a href="#cb10-4"></a>    ax.plot(x)</span>
+<span id="cb10-5"><a href="#cb10-5"></a>    ax.set_title(<span class="ss">f'$</span><span class="er">\</span><span class="ss">phi$=</span><span class="sc">{</span>phi<span class="sc">}</span><span class="ss">'</span>)</span>
+<span id="cb10-6"><a href="#cb10-6"></a>axes[<span class="op">-</span><span class="dv">1</span>].set_xlabel(<span class="st">'t'</span>)</span>
+<span id="cb10-7"><a href="#cb10-7"></a>fig.tight_layout()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="HW-stationarity-answers_files/figure-html/cell-9-output-1.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>What I found, and why:</strong> <span class="math inline">\phi=0.9</span> drifts in slow, smooth swings above and below zero — once it is high, it tends to stay high for a while, since 90% of its value carries over to the next step unchanged in sign. <span class="math inline">\phi=-0.9</span> instead zig-zags violently from one step to the next, flipping sign almost every time, even though its <em>envelope</em> (how far it swings) is just as wide and just as slow to decay as the positive case. The reason is in the multiplication: with <span class="math inline">\phi=0.9&gt;0</span>, multiplying a point by <span class="math inline">\phi</span> keeps its sign, so consecutive points tend to agree in sign (strong <strong>positive</strong> memory). With <span class="math inline">\phi=-0.9&lt;0</span>, multiplying flips the sign every single step, so consecutive points tend to <em>disagree</em> in sign (strong memory too, but of an alternating kind) — the “strength” of the memory (how slowly <span class="math inline">|\phi|^\tau</span> decays) is the same, only the sign pattern it imposes is different.</p>
+</section>
+<section id="part-3-the-autocorrelation-function-by-hand" class="level2" data-number="77.5">
+<h2 data-number="77.5" class="anchored" data-anchor-id="part-3-the-autocorrelation-function-by-hand"><span class="header-section-number">77.5</span> Part 3: the autocorrelation function, by hand</h2>
+<div id="77059d21" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-24T12:20:44.639474Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-24T12:20:44.639060Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-24T12:20:44.646392Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-24T12:20:44.645084Z&quot;}}" data-execution_count="9">
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1"></a><span class="kw">def</span> acf_manual(series, max_lag):</span>
+<span id="cb11-2"><a href="#cb11-2"></a>    x <span class="op">=</span> series.values</span>
+<span id="cb11-3"><a href="#cb11-3"></a>    mu <span class="op">=</span> x.mean()</span>
+<span id="cb11-4"><a href="#cb11-4"></a>    denom <span class="op">=</span> ((x <span class="op">-</span> mu) <span class="op">**</span> <span class="dv">2</span>).<span class="bu">sum</span>()</span>
+<span id="cb11-5"><a href="#cb11-5"></a>    rhos <span class="op">=</span> []</span>
+<span id="cb11-6"><a href="#cb11-6"></a>    <span class="cf">for</span> tau <span class="kw">in</span> <span class="bu">range</span>(max_lag <span class="op">+</span> <span class="dv">1</span>):</span>
+<span id="cb11-7"><a href="#cb11-7"></a>        num <span class="op">=</span> ((x[:<span class="bu">len</span>(x) <span class="op">-</span> tau] <span class="op">-</span> mu) <span class="op">*</span> (x[tau:] <span class="op">-</span> mu)).<span class="bu">sum</span>()</span>
+<span id="cb11-8"><a href="#cb11-8"></a>        rhos.append(num <span class="op">/</span> denom)</span>
+<span id="cb11-9"><a href="#cb11-9"></a>    <span class="cf">return</span> np.array(rhos)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p><strong>My prediction:</strong> white noise should have an ACF that is 1 at lag 0 and essentially 0 everywhere else, since there is no memory to correlate. Both positive-<span class="math inline">\phi</span> AR(1)s should decay smoothly towards 0, faster for <span class="math inline">\phi=0.3</span> than for <span class="math inline">\phi=0.8</span>. The negative-<span class="math inline">\phi</span> one should also decay in magnitude, but I expect it to alternate sign at each lag, mirroring the sign-flipping behaviour from part 2.</p>
+<div id="930c8d6b" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-24T12:20:44.655117Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-24T12:20:44.654596Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-24T12:20:46.224959Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-24T12:20:46.220342Z&quot;}}" data-execution_count="10">
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1"></a>max_lag <span class="op">=</span> <span class="dv">10</span></span>
+<span id="cb12-2"><a href="#cb12-2"></a>series_dict <span class="op">=</span> {</span>
+<span id="cb12-3"><a href="#cb12-3"></a>    <span class="st">'white noise'</span>: simulate_ar([], <span class="dv">500</span>, seed),</span>
+<span id="cb12-4"><a href="#cb12-4"></a>    <span class="vs">r'AR</span><span class="kw">(</span><span class="vs">1</span><span class="kw">)</span><span class="vs">, </span><span class="dv">$</span><span class="er">\</span><span class="vs">phi</span><span class="dv">$</span><span class="vs">=0</span><span class="dv">.</span><span class="vs">3'</span>: simulate_ar([<span class="fl">0.3</span>], <span class="dv">500</span>, seed),</span>
+<span id="cb12-5"><a href="#cb12-5"></a>    <span class="vs">r'AR</span><span class="kw">(</span><span class="vs">1</span><span class="kw">)</span><span class="vs">, </span><span class="dv">$</span><span class="er">\</span><span class="vs">phi</span><span class="dv">$</span><span class="vs">=0</span><span class="dv">.</span><span class="vs">8'</span>: simulate_ar([<span class="fl">0.8</span>], <span class="dv">500</span>, seed),</span>
+<span id="cb12-6"><a href="#cb12-6"></a>    <span class="vs">r'AR</span><span class="kw">(</span><span class="vs">1</span><span class="kw">)</span><span class="vs">, </span><span class="dv">$</span><span class="er">\</span><span class="vs">phi</span><span class="dv">$</span><span class="vs">=-0</span><span class="dv">.</span><span class="vs">8'</span>: simulate_ar([<span class="op">-</span><span class="fl">0.8</span>], <span class="dv">500</span>, seed),</span>
+<span id="cb12-7"><a href="#cb12-7"></a>}</span>
+<span id="cb12-8"><a href="#cb12-8"></a></span>
+<span id="cb12-9"><a href="#cb12-9"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">2</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">7</span>))</span>
+<span id="cb12-10"><a href="#cb12-10"></a><span class="cf">for</span> ax, (name, x) <span class="kw">in</span> <span class="bu">zip</span>(axes.flat, series_dict.items()):</span>
+<span id="cb12-11"><a href="#cb12-11"></a>    rhos <span class="op">=</span> acf_manual(x, max_lag)</span>
+<span id="cb12-12"><a href="#cb12-12"></a>    ax.stem(<span class="bu">range</span>(max_lag <span class="op">+</span> <span class="dv">1</span>), rhos)</span>
+<span id="cb12-13"><a href="#cb12-13"></a>    ax.axhline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">'k'</span>, lw<span class="op">=</span><span class="fl">0.8</span>)</span>
+<span id="cb12-14"><a href="#cb12-14"></a>    ax.set_title(name)</span>
+<span id="cb12-15"><a href="#cb12-15"></a>    ax.set_xlabel(<span class="vs">r'lag </span><span class="dv">$</span><span class="ch">\t</span><span class="vs">au</span><span class="dv">$</span><span class="vs">'</span>)</span>
+<span id="cb12-16"><a href="#cb12-16"></a>    ax.set_ylabel(<span class="vs">r'</span><span class="dv">$</span><span class="er">\</span><span class="vs">hat</span><span class="ch">\r</span><span class="vs">ho</span><span class="kw">(</span><span class="ch">\t</span><span class="vs">au</span><span class="kw">)</span><span class="dv">$</span><span class="vs">'</span>)</span>
+<span id="cb12-17"><a href="#cb12-17"></a>fig.tight_layout()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="HW-stationarity-answers_files/figure-html/cell-11-output-1.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<div id="87cf5754" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-24T12:20:46.236921Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-24T12:20:46.233154Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-24T12:20:49.253034Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-24T12:20:49.250621Z&quot;}}" data-execution_count="11">
+<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">9</span>, <span class="dv">4</span>), sharey<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb13-2"><a href="#cb13-2"></a><span class="cf">for</span> ax, phi <span class="kw">in</span> <span class="bu">zip</span>(axes, [<span class="fl">0.3</span>, <span class="fl">0.8</span>]):</span>
+<span id="cb13-3"><a href="#cb13-3"></a>    x <span class="op">=</span> series_dict[<span class="vs">fr'AR</span><span class="kw">(</span><span class="vs">1</span><span class="kw">)</span><span class="vs">, </span><span class="dv">$</span><span class="er">\</span><span class="vs">phi</span><span class="dv">$</span><span class="vs">=</span><span class="sc">{</span>phi<span class="sc">}</span><span class="vs">'</span>]</span>
+<span id="cb13-4"><a href="#cb13-4"></a>    rhos <span class="op">=</span> acf_manual(x, max_lag)</span>
+<span id="cb13-5"><a href="#cb13-5"></a>    taus <span class="op">=</span> np.arange(max_lag <span class="op">+</span> <span class="dv">1</span>)</span>
+<span id="cb13-6"><a href="#cb13-6"></a>    ax.stem(taus, rhos, label<span class="op">=</span><span class="st">'empirical'</span>)</span>
+<span id="cb13-7"><a href="#cb13-7"></a>    ax.plot(taus, phi <span class="op">**</span> taus, <span class="st">'r--'</span>, marker<span class="op">=</span><span class="st">'o'</span>, label<span class="op">=</span><span class="vs">r'</span><span class="dv">$</span><span class="er">\</span><span class="vs">phi</span><span class="dv">^</span><span class="ch">\t</span><span class="vs">au</span><span class="dv">$</span><span class="vs"> </span><span class="kw">(</span><span class="vs">theory</span><span class="kw">)</span><span class="vs">'</span>)</span>
+<span id="cb13-8"><a href="#cb13-8"></a>    ax.set_title(<span class="ss">f'$</span><span class="er">\</span><span class="ss">phi$=</span><span class="sc">{</span>phi<span class="sc">}</span><span class="ss">'</span>)</span>
+<span id="cb13-9"><a href="#cb13-9"></a>    ax.set_xlabel(<span class="vs">r'lag </span><span class="dv">$</span><span class="ch">\t</span><span class="vs">au</span><span class="dv">$</span><span class="vs">'</span>)</span>
+<span id="cb13-10"><a href="#cb13-10"></a>    ax.legend()</span>
+<span id="cb13-11"><a href="#cb13-11"></a>fig.tight_layout()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="HW-stationarity-answers_files/figure-html/cell-12-output-1.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>What I found, and why:</strong> I was right. White noise’s ACF sits at 1 at lag 0 and bounces around 0 (between about <span class="math inline">-0.06</span> and <span class="math inline">0.06</span>) for every other lag — no structure, as expected. Both <span class="math inline">\phi=0.3</span> and <span class="math inline">\phi=0.8</span> decay towards 0, and <span class="math inline">\phi(\tau)=\phi^\tau</span> lines up very closely with the empirical ACF in both cases (the theoretical curve passes right through the stems). <span class="math inline">\phi=0.3</span> dies out almost completely after lag 2-3 (short memory), while <span class="math inline">\phi=0.8</span> is still clearly above 0 at lag 10 (longer memory) — matching the two different decay rates, <span class="math inline">0.3^\tau</span> vs <span class="math inline">0.8^\tau</span>.</p>
+<p>Negative <span class="math inline">\phi</span>: the ACF for <span class="math inline">\phi=-0.8</span> has the <em>same envelope</em> as <span class="math inline">\phi=0.8</span> in magnitude (<span class="math inline">|{-0.8}|^\tau=0.8^\tau</span>), but it <strong>alternates sign at every lag</strong> (<span class="math inline">\hat\rho(1)\approx-0.80</span>, <span class="math inline">\hat\rho(2)\approx+0.64</span>, <span class="math inline">\hat\rho(3)\approx-0.53</span>, …), a direct fingerprint of the sign-flipping zig-zag we saw in part 2 — adjacent points are anti-correlated, two-apart points are positively correlated again, and so on.</p>
+<p><strong>What if…</strong> you compute the ACF of the random walk from part 1?</p>
+<div id="2e8292b6" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-24T12:20:49.259157Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-24T12:20:49.258345Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-24T12:20:50.638606Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-24T12:20:50.632620Z&quot;}}" data-execution_count="12">
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1"></a>rhos_walk <span class="op">=</span> acf_manual(walk, max_lag)</span>
+<span id="cb14-2"><a href="#cb14-2"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">6</span>, <span class="dv">4</span>))</span>
+<span id="cb14-3"><a href="#cb14-3"></a>ax.stem(<span class="bu">range</span>(max_lag <span class="op">+</span> <span class="dv">1</span>), rhos_walk)</span>
+<span id="cb14-4"><a href="#cb14-4"></a>ax.set_title(<span class="st">'ACF of the random walk'</span>)</span>
+<span id="cb14-5"><a href="#cb14-5"></a>ax.set_xlabel(<span class="vs">r'lag </span><span class="dv">$</span><span class="ch">\t</span><span class="vs">au</span><span class="dv">$</span><span class="vs">'</span>)</span>
+<span id="cb14-6"><a href="#cb14-6"></a>ax.set_ylabel(<span class="vs">r'</span><span class="dv">$</span><span class="er">\</span><span class="vs">hat</span><span class="ch">\r</span><span class="vs">ho</span><span class="kw">(</span><span class="ch">\t</span><span class="vs">au</span><span class="kw">)</span><span class="dv">$</span><span class="vs">'</span>)</span>
+<span id="cb14-7"><a href="#cb14-7"></a>fig.tight_layout()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="HW-stationarity-answers_files/figure-html/cell-13-output-1.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>What I found, and why:</strong> the random walk’s ACF barely decays at all — it stays close to 1 all the way out to lag 10 (0.98 at lag 1, still 0.83 at lag 10, versus <span class="math inline">\phi=0.8</span>’s ACF of 0.11 by then). This is not a sign of extra-long “memory” in the AR(1) sense. It happens because the random walk is not stationary: its mean and variance drift and grow with <span class="math inline">t</span> (part 1), so <span class="math inline">X_t</span> and <span class="math inline">X_{t+\tau}</span> share almost all of their variation simply because they are both built by adding up (mostly) the <em>same long run</em> of past shocks — there is no fixed correlation structure to “decay” towards, which is exactly why the whole idea of an ACF assumes stationarity in the first place.</p>
+</section>
+<section id="part-4-ar2-two-lags-of-memory" class="level2" data-number="77.6">
+<h2 data-number="77.6" class="anchored" data-anchor-id="part-4-ar2-two-lags-of-memory"><span class="header-section-number">77.6</span> Part 4: AR(2), two lags of memory</h2>
+<p><strong>My prediction:</strong> I expect the pair with the largest negative <span class="math inline">\phi_2</span> relative to <span class="math inline">\phi_1</span> to oscillate (something like complex roots), and the pair with two positive, moderate <span class="math inline">\phi</span>’s to just decay smoothly without crossing zero repeatedly. For the oscillating ones I expect the ACF to oscillate too, with the same rough period as the series.</p>
+<div id="b8b9d9d8" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-24T12:20:50.655039Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-24T12:20:50.650293Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-24T12:20:58.718179Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-24T12:20:58.709862Z&quot;}}" data-execution_count="13">
+<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1"></a>ar2_pairs <span class="op">=</span> {</span>
+<span id="cb15-2"><a href="#cb15-2"></a>    <span class="vs">r'</span><span class="dv">$</span><span class="kw">(</span><span class="er">\</span><span class="vs">phi_1,</span><span class="er">\</span><span class="vs">phi_2</span><span class="kw">)</span><span class="vs">=</span><span class="kw">(</span><span class="vs">0</span><span class="dv">.</span><span class="vs">5,-0</span><span class="dv">.</span><span class="vs">8</span><span class="kw">)</span><span class="dv">$</span><span class="vs">'</span>: (<span class="fl">0.5</span>, <span class="op">-</span><span class="fl">0.8</span>),</span>
+<span id="cb15-3"><a href="#cb15-3"></a>    <span class="vs">r'</span><span class="dv">$</span><span class="kw">(</span><span class="er">\</span><span class="vs">phi_1,</span><span class="er">\</span><span class="vs">phi_2</span><span class="kw">)</span><span class="vs">=</span><span class="kw">(</span><span class="vs">1</span><span class="dv">.</span><span class="vs">8,-0</span><span class="dv">.</span><span class="vs">92</span><span class="kw">)</span><span class="dv">$</span><span class="vs">'</span>: (<span class="fl">1.8</span>, <span class="op">-</span><span class="fl">0.92</span>),</span>
+<span id="cb15-4"><a href="#cb15-4"></a>    <span class="vs">r'</span><span class="dv">$</span><span class="kw">(</span><span class="er">\</span><span class="vs">phi_1,</span><span class="er">\</span><span class="vs">phi_2</span><span class="kw">)</span><span class="vs">=</span><span class="kw">(</span><span class="vs">0</span><span class="dv">.</span><span class="vs">6,0</span><span class="dv">.</span><span class="vs">3</span><span class="kw">)</span><span class="dv">$</span><span class="vs">'</span>: (<span class="fl">0.6</span>, <span class="fl">0.3</span>),</span>
+<span id="cb15-5"><a href="#cb15-5"></a>}</span>
+<span id="cb15-6"><a href="#cb15-6"></a></span>
+<span id="cb15-7"><a href="#cb15-7"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">3</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">11</span>, <span class="dv">9</span>))</span>
+<span id="cb15-8"><a href="#cb15-8"></a><span class="cf">for</span> (name, (p1, p2)), (ax_s, ax_a) <span class="kw">in</span> <span class="bu">zip</span>(ar2_pairs.items(), axes):</span>
+<span id="cb15-9"><a href="#cb15-9"></a>    x <span class="op">=</span> simulate_ar([p1, p2], <span class="dv">300</span>, seed)</span>
+<span id="cb15-10"><a href="#cb15-10"></a>    rhos <span class="op">=</span> acf_manual(x, <span class="dv">30</span>)</span>
+<span id="cb15-11"><a href="#cb15-11"></a>    ax_s.plot(x)</span>
+<span id="cb15-12"><a href="#cb15-12"></a>    ax_s.set_title(name)</span>
+<span id="cb15-13"><a href="#cb15-13"></a>    ax_a.stem(<span class="bu">range</span>(<span class="dv">31</span>), rhos)</span>
+<span id="cb15-14"><a href="#cb15-14"></a>    ax_a.axhline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">'k'</span>, lw<span class="op">=</span><span class="fl">0.6</span>)</span>
+<span id="cb15-15"><a href="#cb15-15"></a>    ax_a.set_title(<span class="st">'ACF'</span>)</span>
+<span id="cb15-16"><a href="#cb15-16"></a>axes[<span class="op">-</span><span class="dv">1</span>, <span class="dv">0</span>].set_xlabel(<span class="st">'t'</span>)</span>
+<span id="cb15-17"><a href="#cb15-17"></a>axes[<span class="op">-</span><span class="dv">1</span>, <span class="dv">1</span>].set_xlabel(<span class="vs">r'lag </span><span class="dv">$</span><span class="ch">\t</span><span class="vs">au</span><span class="dv">$</span><span class="vs">'</span>)</span>
+<span id="cb15-18"><a href="#cb15-18"></a>fig.tight_layout()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="HW-stationarity-answers_files/figure-html/cell-14-output-1.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>What I found, and why:</strong> I was right about which ones oscillate. <span class="math inline">(0.5,-0.8)</span> and <span class="math inline">(1.8,-0.92)</span> both oscillate (the series crosses zero repeatedly, not just decaying away), while <span class="math inline">(0.6,0.3)</span> just decays smoothly towards its mean, with no sign-crossing pattern — both its roots are real, so there is nothing to make it turn around.</p>
+<p>Comparing the two oscillating ones, <span class="math inline">(1.8,-0.92)</span> oscillates much more <strong>slowly</strong> than <span class="math inline">(0.5,-0.8)</span> — the up-and-down swings are stretched out over many more steps (roughly a period of ~18 steps against ~5 steps for the first pair, from counting peak-to-peak in the series). This also goes with <span class="math inline">(1.8,-0.92)</span> decaying away more slowly (it is closer to the edge of the stationary region, so its “memory,” the modulus of the complex roots, is closer to 1). And yes, the ACF oscillates with the <em>same</em> period as the series in both cases — a periodic series in <span class="math inline">t</span> shows up as a periodic ACF in <span class="math inline">\tau</span>, because autocorrelation is itself a kind of self-similarity test at each lag.</p>
+<p><strong>What if…</strong> you keep <span class="math inline">\phi_1=1.8</span> fixed and slowly change <span class="math inline">\phi_2</span> from <span class="math inline">-0.92</span> towards <span class="math inline">-1.1</span>?</p>
+<div id="0189baf2" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-24T12:20:58.724980Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-24T12:20:58.724495Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-24T12:20:58.786748Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-24T12:20:58.785402Z&quot;}}" data-execution_count="14">
+<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1"></a><span class="kw">def</span> stays_bounded(phis, n<span class="op">=</span><span class="dv">300</span>, seed<span class="op">=</span><span class="dv">0</span>, limit<span class="op">=</span><span class="dv">10</span>):</span>
+<span id="cb16-2"><a href="#cb16-2"></a>    x <span class="op">=</span> simulate_ar(phis, n, seed)</span>
+<span id="cb16-3"><a href="#cb16-3"></a>    <span class="cf">return</span> x.<span class="bu">abs</span>().<span class="bu">max</span>() <span class="op">&lt;</span> limit <span class="op">*</span> x.iloc[:<span class="dv">5</span>].<span class="bu">abs</span>().<span class="bu">max</span>()</span>
+<span id="cb16-4"><a href="#cb16-4"></a></span>
+<span id="cb16-5"><a href="#cb16-5"></a>rows <span class="op">=</span> []</span>
+<span id="cb16-6"><a href="#cb16-6"></a><span class="cf">for</span> phi2 <span class="kw">in</span> np.<span class="bu">round</span>(np.arange(<span class="op">-</span><span class="fl">0.92</span>, <span class="op">-</span><span class="fl">1.14</span>, <span class="op">-</span><span class="fl">0.02</span>), <span class="dv">2</span>):</span>
+<span id="cb16-7"><a href="#cb16-7"></a>    rows.append({<span class="st">'phi2'</span>: phi2, <span class="st">'bounded'</span>: stays_bounded([<span class="fl">1.8</span>, phi2], seed<span class="op">=</span>seed)})</span>
+<span id="cb16-8"><a href="#cb16-8"></a>table <span class="op">=</span> pd.DataFrame(rows)</span>
+<span id="cb16-9"><a href="#cb16-9"></a>table</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="14">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">phi2</th>
+<th data-quarto-table-cell-role="th">bounded</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">0</td>
+<td>-0.92</td>
+<td>True</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">1</td>
+<td>-0.94</td>
+<td>True</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">2</td>
+<td>-0.96</td>
+<td>True</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">3</td>
+<td>-0.98</td>
+<td>True</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">4</td>
+<td>-1.00</td>
+<td>False</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">5</td>
+<td>-1.02</td>
+<td>False</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">6</td>
+<td>-1.04</td>
+<td>False</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">7</td>
+<td>-1.06</td>
+<td>False</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">8</td>
+<td>-1.08</td>
+<td>False</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">9</td>
+<td>-1.10</td>
+<td>False</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">10</td>
+<td>-1.12</td>
+<td>False</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p><strong>What I found, and why:</strong> the series stays bounded for <span class="math inline">\phi_2</span> down to <span class="math inline">-0.98</span>, and blows up from <span class="math inline">\phi_2=-1.00</span> onwards. So, empirically, the line between “bounded” and “blows up” sits right around <span class="math inline">\phi_2=-1</span> (for this fixed <span class="math inline">\phi_1=1.8</span>). That matches one of the AR(2) stationarity conditions from the chapter, <span class="math inline">\phi_2 &gt; -1</span> — I did not need the characteristic roots to find it, the simulation walks right up to the same boundary.</p>
+</section>
+<section id="part-5-finding-the-order" class="level2" data-number="77.7">
+<h2 data-number="77.7" class="anchored" data-anchor-id="part-5-finding-the-order"><span class="header-section-number">77.7</span> Part 5: finding the order</h2>
+<section id="the-noise-floor" class="level3" data-number="77.7.1">
+<h3 data-number="77.7.1" class="anchored" data-anchor-id="the-noise-floor"><span class="header-section-number">77.7.1</span> The noise floor</h3>
+<p><strong>My prediction:</strong> for <span class="math inline">\phi=0.7</span>, the theoretical ACF, <span class="math inline">\rho(\tau)=\phi^\tau=0.7^\tau</span>, drops to about 0.1 around <span class="math inline">\tau\approx6</span>-<span class="math inline">7</span>, and the 95% band for <span class="math inline">n=300</span> is roughly <span class="math inline">\pm 1.96/\sqrt{300}\approx\pm0.11</span>. So I expect the empirical ACF to drop inside the band and stay there starting somewhere around lag 5-7.</p>
+<div id="125bfdd1" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-24T12:20:58.791232Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-24T12:20:58.790843Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-24T12:20:59.961448Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-24T12:20:59.958264Z&quot;}}" data-execution_count="15">
+<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1"></a>x57 <span class="op">=</span> simulate_ar([<span class="fl">0.7</span>], <span class="dv">300</span>, seed)</span>
+<span id="cb17-2"><a href="#cb17-2"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">7</span>, <span class="dv">4</span>))</span>
+<span id="cb17-3"><a href="#cb17-3"></a>plot_acf(x57, lags<span class="op">=</span><span class="dv">20</span>, ax<span class="op">=</span>ax)</span>
+<span id="cb17-4"><a href="#cb17-4"></a>ax.set_title(<span class="vs">r'ACF of AR</span><span class="kw">(</span><span class="vs">1</span><span class="kw">)</span><span class="vs">, </span><span class="dv">$</span><span class="er">\</span><span class="vs">phi</span><span class="dv">$</span><span class="vs">=0</span><span class="dv">.</span><span class="vs">7, n=300'</span>)</span>
+<span id="cb17-5"><a href="#cb17-5"></a>fig.tight_layout()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="HW-stationarity-answers_files/figure-html/cell-16-output-1.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>What I found, and why:</strong> I was close. The ACF first dips inside the 95% band at lag 4 and stays inside from lag 5 on (one isolated earlier dip can happen by chance, which is itself a lesson about the band — see part 7, question 3). The band is <span class="math inline">\pm1.96/\sqrt{300}\approx\pm0.113</span>. Comparing to where <span class="math inline">\phi^\tau=0.7^\tau</span> drops below 0.1, that happens at <span class="math inline">\tau=7</span>. The two numbers (first solidly-inside-the-band lag around 5, and the <span class="math inline">0.7^\tau&lt;0.1</span> lag at 7) tell a similar story: by somewhere around lag 5-7, whatever correlation is “really” there is already smaller than the noise you’d expect from a finite, 300-point sample — the ACF is not wrong to look flat beyond that, there just isn’t enough left to measure reliably.</p>
+</section>
+<section id="the-mystery-process" class="level3" data-number="77.7.2">
+<h3 data-number="77.7.2" class="anchored" data-anchor-id="the-mystery-process"><span class="header-section-number">77.7.2</span> The mystery process</h3>
+<p><strong>My prediction:</strong> I think an AR process could in principle be identified up to a fairly high order (the PACF should, in theory, cut off sharply exactly at the true order <span class="math inline">p</span> no matter how big <span class="math inline">p</span> is). In practice though, a very high order is hard to pin down because each extra lag’s PACF value has to be estimated from the same finite amount of data, so the sampling noise on the PACF grows relative to the true (and increasingly small) partial correlations — at some point the true <span class="math inline">p</span>-th lag partial correlation is no bigger than the noise band itself, and you simply can’t tell it from zero anymore.</p>
+<div id="51a25ff9" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-24T12:20:59.995495Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-24T12:20:59.974796Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-24T12:21:02.228436Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-24T12:21:02.226696Z&quot;}}" data-execution_count="16">
+<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1"></a><span class="kw">def</span> mystery_series(seed, n<span class="op">=</span><span class="dv">400</span>):</span>
+<span id="cb18-2"><a href="#cb18-2"></a>    candidates <span class="op">=</span> [</span>
+<span id="cb18-3"><a href="#cb18-3"></a>        (<span class="dv">1</span>, [<span class="fl">0.6</span>]), (<span class="dv">1</span>, [<span class="op">-</span><span class="fl">0.7</span>]), (<span class="dv">1</span>, [<span class="fl">0.9</span>]),</span>
+<span id="cb18-4"><a href="#cb18-4"></a>        (<span class="dv">2</span>, [<span class="fl">0.5</span>, <span class="op">-</span><span class="fl">0.3</span>]), (<span class="dv">2</span>, [<span class="fl">0.9</span>, <span class="op">-</span><span class="fl">0.3</span>]), (<span class="dv">2</span>, [<span class="op">-</span><span class="fl">0.6</span>, <span class="op">-</span><span class="fl">0.4</span>]),</span>
+<span id="cb18-5"><a href="#cb18-5"></a>        (<span class="dv">3</span>, [<span class="fl">0.5</span>, <span class="op">-</span><span class="fl">0.2</span>, <span class="fl">0.1</span>]), (<span class="dv">3</span>, [<span class="fl">0.4</span>, <span class="fl">0.3</span>, <span class="op">-</span><span class="fl">0.2</span>]),</span>
+<span id="cb18-6"><a href="#cb18-6"></a>    ]</span>
+<span id="cb18-7"><a href="#cb18-7"></a>    order, phis <span class="op">=</span> candidates[seed <span class="op">%</span> <span class="bu">len</span>(candidates)]</span>
+<span id="cb18-8"><a href="#cb18-8"></a>    <span class="cf">return</span> simulate_ar(phis, n, seed)</span>
+<span id="cb18-9"><a href="#cb18-9"></a></span>
+<span id="cb18-10"><a href="#cb18-10"></a>mystery <span class="op">=</span> mystery_series(seed)</span>
+<span id="cb18-11"><a href="#cb18-11"></a></span>
+<span id="cb18-12"><a href="#cb18-12"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">4</span>))</span>
+<span id="cb18-13"><a href="#cb18-13"></a>plot_acf(mystery, lags<span class="op">=</span><span class="dv">20</span>, ax<span class="op">=</span>axes[<span class="dv">0</span>])</span>
+<span id="cb18-14"><a href="#cb18-14"></a>plot_pacf(mystery, lags<span class="op">=</span><span class="dv">20</span>, ax<span class="op">=</span>axes[<span class="dv">1</span>], method<span class="op">=</span><span class="st">'ywm'</span>)</span>
+<span id="cb18-15"><a href="#cb18-15"></a>axes[<span class="dv">0</span>].set_title(<span class="st">'ACF'</span>)</span>
+<span id="cb18-16"><a href="#cb18-16"></a>axes[<span class="dv">1</span>].set_title(<span class="st">'PACF'</span>)</span>
+<span id="cb18-17"><a href="#cb18-17"></a>fig.tight_layout()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="HW-stationarity-answers_files/figure-html/cell-17-output-1.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>My guess for the order <span class="math inline">p</span>:</strong> the PACF has clearly significant bars at lag 1 (~0.41) and lag 2 (~-0.31), and nothing beyond that comes close to the 95% band (<span class="math inline">\pm1.96/\sqrt{400}\approx\pm0.098</span>; lag 3 is only <span class="math inline">-0.07</span>). So I guess <strong><span class="math inline">p=2</span></strong>.</p>
+<p>Now reveal the truth:</p>
+<div id="7eb23ad0" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-24T12:21:02.239075Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-24T12:21:02.238379Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-24T12:21:02.271526Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-24T12:21:02.266543Z&quot;}}" data-execution_count="17">
+<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1"></a><span class="kw">def</span> reveal_mystery(seed):</span>
+<span id="cb19-2"><a href="#cb19-2"></a>    candidates <span class="op">=</span> [</span>
+<span id="cb19-3"><a href="#cb19-3"></a>        (<span class="dv">1</span>, [<span class="fl">0.6</span>]), (<span class="dv">1</span>, [<span class="op">-</span><span class="fl">0.7</span>]), (<span class="dv">1</span>, [<span class="fl">0.9</span>]),</span>
+<span id="cb19-4"><a href="#cb19-4"></a>        (<span class="dv">2</span>, [<span class="fl">0.5</span>, <span class="op">-</span><span class="fl">0.3</span>]), (<span class="dv">2</span>, [<span class="fl">0.9</span>, <span class="op">-</span><span class="fl">0.3</span>]), (<span class="dv">2</span>, [<span class="op">-</span><span class="fl">0.6</span>, <span class="op">-</span><span class="fl">0.4</span>]),</span>
+<span id="cb19-5"><a href="#cb19-5"></a>        (<span class="dv">3</span>, [<span class="fl">0.5</span>, <span class="op">-</span><span class="fl">0.2</span>, <span class="fl">0.1</span>]), (<span class="dv">3</span>, [<span class="fl">0.4</span>, <span class="fl">0.3</span>, <span class="op">-</span><span class="fl">0.2</span>]),</span>
+<span id="cb19-6"><a href="#cb19-6"></a>    ]</span>
+<span id="cb19-7"><a href="#cb19-7"></a>    order, phis <span class="op">=</span> candidates[seed <span class="op">%</span> <span class="bu">len</span>(candidates)]</span>
+<span id="cb19-8"><a href="#cb19-8"></a>    <span class="bu">print</span>(<span class="st">'order:'</span>, order, <span class="st">' phis:'</span>, phis)</span>
+<span id="cb19-9"><a href="#cb19-9"></a></span>
+<span id="cb19-10"><a href="#cb19-10"></a>reveal_mystery(seed)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>order: 2  phis: [0.5, -0.3]</code></pre>
+</div>
+</div>
+<p><strong>What I found, and why:</strong> I was right — order 2, with <span class="math inline">\phi=[0.5,-0.3]</span>. The PACF cutoff was not ambiguous in this case: lag 2 was clearly outside the band and lag 3 was clearly inside it, with a comfortable margin on both sides (not sitting right on the edge). If instead the last significant bar had been close to the edge of the band, that would be a sign that 400 points is barely enough to resolve that particular partial correlation — I would want more data (or to repeat with several seeds, as in the bonus) before trusting the order I read off a single, borderline PACF.</p>
+</section>
+</section>
+<section id="part-6-back-to-your-own-data" class="level2" data-number="77.8">
+<h2 data-number="77.8" class="anchored" data-anchor-id="part-6-back-to-your-own-data"><span class="header-section-number">77.8</span> Part 6: back to your own data</h2>
+<div id="b19cd65f" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-24T12:21:02.284207Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-24T12:21:02.282725Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-24T12:21:03.513668Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-24T12:21:03.512032Z&quot;}}" data-execution_count="18">
+<div class="sourceCode cell-code" id="cb21"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1"></a>filename <span class="op">=</span> <span class="st">"ashalim_2024.csv"</span></span>
+<span id="cb21-2"><a href="#cb21-2"></a></span>
+<span id="cb21-3"><a href="#cb21-3"></a><span class="co"># the IMS writes '-' where there is no measurement</span></span>
+<span id="cb21-4"><a href="#cb21-4"></a>df <span class="op">=</span> pd.read_csv(filename, na_values<span class="op">=</span>[<span class="st">'-'</span>])</span>
+<span id="cb21-5"><a href="#cb21-5"></a></span>
+<span id="cb21-6"><a href="#cb21-6"></a><span class="co"># the IMS column that holds the time starts with "Date &amp; Time"</span></span>
+<span id="cb21-7"><a href="#cb21-7"></a>time_column <span class="op">=</span> [c <span class="cf">for</span> c <span class="kw">in</span> df.columns <span class="cf">if</span> c.startswith(<span class="st">'Date &amp; Time'</span>)][<span class="dv">0</span>]</span>
+<span id="cb21-8"><a href="#cb21-8"></a>df[<span class="st">'date'</span>] <span class="op">=</span> pd.to_datetime(df[time_column], dayfirst<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb21-9"><a href="#cb21-9"></a>df <span class="op">=</span> df.set_index(<span class="st">'date'</span>)</span>
+<span id="cb21-10"><a href="#cb21-10"></a>df <span class="op">=</span> df.rename(columns<span class="op">=</span>{<span class="st">'Temperature (°C)'</span>: <span class="st">'temperature'</span>})</span>
+<span id="cb21-11"><a href="#cb21-11"></a></span>
+<span id="cb21-12"><a href="#cb21-12"></a>start <span class="op">=</span> <span class="st">'2024-01-05'</span></span>
+<span id="cb21-13"><a href="#cb21-13"></a>end <span class="op">=</span> <span class="st">'2024-01-14'</span></span>
+<span id="cb21-14"><a href="#cb21-14"></a>temp <span class="op">=</span> df.loc[start:end, <span class="st">'temperature'</span>]</span>
+<span id="cb21-15"><a href="#cb21-15"></a></span>
+<span id="cb21-16"><a href="#cb21-16"></a><span class="co"># no gaps: 10 days with a record every 10 minutes have 1440 records</span></span>
+<span id="cb21-17"><a href="#cb21-17"></a><span class="bu">print</span>(<span class="st">"records:"</span>, <span class="bu">len</span>(temp), <span class="st">" | missing values (NaN):"</span>, temp.isna().<span class="bu">sum</span>())</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>records: 1440  | missing values (NaN): 0</code></pre>
+</div>
+</div>
+<p><strong>My prediction:</strong> since the data has a clear daily cycle, I expect the ACF to <strong>not</strong> decay smoothly to 0 like a simple AR(1) — I expect it to go down for a while and then come back up around a lag of 1 day (144 records at 10 minutes each), because a value is strongly correlated with the value at the same time the next day. I’d guess it becomes “hard to distinguish from noise,” in the simple AR(1) sense, after a few hours, but then the daily structure brings it back up, so the ACF never really settles into something you’d call “noise.”</p>
+<div id="1117f4d6" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-24T12:21:03.518967Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-24T12:21:03.518339Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-24T12:21:05.306514Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-24T12:21:05.304912Z&quot;}}" data-execution_count="19">
+<div class="sourceCode cell-code" id="cb23"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">9</span>, <span class="dv">4</span>))</span>
+<span id="cb23-2"><a href="#cb23-2"></a>ax.plot(temp)</span>
+<span id="cb23-3"><a href="#cb23-3"></a>ax.set_ylabel(<span class="st">'temperature (°C)'</span>)</span>
+<span id="cb23-4"><a href="#cb23-4"></a>day_axis(ax)</span>
+<span id="cb23-5"><a href="#cb23-5"></a>ax.set_title(<span class="st">'Ashalim, 5-14 Jan 2024'</span>)</span>
+<span id="cb23-6"><a href="#cb23-6"></a>fig.tight_layout()</span>
+<span id="cb23-7"><a href="#cb23-7"></a></span>
+<span id="cb23-8"><a href="#cb23-8"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">11</span>, <span class="dv">4</span>))</span>
+<span id="cb23-9"><a href="#cb23-9"></a>plot_acf(temp, lags<span class="op">=</span><span class="dv">200</span>, ax<span class="op">=</span>axes[<span class="dv">0</span>])</span>
+<span id="cb23-10"><a href="#cb23-10"></a>plot_pacf(temp, lags<span class="op">=</span><span class="dv">200</span>, ax<span class="op">=</span>axes[<span class="dv">1</span>], method<span class="op">=</span><span class="st">'ywm'</span>)</span>
+<span id="cb23-11"><a href="#cb23-11"></a>axes[<span class="dv">0</span>].set_title(<span class="st">'ACF (lags in units of 10 min)'</span>)</span>
+<span id="cb23-12"><a href="#cb23-12"></a>axes[<span class="dv">1</span>].set_title(<span class="st">'PACF (lags in units of 10 min)'</span>)</span>
+<span id="cb23-13"><a href="#cb23-13"></a>fig.tight_layout()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="HW-stationarity-answers_files/figure-html/cell-20-output-1.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="HW-stationarity-answers_files/figure-html/cell-20-output-2.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>What I found, and why:</strong> I was right, and the picture is clearer than I expected. The ACF decays smoothly from 1 and first dips inside the 95% band (±0.052, for n=1440) around lag 37 (~6 hours) — in a pure AR(1) sense, that is where it would become “hard to distinguish from noise.” But it does not stay there: by lag 72 (12 hours) it has swung all the way down to about <span class="math inline">-0.55</span> (the temperature half a day away tends to be at the <em>opposite</em> point of the daily cycle), and by lag 144 (1 full day) it is back up to about <span class="math inline">0.75</span> (same time next day, strongly correlated again). So the ACF of real temperature looks nothing like the clean, monotonically-decaying processes from parts 1-4 — it is a <strong>mix</strong>: an AR-like decay from the short-range weather persistence, riding on top of a slowly-decaying daily oscillation from the sun.</p>
+<p>Back to the three motivating questions from the start of the chapter: knowing the temperature <em>now</em> tells you a lot about 10 minutes from now (ACF <span class="math inline">\approx1</span>) and quite a bit about 100 minutes from now (ACF still <span class="math inline">&gt;0.8</span>, well inside “weather persistence” territory) — but “1000 minutes from now” (<span class="math inline">\approx7</span> hours) is right in the messy, non-monotonic region: it is not simply “forgotten” (knowing it is daytime vs.&nbsp;night-time is still hugely informative), but a naive “correlation fades with lag” intuition is actively misleading there, because the daily cycle brings strong correlation (of both signs) right back.</p>
+</section>
+<section id="part-7-think-like-in-the-exam" class="level2" data-number="77.9">
+<h2 data-number="77.9" class="anchored" data-anchor-id="part-7-think-like-in-the-exam"><span class="header-section-number">77.9</span> Part 7: think like in the exam</h2>
+<p><strong>1. The unlabeled ACF/PACF pair.</strong> The most likely order is read off the <strong>PACF</strong>, not the ACF: whatever order the process has, the ACF for an AR process decays (possibly oscillating) over many lags and never gives a clean “stop here” signal by itself, since every lag’s correlation is a tangle of the correlations from all the lags below it. The PACF strips that out — it reports, at each lag, the leftover correlation <em>not already explained</em> by the shorter lags. For an AR(<span class="math inline">p</span>) process, that leftover correlation is exactly zero (up to sampling noise) for every lag beyond <span class="math inline">p</span>, so the order is simply the last lag at which the PACF bar sticks out past the confidence band, with every later bar falling inside it. The ACF alone only tells you there is persistence; the PACF tells you how many lags of raw memory it takes to produce that persistence.</p>
+<p><strong>2. Reading the memory lag off the confidence band.</strong> The lag where the series “forgets itself,” in the only sense you can measure from data, is the lag beyond which the ACF first drops inside the 95% band and (importantly) stays there — not just the first lag it happens to dip inside, since one or two bars can cross by chance alone. That is <strong>not</strong> the same as the process having literally no memory beyond that lag. It is a statement about <em>what this amount of data can detect</em>: the true correlation past that lag might still be nonzero, just too small, relative to the sampling noise of a finite series, to tell apart from zero with any confidence. More data (a longer series) could push that “forgets itself” lag further out, even though the underlying process has not changed at all.</p>
+<p><strong>3. 7 and 23 crossing the band in pure white noise.</strong> A 95% confidence band means that, for a truly uncorrelated (white noise) series, <em>each</em> individual bar has a 5% chance of crossing it purely by chance, even though the true correlation is exactly 0. With 40 lags tested at once, you expect, on average, about <span class="math inline">40\times0.05=2</span> bars to cross just from randomness — which is exactly what happened here. The colleague is making a <strong>multiple-comparisons</strong> mistake: treating two bars that crossed, out of forty essentially independent coin-flips at the 5% level, as individually meaningful discoveries, when in fact seeing <em>roughly two</em> crossings is the expected, unremarkable outcome for genuine white noise. Nothing here is evidence of a real 7-step or 23-step dependence.</p>
+<p><strong>4. An upward trend and the ACF.</strong> Weak stationarity requires the mean (and variance, and the covariance structure) to not depend on <span class="math inline">t</span>. A series with a trend has <span class="math inline">E[X_t]</span> increasing with <span class="math inline">t</span> by construction, so it already fails the first condition — it is not stationary, and the ACF formula (which implicitly assumes a single, fixed mean <span class="math inline">\bar x</span> standing in for <span class="math inline">E[X_t]</span> at every <span class="math inline">t</span>) is not really measuring “memory” at all anymore. Two points far apart in time are still both, mostly, on the same rising trend line, so they move together and the “correlation” stays close to 1 for a long range of lags — not because each point carries detailed information about points far in the future in the AR sense, but because they are both dominated by the same slow-moving, shared trend. This is <strong>not</strong> unusually long memory in the sense that matters for forecasting: it does not mean you can predict the fine fluctuations far ahead, only that the smooth, slow-moving trend component itself persists — which is a much weaker and less useful statement.</p>
+<p><strong>5. Why <span class="math inline">\hat\rho_{XX}(\tau)=\hat\rho_{XX}(-\tau)</span>.</strong> In the formula <span class="math inline">\hat\rho_{XX}(\tau)=\dfrac{\sum_t(x_t-\bar x)(x_{t+\tau}-\bar x)}{\sum_t(x_t-\bar x)^2}</span>, the numerator just sums, over the whole series, the product of every pair of points that are <span class="math inline">\tau</span> steps apart. Running the sum in the opposite direction (replacing <span class="math inline">\tau</span> with <span class="math inline">-\tau</span>) pairs up exactly the same set of points, just indexed from the other end — <span class="math inline">(x_t,x_{t+\tau})</span> for one choice of <span class="math inline">t</span> is the same pair as <span class="math inline">(x_{t+\tau},x_{(t+\tau)-\tau})</span> for the other — and since ordinary multiplication doesn’t care which of the two factors you call “first,” the sum (and hence <span class="math inline">\hat\rho</span>) comes out identical either way.</p>
+<div id="bfc536ea" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-24T12:21:05.313950Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-24T12:21:05.313289Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-24T12:21:05.702766Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-24T12:21:05.699968Z&quot;}}" data-execution_count="20">
+<div class="sourceCode cell-code" id="cb24"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">6</span>, <span class="dv">4</span>))</span>
+<span id="cb24-2"><a href="#cb24-2"></a>taus <span class="op">=</span> np.arange(<span class="dv">0</span>, <span class="dv">21</span>)</span>
+<span id="cb24-3"><a href="#cb24-3"></a>ax.plot(taus, <span class="fl">0.3</span> <span class="op">**</span> taus, <span class="st">'o-'</span>, label<span class="op">=</span><span class="vs">r'</span><span class="dv">$</span><span class="er">\</span><span class="vs">phi</span><span class="dv">$</span><span class="vs">=0</span><span class="dv">.</span><span class="vs">3'</span>)</span>
+<span id="cb24-4"><a href="#cb24-4"></a>ax.plot(taus, <span class="fl">0.9</span> <span class="op">**</span> taus, <span class="st">'s-'</span>, label<span class="op">=</span><span class="vs">r'</span><span class="dv">$</span><span class="er">\</span><span class="vs">phi</span><span class="dv">$</span><span class="vs">=0</span><span class="dv">.</span><span class="vs">9'</span>)</span>
+<span id="cb24-5"><a href="#cb24-5"></a>band6 <span class="op">=</span> <span class="fl">1.96</span> <span class="op">/</span> np.sqrt(<span class="dv">300</span>)</span>
+<span id="cb24-6"><a href="#cb24-6"></a>ax.axhspan(<span class="op">-</span>band6, band6, color<span class="op">=</span><span class="st">'gray'</span>, alpha<span class="op">=</span><span class="fl">0.2</span>, label<span class="op">=</span><span class="st">'95% band (n=300)'</span>)</span>
+<span id="cb24-7"><a href="#cb24-7"></a>ax.set_xlabel(<span class="vs">r'lag </span><span class="dv">$</span><span class="ch">\t</span><span class="vs">au</span><span class="dv">$</span><span class="vs">'</span>)</span>
+<span id="cb24-8"><a href="#cb24-8"></a>ax.set_ylabel(<span class="vs">r'</span><span class="dv">$</span><span class="er">\</span><span class="vs">phi</span><span class="dv">^</span><span class="ch">\t</span><span class="vs">au</span><span class="dv">$</span><span class="vs">'</span>)</span>
+<span id="cb24-9"><a href="#cb24-9"></a>ax.legend()</span>
+<span id="cb24-10"><a href="#cb24-10"></a>fig.tight_layout()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="HW-stationarity-answers_files/figure-html/cell-21-output-1.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>6. <span class="math inline">\phi=0.3</span> vs.&nbsp;<span class="math inline">\phi=0.9</span>.</strong> Both ACFs start at 1 and decay geometrically, <span class="math inline">0.3^\tau</span> and <span class="math inline">0.9^\tau</span>, but <span class="math inline">0.3^\tau</span> collapses almost to 0 within 2-3 lags, while <span class="math inline">0.9^\tau</span> is still at 0.35 by lag 10 and 0.12 by lag 20 — a long, gentle tail. <span class="math inline">\phi=0.3</span> has the shorter “memory”: operationally, that means its ACF bar drops inside the 95% confidence band (becomes statistically indistinguishable from 0) after only a couple of lags, whereas <span class="math inline">\phi=0.9</span>’s ACF stays outside the band for many lags before it does — “memory,” here, is really shorthand for “how many lags before the autocorrelation sinks into the noise floor of the band.”</p>
+</section>
+<section id="bonus" class="level2" data-number="77.10">
+<h2 data-number="77.10" class="anchored" data-anchor-id="bonus"><span class="header-section-number">77.10</span> Bonus</h2>
+<p>I chose: run the mystery-process exercise again with two more seeds, to see whether the PACF cutoff is always this clean.</p>
+<div id="559683da" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-24T12:21:05.709114Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-24T12:21:05.708576Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-24T12:21:05.723976Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-24T12:21:05.722777Z&quot;}}" data-execution_count="21">
+<div class="sourceCode cell-code" id="cb25"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1"></a><span class="cf">for</span> s <span class="kw">in</span> [<span class="dv">7</span>, <span class="dv">42</span>]:</span>
+<span id="cb25-2"><a href="#cb25-2"></a>    m <span class="op">=</span> mystery_series(s)</span>
+<span id="cb25-3"><a href="#cb25-3"></a>    <span class="im">from</span> statsmodels.tsa.stattools <span class="im">import</span> pacf</span>
+<span id="cb25-4"><a href="#cb25-4"></a>    p <span class="op">=</span> pacf(m, nlags<span class="op">=</span><span class="dv">10</span>, method<span class="op">=</span><span class="st">'ywm'</span>)</span>
+<span id="cb25-5"><a href="#cb25-5"></a>    band_s <span class="op">=</span> <span class="fl">1.96</span> <span class="op">/</span> np.sqrt(<span class="dv">400</span>)</span>
+<span id="cb25-6"><a href="#cb25-6"></a>    <span class="bu">print</span>(<span class="ss">f"seed=</span><span class="sc">{</span>s<span class="sc">}</span><span class="ss">: pacf=</span><span class="sc">{</span>np<span class="sc">.</span><span class="bu">round</span>(p,<span class="dv">3</span>)<span class="sc">}</span><span class="ss">  band=±</span><span class="sc">{</span>band_s<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb25-7"><a href="#cb25-7"></a>    reveal_mystery(s)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>seed=7: pacf=[ 1.     0.476  0.17  -0.186 -0.006  0.01   0.053  0.05  -0.064  0.112
+ -0.043]  band=±0.098
+order: 3  phis: [0.4, 0.3, -0.2]
+seed=42: pacf=[ 1.     0.874 -0.108  0.012  0.028  0.002 -0.018  0.049 -0.091 -0.017
+  0.028]  band=±0.098
+order: 1  phis: [0.9]</code></pre>
+</div>
+</div>
+<p><strong>What I found, and why:</strong> with seed 7 the true order is 3, and the PACF matches it well: lags 1-3 are all outside the band (0.476, 0.17, -0.186 against a band of ±0.098), then it drops inside from lag 4 on — a clean, if slightly less dramatic, cutoff. With seed 42 the true order is 1, but the PACF is deceptive: lag 1 is strongly significant (0.874), and lag 2 is <em>also</em> just outside the band (-0.108, against ±0.098) even though the process has no real second-lag structure. Lag 2 sits barely past the edge, not comfortably past it like the genuine lags in the other cases. What made it ambiguous is exactly the point from part 5: a true partial correlation of 0 can still, by sampling noise alone, land just outside a 95% band one time in twenty — with only 400 points, a single borderline bar like this one is not enough to safely override the much stronger and cleaner signal at lag 1.</p>
+</section>
+<section id="ai-declaration" class="level2" data-number="77.11">
+<h2 data-number="77.11" class="anchored" data-anchor-id="ai-declaration"><span class="header-section-number">77.11</span> AI declaration</h2>
+<p>I used an AI assistant to help draft and debug the plotting code (looping over subplots, <code>statsmodels</code>’ <code>plot_acf</code>/<code>plot_pacf</code> call signatures), and to sanity-check the algebra behind why <span class="math inline">\hat\rho_{XX}(\tau)=\hat\rho_{XX}(-\tau)</span> and the AR(2) stationarity boundary in part 4. All predictions, the reading of the graphs, and the written explanations are my own, written before looking at the output.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+        const codeEl = trigger.previousElementSibling.cloneNode(true);
+        for (const childEl of codeEl.children) {
+          if (isCodeAnnotation(childEl)) {
+            childEl.remove();
+          }
+        }
+        return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const detailsSrc = window.document.querySelectorAll(".cell > details > .sourceCode");
+        for (let i=0; i<detailsSrc.length; i++) {
+          const details = detailsSrc[i].parentElement;
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell > .sourceCode");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../homework/HW-stationarity.html" class="pagination-link" aria-label="HW: stationarity">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">76</span>&nbsp; <span class="chapter-title">HW: stationarity</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../homework/HW-seasonality.html" class="pagination-link" aria-label="HW: seasonality">
+        <span class="nav-page-text"><span class="chapter-number">78</span>&nbsp; <span class="chapter-title">HW: seasonality</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

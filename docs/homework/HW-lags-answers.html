@@ -1,0 +1,2275 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.7.31">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>81&nbsp; HW: time lags answers – Time Series Analysis</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.min.js" integrity="sha512-bLT0Qm9VnAYZDflyKcBaQ2gg0hSYNQrJ8RilYldYQ1FxQYoCLtUjuuRuZo+fjqhx/qtq/1itJ0C2ejDxltZVFg==" crossorigin="anonymous"></script><script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../assignments/final-project.html" rel="next">
+<link href="../homework/HW-lags.html" rel="prev">
+<link href="../archive/clock-history.png" rel="icon" type="image/png">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-a588049bcf6ba0aff1d03aeee07a0105.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-ee0acfef5549ad2fea8ffff538b25b71.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-43N4LS3BPR"></script>
+
+<script type="text/javascript">
+
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-43N4LS3BPR', { 'anonymize_ip': true});
+</script>
+<link href="//netdna.bootstrapcdn.com/font-awesome/3.2.1/css/font-awesome.css" rel="stylesheet">
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  // Wait for Quarto to finish building tooltips
+  setTimeout(() => {
+    document.querySelectorAll('.footnote-ref').forEach(el => {
+      // 1. Prevent page jump
+      el.addEventListener('click', (e) => e.preventDefault());
+      
+      // 2. Switch to Click trigger
+      if (el._tippy) {
+        el._tippy.setProps({
+          trigger: 'click',
+          hideOnClick: true,
+          interactive: true,
+          arrow: true
+        });
+      }
+    });
+  }, 1000); 
+});
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" integrity="sha512-c3Nl8+7g4LMSTdrm621y7kf9v3SDPnhxLNhcjFJbKECVnmZHTdo+IRO05sNLTH/D3vA6u1X32ehoLC7WFVdheg==" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () {
+ var mathElements = document.getElementsByClassName("math");
+ var macros = [];
+ for (var i = 0; i < mathElements.length; i++) {
+  var texText = mathElements[i].firstChild;
+  if (mathElements[i].tagName == "SPAN") {
+   katex.render(texText.data, mathElements[i], {
+    displayMode: mathElements[i].classList.contains('display'),
+    throwOnError: false,
+    macros: macros,
+    fleqn: false
+   });
+}}});
+  </script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.css">
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../homework/HW-resampling.html">homework</a></li><li class="breadcrumb-item"><a href="../homework/HW-lags-answers.html"><span class="chapter-number">81</span>&nbsp; <span class="chapter-title">HW: time lags answers</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto"><div class="quarto-sidebar-header"><div class="sidebar-header-item">
+<p><a href="https://yairmau.com/" class="back-home">← Back to yairmau.com</a></p>
+</div></div>
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="../index.html" class="sidebar-logo-link">
+      <img src="../archive/clock-history.png" alt="" class="sidebar-logo py-0 d-lg-inline d-none">
+      </a>
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">Time Series Analysis</a> 
+        <div class="sidebar-tools-main tools-wide">
+    <a href="../sources.html" title="" class="quarto-navigation-tool px-1" aria-label=""><i class="bi bi-bookmark-fill"></i></a>
+    <a href="../things-to-remember.html" title="" class="quarto-navigation-tool px-1" aria-label=""><i class="bi bi-asterisk"></i></a>
+    <a href="https://github.com/yairmau/time-series/" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">about</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../schedule.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2026/2027 Schedule</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../who-cares.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">who cares?</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false">
+ <span class="menu-text">start here</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../basics/boring.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">the boring stuff you absolutely need to do</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../basics/numpy-pandas-matplotlib.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">numpy, pandas, matplotlib</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../basics/example.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">learn by example</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../basics/AI-policy.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">AI policy</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false">
+ <span class="menu-text">resampling</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../resampling/motivation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">motivation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../resampling/resampling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">resampling</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../resampling/upsampling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">upsampling</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../resampling/interpolation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">interpolation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../resampling/practice.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">practice</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../resampling/FAQ.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">FAQ</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false">
+ <span class="menu-text">smoothing</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../smoothing/motivation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">motivation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../smoothing/sliding.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">sliding window</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../smoothing/not-only-averages.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">not only averages</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../smoothing/practice.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">practice</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../smoothing/lab.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">smoothing lab</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../smoothing/fit.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">fit</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../smoothing/savgol.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Savitzky–Golay</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false">
+ <span class="menu-text">outliers and gaps</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../outliers/motivation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">motivation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../outliers/outlier-identification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">outlier identification</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../outliers/robust-analysis.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">robust analysis</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../outliers/sliding-algorithms.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">sliding algorithms</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../outliers/substituting-outliers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">substituting outliers</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../outliers/outliers_challenge.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">challenge</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../outliers/outliers_challenge_part2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">24</span>&nbsp; <span class="chapter-title">challenge part 2</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../outliers/fill-missing-values.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">25</span>&nbsp; <span class="chapter-title">filling missing values</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false">
+ <span class="menu-text">stationarity</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../stationarity/motivation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">motivation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../stationarity/random.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">27</span>&nbsp; <span class="chapter-title">random variables</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../stationarity/AR.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">autoregressive processes</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../stationarity/autocorrelation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">autocorrelation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../stationarity/stationarity.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">stationarity</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../stationarity/ACF_and_PACF_graphs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">ACF and PACF graphs</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../stationarity/circling-back.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">32</span>&nbsp; <span class="chapter-title">circling back</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../stationarity/from_AR_to_ARIMA.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">33</span>&nbsp; <span class="chapter-title">from AR to ARIMA</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../stationarity/practice_ARIMA.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">34</span>&nbsp; <span class="chapter-title">practice</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false">
+ <span class="menu-text">seasonality</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../seasonality/motivation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">35</span>&nbsp; <span class="chapter-title">motivation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../seasonality/seasonal-decomposition-from-scratch.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">36</span>&nbsp; <span class="chapter-title">seasonal decomposition from scratch</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../seasonality/theory.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">37</span>&nbsp; <span class="chapter-title">theory</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../seasonality/stl-mstl.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">38</span>&nbsp; <span class="chapter-title">STL and MSTL</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../seasonality/widget.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">39</span>&nbsp; <span class="chapter-title">widgets</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../seasonality/circling-back.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">40</span>&nbsp; <span class="chapter-title">circling back</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="false">
+ <span class="menu-text">seasonality · TA practice</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../seasonality/ta-finding-periods.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">41</span>&nbsp; <span class="chapter-title">Finding a period</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../seasonality/ta-temperature.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">42</span>&nbsp; <span class="chapter-title">Which temperature component?</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../seasonality/ta-dendrometers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">43</span>&nbsp; <span class="chapter-title">A tree’s daily cycle</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../seasonality/ta-tree-rings.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">44</span>&nbsp; <span class="chapter-title">Tree rings: divide out the trend</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="false">
+ <span class="menu-text">time lags</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-8" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lags/motivation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">45</span>&nbsp; <span class="chapter-title">motivation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lags/cross-correlation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">46</span>&nbsp; <span class="chapter-title">cross-correlation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lags/DTW.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">47</span>&nbsp; <span class="chapter-title">dynamic time warping</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lags/lags_TA.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">48</span>&nbsp; <span class="chapter-title">time lags practice</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" role="navigation" aria-expanded="false">
+ <span class="menu-text">frequency</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-9" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../frequency/motivation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">49</span>&nbsp; <span class="chapter-title">motivation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../frequency/fourier.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">50</span>&nbsp; <span class="chapter-title">Fourier transform</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../frequency/dft-and-fft.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">51</span>&nbsp; <span class="chapter-title">DFT and FFT</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../frequency/sound.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">52</span>&nbsp; <span class="chapter-title">sound &amp; music</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../frequency/frequencies.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">53</span>&nbsp; <span class="chapter-title">frequencies</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../frequency/filtering.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">54</span>&nbsp; <span class="chapter-title">filtering</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../frequency/convolution-theorem.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">55</span>&nbsp; <span class="chapter-title">convolution theorem</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../frequency/fft_practice_temperature.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">56</span>&nbsp; <span class="chapter-title">practice 1</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../frequency/fft_practice_stomata.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">57</span>&nbsp; <span class="chapter-title">practice 2</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../frequency/fft_practice_stayin_alive.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">58</span>&nbsp; <span class="chapter-title">practice 3</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../frequency/filtering_temp.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">59</span>&nbsp; <span class="chapter-title">filtering 1</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../frequency/filtering_scipy.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">60</span>&nbsp; <span class="chapter-title">filtering 2</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../frequency/filtering_hummus.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">61</span>&nbsp; <span class="chapter-title">filtering 3</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" role="navigation" aria-expanded="false">
+ <span class="menu-text">rates of change</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-10" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../rates-of-change/motivation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">62</span>&nbsp; <span class="chapter-title">motivation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../rates-of-change/fourier-based-derivatives.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">63</span>&nbsp; <span class="chapter-title">Fourier-based derivatives</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../rates-of-change/LOESS-based-derivatives.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">64</span>&nbsp; <span class="chapter-title">LOESS-based derivatives</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../rates-of-change/does-order-matter.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">65</span>&nbsp; <span class="chapter-title">does order matter?</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-11" role="navigation" aria-expanded="false">
+ <span class="menu-text">forecasting</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-11" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-11" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../forecasting/motivation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">66</span>&nbsp; <span class="chapter-title">motivation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../forecasting/forecasting-tutorial.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">67</span>&nbsp; <span class="chapter-title">forecasting tutorial</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../forecasting/filling-gaps.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">68</span>&nbsp; <span class="chapter-title">filling gaps</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../forecasting/arima.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">69</span>&nbsp; <span class="chapter-title">ARIMA</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-12" role="navigation" aria-expanded="true">
+ <span class="menu-text">homework</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-12" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-12" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../homework/HW-resampling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">70</span>&nbsp; <span class="chapter-title">HW: resampling</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../homework/HW-resampling-answers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">71</span>&nbsp; <span class="chapter-title">HW: resampling answers</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../homework/HW-smoothing.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">72</span>&nbsp; <span class="chapter-title">HW: smoothing</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../homework/HW-smoothing-answers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">73</span>&nbsp; <span class="chapter-title">HW: smoothing answers</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../homework/HW-outliers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">74</span>&nbsp; <span class="chapter-title">HW: outliers</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../homework/HW-outliers-answers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">75</span>&nbsp; <span class="chapter-title">HW: outliers answers</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../homework/HW-stationarity.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">76</span>&nbsp; <span class="chapter-title">HW: stationarity</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../homework/HW-stationarity-answers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">77</span>&nbsp; <span class="chapter-title">HW: stationarity answers</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../homework/HW-seasonality.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">78</span>&nbsp; <span class="chapter-title">HW: seasonality</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../homework/HW-seasonality-answers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">79</span>&nbsp; <span class="chapter-title">HW: seasonality answers</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../homework/HW-lags.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">80</span>&nbsp; <span class="chapter-title">HW: time lags</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../homework/HW-lags-answers.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">81</span>&nbsp; <span class="chapter-title">HW: time lags answers</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../assignments/final-project.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">final project</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-13" role="navigation" aria-expanded="false">
+ <span class="menu-text">technical stuff</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-13" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-13" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../technical-stuff/technical-stuff.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">82</span>&nbsp; <span class="chapter-title">technical stuff</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../technical-stuff/datasets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">83</span>&nbsp; <span class="chapter-title">datasets</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../technical-stuff/date-formatting.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">84</span>&nbsp; <span class="chapter-title">date formatting</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../technical-stuff/sources.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">85</span>&nbsp; <span class="chapter-title">sources</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-14" role="navigation" aria-expanded="false">
+ <span class="menu-text">behind-the-scenes</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-14" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-14" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../behind-the-scenes/sliding-window-video.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">86</span>&nbsp; <span class="chapter-title">sliding window video</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../behind-the-scenes/savgol-video.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">87</span>&nbsp; <span class="chapter-title">savgol video</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../behind-the-scenes/API-IMS.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">88</span>&nbsp; <span class="chapter-title">API to download data from IMS</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../behind-the-scenes/consecutive_sequence.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">89</span>&nbsp; <span class="chapter-title">remove consecutive values</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../behind-the-scenes/outliers_graphs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">90</span>&nbsp; <span class="chapter-title">outliers graphs</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../behind-the-scenes/make_your_own_website.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">make your own website</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#setup" id="toc-setup" class="nav-link active" data-scroll-target="#setup"><span class="header-section-number">81.1</span> Setup</a></li>
+  <li><a href="#functions-from-the-lectures" id="toc-functions-from-the-lectures" class="nav-link" data-scroll-target="#functions-from-the-lectures"><span class="header-section-number">81.2</span> Functions from the lectures</a></li>
+  <li><a href="#part-1-trust-but-verify" id="toc-part-1-trust-but-verify" class="nav-link" data-scroll-target="#part-1-trust-but-verify"><span class="header-section-number">81.3</span> Part 1: trust, but verify</a></li>
+  <li><a href="#part-2-the-sun-and-the-air" id="toc-part-2-the-sun-and-the-air" class="nav-link" data-scroll-target="#part-2-the-sun-and-the-air"><span class="header-section-number">81.4</span> Part 2: the sun and the air</a></li>
+  <li><a href="#part-3-peak-or-trough" id="toc-part-3-peak-or-trough" class="nav-link" data-scroll-target="#part-3-peak-or-trough"><span class="header-section-number">81.5</span> Part 3: peak or trough?</a></li>
+  <li><a href="#part-4-the-weather-not-the-daily-cycle" id="toc-part-4-the-weather-not-the-daily-cycle" class="nav-link" data-scroll-target="#part-4-the-weather-not-the-daily-cycle"><span class="header-section-number">81.6</span> Part 4: the weather, not the daily cycle</a></li>
+  <li><a href="#part-5-one-lag-per-day" id="toc-part-5-one-lag-per-day" class="nav-link" data-scroll-target="#part-5-one-lag-per-day"><span class="header-section-number">81.7</span> Part 5: one lag per day</a></li>
+  <li><a href="#part-6-a-lag-for-every-hour-with-dtw" id="toc-part-6-a-lag-for-every-hour-with-dtw" class="nav-link" data-scroll-target="#part-6-a-lag-for-every-hour-with-dtw"><span class="header-section-number">81.8</span> Part 6: a lag for every hour, with DTW</a></li>
+  <li><a href="#part-7-think-like-in-the-exam" id="toc-part-7-think-like-in-the-exam" class="nav-link" data-scroll-target="#part-7-think-like-in-the-exam"><span class="header-section-number">81.9</span> Part 7: think like in the exam</a></li>
+  <li><a href="#bonus" id="toc-bonus" class="nav-link" data-scroll-target="#bonus"><span class="header-section-number">81.10</span> Bonus</a></li>
+  <li><a href="#ai-declaration" id="toc-ai-declaration" class="nav-link" data-scroll-target="#ai-declaration"><span class="header-section-number">81.11</span> AI declaration</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../homework/HW-resampling.html">homework</a></li><li class="breadcrumb-item"><a href="../homework/HW-lags-answers.html"><span class="chapter-number">81</span>&nbsp; <span class="chapter-title">HW: time lags answers</span></a></li></ol></nav>
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title"><span class="chapter-number">81</span>&nbsp; <span class="chapter-title">HW: time lags answers</span></h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source" data-quarto-source-url="https://github.com/yairmau/time-series/blob/main/homework/HW-lags-answers.ipynb"><i class="bi"></i> Code</button></div></div>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><strong>Station:</strong> Ashalim, 10-minute data from the IMS (<code>ashalim_2024.csv</code>), in the Negev desert: global radiation, temperature and relative humidity. <strong>Periods:</strong> 1-14 July 2024 (parts 1-3), November 2024 (parts 4 and 6), the whole of 2024 (part 5).</p>
+<section id="setup" class="level2" data-number="81.1">
+<h2 data-number="81.1" class="anchored" data-anchor-id="setup"><span class="header-section-number">81.1</span> Setup</h2>
+<div id="lags-02" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-30T21:35:56.118755Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-30T21:35:56.117989Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-30T21:36:02.539434Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-30T21:36:02.536182Z&quot;}}" data-execution_count="1">
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-3"><a href="#cb1-3"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb1-4"><a href="#cb1-4"></a><span class="im">import</span> matplotlib.dates <span class="im">as</span> mdates</span>
+<span id="cb1-5"><a href="#cb1-5"></a><span class="im">from</span> scipy <span class="im">import</span> signal</span>
+<span id="cb1-6"><a href="#cb1-6"></a></span>
+<span id="cb1-7"><a href="#cb1-7"></a><span class="co"># settings for all the graphs: resolution, and no lines on the top and right of the axes</span></span>
+<span id="cb1-8"><a href="#cb1-8"></a>plt.rcParams.update({<span class="st">'figure.dpi'</span>: <span class="dv">110</span>,</span>
+<span id="cb1-9"><a href="#cb1-9"></a>                     <span class="st">'axes.spines.top'</span>: <span class="va">False</span>,</span>
+<span id="cb1-10"><a href="#cb1-10"></a>                     <span class="st">'axes.spines.right'</span>: <span class="va">False</span>})</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div id="lags-03" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-30T21:36:02.549806Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-30T21:36:02.549123Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-30T21:36:02.939474Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-30T21:36:02.937554Z&quot;}}" data-execution_count="2">
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1"></a>filename <span class="op">=</span> <span class="st">"ashalim_2024.csv"</span></span>
+<span id="cb2-2"><a href="#cb2-2"></a></span>
+<span id="cb2-3"><a href="#cb2-3"></a>df <span class="op">=</span> pd.read_csv(filename, na_values<span class="op">=</span>[<span class="st">'-'</span>])</span>
+<span id="cb2-4"><a href="#cb2-4"></a></span>
+<span id="cb2-5"><a href="#cb2-5"></a><span class="co"># the IMS column that holds the time starts with "Date &amp; Time"</span></span>
+<span id="cb2-6"><a href="#cb2-6"></a>time_column <span class="op">=</span> [c <span class="cf">for</span> c <span class="kw">in</span> df.columns <span class="cf">if</span> c.startswith(<span class="st">'Date &amp; Time'</span>)][<span class="dv">0</span>]</span>
+<span id="cb2-7"><a href="#cb2-7"></a>df[<span class="st">'date'</span>] <span class="op">=</span> pd.to_datetime(df[time_column], dayfirst<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb2-8"><a href="#cb2-8"></a>df <span class="op">=</span> df.set_index(<span class="st">'date'</span>)</span>
+<span id="cb2-9"><a href="#cb2-9"></a>df <span class="op">=</span> df.loc[<span class="st">'2024'</span>]   <span class="co"># the file ends with a single record on 1 January 2025</span></span>
+<span id="cb2-10"><a href="#cb2-10"></a></span>
+<span id="cb2-11"><a href="#cb2-11"></a><span class="co"># shorter names for the columns we will use</span></span>
+<span id="cb2-12"><a href="#cb2-12"></a>df <span class="op">=</span> df.rename(columns<span class="op">=</span>{<span class="st">'Temperature (°C)'</span>: <span class="st">'temperature'</span>,</span>
+<span id="cb2-13"><a href="#cb2-13"></a>                        <span class="st">'Rainfall (mm)'</span>: <span class="st">'rain'</span>,</span>
+<span id="cb2-14"><a href="#cb2-14"></a>                        <span class="st">'Relative humidity (%)'</span>: <span class="st">'humidity'</span>,</span>
+<span id="cb2-15"><a href="#cb2-15"></a>                        <span class="st">'Global radiation (W/m^2)'</span>: <span class="st">'radiation'</span>})</span>
+<span id="cb2-16"><a href="#cb2-16"></a>df.head()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="2">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">Station</th>
+<th data-quarto-table-cell-role="th">Date &amp; Time (Winter)</th>
+<th data-quarto-table-cell-role="th">radiation</th>
+<th data-quarto-table-cell-role="th">humidity</th>
+<th data-quarto-table-cell-role="th">temperature</th>
+<th data-quarto-table-cell-role="th">rain</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">date</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">2024-01-01 00:00:00</td>
+<td>Ashalim</td>
+<td>01/01/2024 00:00</td>
+<td>0.0</td>
+<td>95.0</td>
+<td>8.8</td>
+<td>0.0</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">2024-01-01 00:10:00</td>
+<td>Ashalim</td>
+<td>01/01/2024 00:10</td>
+<td>0.0</td>
+<td>95.0</td>
+<td>8.4</td>
+<td>0.0</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">2024-01-01 00:20:00</td>
+<td>Ashalim</td>
+<td>01/01/2024 00:20</td>
+<td>0.0</td>
+<td>95.0</td>
+<td>8.3</td>
+<td>0.0</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">2024-01-01 00:30:00</td>
+<td>Ashalim</td>
+<td>01/01/2024 00:30</td>
+<td>0.0</td>
+<td>95.0</td>
+<td>7.9</td>
+<td>0.0</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">2024-01-01 00:40:00</td>
+<td>Ashalim</td>
+<td>01/01/2024 00:40</td>
+<td>0.0</td>
+<td>94.0</td>
+<td>7.6</td>
+<td>0.0</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Hourly and 10-minute versions of the data, with the gaps filled:</p>
+<div id="lags-05" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-30T21:36:02.950848Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-30T21:36:02.950466Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-30T21:36:02.995200Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-30T21:36:02.991747Z&quot;}}" data-execution_count="3">
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1"></a>columns <span class="op">=</span> [<span class="st">'radiation'</span>, <span class="st">'temperature'</span>, <span class="st">'humidity'</span>]</span>
+<span id="cb3-2"><a href="#cb3-2"></a>ten_min_raw <span class="op">=</span> df[columns].resample(<span class="st">'10min'</span>).mean()</span>
+<span id="cb3-3"><a href="#cb3-3"></a>hourly_raw <span class="op">=</span> df[columns].resample(<span class="st">'h'</span>).mean()</span>
+<span id="cb3-4"><a href="#cb3-4"></a></span>
+<span id="cb3-5"><a href="#cb3-5"></a>missing <span class="op">=</span> hourly_raw.isna().<span class="bu">any</span>(axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb3-6"><a href="#cb3-6"></a>gap_lengths <span class="op">=</span> missing.groupby((<span class="op">~</span>missing).cumsum()).<span class="bu">sum</span>()   <span class="co"># length of each run of missing hours</span></span>
+<span id="cb3-7"><a href="#cb3-7"></a><span class="bu">print</span>(<span class="st">"missing hours in the year:"</span>, missing.<span class="bu">sum</span>())</span>
+<span id="cb3-8"><a href="#cb3-8"></a><span class="bu">print</span>(<span class="st">"longest gap (hours):"</span>, gap_lengths.<span class="bu">max</span>())</span>
+<span id="cb3-9"><a href="#cb3-9"></a><span class="bu">print</span>(<span class="st">"missing hours per month:"</span>)</span>
+<span id="cb3-10"><a href="#cb3-10"></a><span class="bu">print</span>(missing.groupby(missing.index.month).<span class="bu">sum</span>().to_string())</span>
+<span id="cb3-11"><a href="#cb3-11"></a></span>
+<span id="cb3-12"><a href="#cb3-12"></a>hourly <span class="op">=</span> hourly_raw.interpolate()     <span class="co"># fill the gaps</span></span>
+<span id="cb3-13"><a href="#cb3-13"></a>ten_min <span class="op">=</span> ten_min_raw.interpolate()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>missing hours in the year: 46
+longest gap (hours): 37
+missing hours per month:
+date
+1     37
+2      0
+3      0
+4      0
+5      1
+6      0
+7      7
+8      0
+9      0
+10     1
+11     0
+12     0</code></pre>
+</div>
+</div>
+<p>The only long gap is the 37 hours at the end of January, so I avoided January in parts 1-4 and 6. In part 5, which uses the whole year, I’ll have to remember it.</p>
+<p>All times are winter time (UTC+2), as in the IMS file.</p>
+</section>
+<section id="functions-from-the-lectures" class="level2" data-number="81.2">
+<h2 data-number="81.2" class="anchored" data-anchor-id="functions-from-the-lectures"><span class="header-section-number">81.2</span> Functions from the lectures</h2>
+<div id="lags-08" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-30T21:36:02.999515Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-30T21:36:02.999154Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-30T21:36:03.006437Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-30T21:36:03.004301Z&quot;}}" data-execution_count="4">
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1"></a><span class="kw">def</span> standardize(s):</span>
+<span id="cb5-2"><a href="#cb5-2"></a>    <span class="cf">return</span> (s <span class="op">-</span> s.mean()) <span class="op">/</span> s.std(ddof<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb5-3"><a href="#cb5-3"></a></span>
+<span id="cb5-4"><a href="#cb5-4"></a><span class="kw">def</span> ccf(x, y):</span>
+<span id="cb5-5"><a href="#cb5-5"></a>    <span class="co">"""</span></span>
+<span id="cb5-6"><a href="#cb5-6"></a><span class="co">    cross-correlation of standardized x and y:</span></span>
+<span id="cb5-7"><a href="#cb5-7"></a><span class="co">    rho(tau) = (1/N) sum_t x[t] y[t+tau], so a peak at tau &gt; 0 means that y lags behind x.</span></span>
+<span id="cb5-8"><a href="#cb5-8"></a><span class="co">    """</span></span>
+<span id="cb5-9"><a href="#cb5-9"></a>    x, y <span class="op">=</span> standardize(np.asarray(x, dtype<span class="op">=</span><span class="bu">float</span>)), standardize(np.asarray(y, dtype<span class="op">=</span><span class="bu">float</span>))</span>
+<span id="cb5-10"><a href="#cb5-10"></a>    N <span class="op">=</span> <span class="bu">len</span>(x)</span>
+<span id="cb5-11"><a href="#cb5-11"></a>    lags <span class="op">=</span> signal.correlation_lags(N, N)</span>
+<span id="cb5-12"><a href="#cb5-12"></a>    cc <span class="op">=</span> signal.correlate(y, x) <span class="op">/</span> N   <span class="co"># note the order: (y, x)</span></span>
+<span id="cb5-13"><a href="#cb5-13"></a>    <span class="cf">return</span> pd.Series(cc, index<span class="op">=</span>lags)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div id="lags-09" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-30T21:36:03.014279Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-30T21:36:03.013841Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-30T21:36:03.028805Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-30T21:36:03.025413Z&quot;}}" data-execution_count="5">
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1"></a><span class="kw">def</span> local_cost(P, Q):</span>
+<span id="cb6-2"><a href="#cb6-2"></a>    <span class="co">"""C[i, j] = |P[i] - Q[j]|, shape (len(P), len(Q))"""</span></span>
+<span id="cb6-3"><a href="#cb6-3"></a>    <span class="cf">return</span> np.<span class="bu">abs</span>(np.subtract.outer(P, Q))</span>
+<span id="cb6-4"><a href="#cb6-4"></a></span>
+<span id="cb6-5"><a href="#cb6-5"></a><span class="kw">def</span> accumulated_cost(C, allowed<span class="op">=</span><span class="va">None</span>):</span>
+<span id="cb6-6"><a href="#cb6-6"></a>    <span class="co">"""</span></span>
+<span id="cb6-7"><a href="#cb6-7"></a><span class="co">    Accumulated cost matrix D, padded with an extra row and column of +infinity,</span></span>
+<span id="cb6-8"><a href="#cb6-8"></a><span class="co">    so that D[i+1, j+1] corresponds to C[i, j], and D[0, 0] = 0 is the start.</span></span>
+<span id="cb6-9"><a href="#cb6-9"></a><span class="co">    `allowed` is an optional boolean matrix (same shape as C): cells where it is</span></span>
+<span id="cb6-10"><a href="#cb6-10"></a><span class="co">    False are forbidden and get infinite cost.</span></span>
+<span id="cb6-11"><a href="#cb6-11"></a><span class="co">    """</span></span>
+<span id="cb6-12"><a href="#cb6-12"></a>    N1, N2 <span class="op">=</span> C.shape</span>
+<span id="cb6-13"><a href="#cb6-13"></a>    D <span class="op">=</span> np.full((N1 <span class="op">+</span> <span class="dv">1</span>, N2 <span class="op">+</span> <span class="dv">1</span>), np.inf)</span>
+<span id="cb6-14"><a href="#cb6-14"></a>    D[<span class="dv">0</span>, <span class="dv">0</span>] <span class="op">=</span> <span class="fl">0.0</span></span>
+<span id="cb6-15"><a href="#cb6-15"></a>    <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, N1 <span class="op">+</span> <span class="dv">1</span>):</span>
+<span id="cb6-16"><a href="#cb6-16"></a>        <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, N2 <span class="op">+</span> <span class="dv">1</span>):</span>
+<span id="cb6-17"><a href="#cb6-17"></a>            <span class="cf">if</span> allowed <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span> <span class="kw">and</span> <span class="kw">not</span> allowed[i<span class="op">-</span><span class="dv">1</span>, j<span class="op">-</span><span class="dv">1</span>]:</span>
+<span id="cb6-18"><a href="#cb6-18"></a>                <span class="cf">continue</span>  <span class="co"># forbidden cell: stays infinite</span></span>
+<span id="cb6-19"><a href="#cb6-19"></a>            D[i, j] <span class="op">=</span> C[i<span class="op">-</span><span class="dv">1</span>, j<span class="op">-</span><span class="dv">1</span>] <span class="op">+</span> <span class="bu">min</span>(D[i<span class="op">-</span><span class="dv">1</span>, j<span class="op">-</span><span class="dv">1</span>],  <span class="co"># diagonal</span></span>
+<span id="cb6-20"><a href="#cb6-20"></a>                                        D[i<span class="op">-</span><span class="dv">1</span>, j],    <span class="co"># from below</span></span>
+<span id="cb6-21"><a href="#cb6-21"></a>                                        D[i, j<span class="op">-</span><span class="dv">1</span>])    <span class="co"># from the left</span></span>
+<span id="cb6-22"><a href="#cb6-22"></a>    <span class="cf">return</span> D</span>
+<span id="cb6-23"><a href="#cb6-23"></a></span>
+<span id="cb6-24"><a href="#cb6-24"></a><span class="kw">def</span> best_path(D):</span>
+<span id="cb6-25"><a href="#cb6-25"></a>    <span class="co">"""Backtrack from the last corner to the start. Returns an array of (i, j) pairs, in order."""</span></span>
+<span id="cb6-26"><a href="#cb6-26"></a>    i, j <span class="op">=</span> D.shape[<span class="dv">0</span>] <span class="op">-</span> <span class="dv">1</span>, D.shape[<span class="dv">1</span>] <span class="op">-</span> <span class="dv">1</span></span>
+<span id="cb6-27"><a href="#cb6-27"></a>    <span class="cf">if</span> <span class="kw">not</span> np.isfinite(D[i, j]):</span>
+<span id="cb6-28"><a href="#cb6-28"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">"there is no allowed path between the two corners"</span>)</span>
+<span id="cb6-29"><a href="#cb6-29"></a>    path <span class="op">=</span> [(i<span class="op">-</span><span class="dv">1</span>, j<span class="op">-</span><span class="dv">1</span>)]</span>
+<span id="cb6-30"><a href="#cb6-30"></a>    <span class="cf">while</span> (i, j) <span class="op">!=</span> (<span class="dv">1</span>, <span class="dv">1</span>):</span>
+<span id="cb6-31"><a href="#cb6-31"></a>        candidates <span class="op">=</span> [(D[i<span class="op">-</span><span class="dv">1</span>, j<span class="op">-</span><span class="dv">1</span>], i<span class="op">-</span><span class="dv">1</span>, j<span class="op">-</span><span class="dv">1</span>),</span>
+<span id="cb6-32"><a href="#cb6-32"></a>                      (D[i<span class="op">-</span><span class="dv">1</span>, j],   i<span class="op">-</span><span class="dv">1</span>, j),</span>
+<span id="cb6-33"><a href="#cb6-33"></a>                      (D[i, j<span class="op">-</span><span class="dv">1</span>],   i,   j<span class="op">-</span><span class="dv">1</span>)]</span>
+<span id="cb6-34"><a href="#cb6-34"></a>        _, i, j <span class="op">=</span> <span class="bu">min</span>(candidates, key<span class="op">=</span><span class="kw">lambda</span> c: c[<span class="dv">0</span>])  <span class="co"># ties go to the diagonal</span></span>
+<span id="cb6-35"><a href="#cb6-35"></a>        path.append((i<span class="op">-</span><span class="dv">1</span>, j<span class="op">-</span><span class="dv">1</span>))</span>
+<span id="cb6-36"><a href="#cb6-36"></a>    <span class="cf">return</span> np.array(path[::<span class="op">-</span><span class="dv">1</span>])</span>
+<span id="cb6-37"><a href="#cb6-37"></a></span>
+<span id="cb6-38"><a href="#cb6-38"></a><span class="kw">def</span> dtw(P, Q, allowed<span class="op">=</span><span class="va">None</span>):</span>
+<span id="cb6-39"><a href="#cb6-39"></a>    C <span class="op">=</span> local_cost(P, Q)</span>
+<span id="cb6-40"><a href="#cb6-40"></a>    D <span class="op">=</span> accumulated_cost(C, allowed)</span>
+<span id="cb6-41"><a href="#cb6-41"></a>    path <span class="op">=</span> best_path(D)</span>
+<span id="cb6-42"><a href="#cb6-42"></a>    <span class="cf">return</span> C, D, path</span>
+<span id="cb6-43"><a href="#cb6-43"></a></span>
+<span id="cb6-44"><a href="#cb6-44"></a><span class="kw">def</span> band(N1, N2, min_lag, max_lag):</span>
+<span id="cb6-45"><a href="#cb6-45"></a>    <span class="co">"""Boolean matrix: True where min_lag &lt;= j - i &lt;= max_lag."""</span></span>
+<span id="cb6-46"><a href="#cb6-46"></a>    i <span class="op">=</span> np.arange(N1)[:, <span class="va">None</span>]</span>
+<span id="cb6-47"><a href="#cb6-47"></a>    j <span class="op">=</span> np.arange(N2)[<span class="va">None</span>, :]</span>
+<span id="cb6-48"><a href="#cb6-48"></a>    <span class="cf">return</span> (j <span class="op">-</span> i <span class="op">&gt;=</span> min_lag) <span class="op">&amp;</span> (j <span class="op">-</span> i <span class="op">&lt;=</span> max_lag)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+<section id="part-1-trust-but-verify" class="level2" data-number="81.3">
+<h2 data-number="81.3" class="anchored" data-anchor-id="part-1-trust-but-verify"><span class="header-section-number">81.3</span> Part 1: trust, but verify</h2>
+<p><strong>My prediction:</strong> <span class="math inline">Y</span> is <span class="math inline">X</span> delayed by 5 hours, so <span class="math inline">Y_{t+5} = X_t</span>: the two line up perfectly at <span class="math inline">\tau = +5</span>, and with our convention (<span class="math inline">Y</span> lags <span class="math inline">X</span> ⇒ positive lag), the highest peak should be at <strong>+5 h</strong>, with <span class="math inline">\rho</span> very close to 1. Not exactly 1, because the delayed copy loses its first 5 hours, so I drop 5 points, and because we divide by <span class="math inline">N</span>. Temperature repeats every day, so there should also be peaks at <span class="math inline">5 \pm 24</span> h: at <span class="math inline">-19</span> and at <span class="math inline">+29</span> h.</p>
+<div id="lags-12" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-30T21:36:03.033828Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-30T21:36:03.033500Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-30T21:36:04.037211Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-30T21:36:04.035435Z&quot;}}" data-execution_count="6">
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1"></a>temp <span class="op">=</span> hourly[<span class="st">'temperature'</span>].loc[<span class="st">'2024-07-01'</span>:<span class="st">'2024-07-07'</span>]</span>
+<span id="cb7-2"><a href="#cb7-2"></a>delayed <span class="op">=</span> temp.shift(<span class="dv">5</span>)        <span class="co"># delayed[t] = temp[t-5]: the copy is 5 hours late</span></span>
+<span id="cb7-3"><a href="#cb7-3"></a>keep <span class="op">=</span> delayed.notna()</span>
+<span id="cb7-4"><a href="#cb7-4"></a>cc <span class="op">=</span> ccf(temp[keep], delayed[keep])</span>
+<span id="cb7-5"><a href="#cb7-5"></a></span>
+<span id="cb7-6"><a href="#cb7-6"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">9</span>, <span class="dv">4</span>))</span>
+<span id="cb7-7"><a href="#cb7-7"></a>ax.plot(cc.loc[<span class="op">-</span><span class="dv">48</span>:<span class="dv">48</span>])</span>
+<span id="cb7-8"><a href="#cb7-8"></a>ax.axvline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">'gray'</span>, lw<span class="op">=</span><span class="fl">0.8</span>)</span>
+<span id="cb7-9"><a href="#cb7-9"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">'lag (hours)'</span>, ylabel<span class="op">=</span><span class="vs">r'</span><span class="dv">$</span><span class="ch">\r</span><span class="vs">ho_{XY}</span><span class="kw">(</span><span class="ch">\t</span><span class="vs">au</span><span class="kw">)</span><span class="dv">$</span><span class="vs">'</span>,</span>
+<span id="cb7-10"><a href="#cb7-10"></a>       title<span class="op">=</span><span class="st">'temperature (X) vs. a copy delayed by 5 hours (Y)'</span>)</span>
+<span id="cb7-11"><a href="#cb7-11"></a>fig.tight_layout()</span>
+<span id="cb7-12"><a href="#cb7-12"></a></span>
+<span id="cb7-13"><a href="#cb7-13"></a>top <span class="op">=</span> cc.loc[<span class="op">-</span><span class="dv">48</span>:<span class="dv">48</span>]</span>
+<span id="cb7-14"><a href="#cb7-14"></a><span class="bu">print</span>(<span class="ss">f"highest peak at lag </span><span class="sc">{</span>top<span class="sc">.</span>idxmax()<span class="sc">}</span><span class="ss"> h, rho = </span><span class="sc">{</span>top<span class="sc">.</span><span class="bu">max</span>()<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb7-15"><a href="#cb7-15"></a><span class="cf">for</span> lo, hi <span class="kw">in</span> [(<span class="op">-</span><span class="dv">30</span>, <span class="op">-</span><span class="dv">15</span>), (<span class="dv">15</span>, <span class="dv">35</span>)]:</span>
+<span id="cb7-16"><a href="#cb7-16"></a>    side <span class="op">=</span> top.loc[lo:hi]</span>
+<span id="cb7-17"><a href="#cb7-17"></a>    <span class="bu">print</span>(<span class="ss">f"  side peak between </span><span class="sc">{</span>lo<span class="sc">}</span><span class="ss"> and </span><span class="sc">{</span>hi<span class="sc">}</span><span class="ss"> h: lag </span><span class="sc">{</span>side<span class="sc">.</span>idxmax()<span class="sc">}</span><span class="ss"> h, rho = </span><span class="sc">{</span>side<span class="sc">.</span><span class="bu">max</span>()<span class="sc">:.3f}</span><span class="ss">"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>highest peak at lag 5 h, rho = 0.972
+  side peak between -30 and -15 h: lag -19 h, rho = 0.837
+  side peak between 15 and 35 h: lag 29 h, rho = 0.792</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="HW-lags-answers_files/figure-html/cell-7-output-2.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>What I found, and why:</strong> right. The highest peak is at +5 h, with <span class="math inline">\rho = 0.972</span>, and the next peaks are at <span class="math inline">-19</span> h (0.84) and <span class="math inline">+29</span> h (0.79), one day away on each side. They are lower than the main peak because the days are not identical (one day matched with the next is not a perfect match), and because the further we shift, the fewer points overlap and the more dividing by <span class="math inline">N</span> pulls the curve down. Why isn’t the main peak exactly 1? Because of dividing by <span class="math inline">N</span> too: at <span class="math inline">\tau = 5</span> only <span class="math inline">N - 5</span> pairs overlap, so even a perfect match gives about <span class="math inline">(N-5)/N = 163/168 \approx 0.97</span>. That’s exactly what I got.</p>
+<p><strong>What if…</strong> <code>signal.correlate(x, y)</code> instead of <code>signal.correlate(y, x)</code>?</p>
+<p><strong>My prediction:</strong> swapping the two arguments mirrors the cross-correlation around <span class="math inline">\tau = 0</span>, so the peak should jump to <span class="math inline">-5</span> h, and I’d conclude that the copy <em>leads</em> the original by 5 hours, which is impossible since I made the copy myself.</p>
+<div id="lags-16" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-30T21:36:04.041718Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-30T21:36:04.041307Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-30T21:36:04.487013Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-30T21:36:04.484676Z&quot;}}" data-execution_count="7">
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1"></a><span class="kw">def</span> ccf_wrong_order(x, y):</span>
+<span id="cb9-2"><a href="#cb9-2"></a>    x, y <span class="op">=</span> standardize(np.asarray(x, dtype<span class="op">=</span><span class="bu">float</span>)), standardize(np.asarray(y, dtype<span class="op">=</span><span class="bu">float</span>))</span>
+<span id="cb9-3"><a href="#cb9-3"></a>    N <span class="op">=</span> <span class="bu">len</span>(x)</span>
+<span id="cb9-4"><a href="#cb9-4"></a>    <span class="cf">return</span> pd.Series(signal.correlate(x, y) <span class="op">/</span> N, index<span class="op">=</span>signal.correlation_lags(N, N))</span>
+<span id="cb9-5"><a href="#cb9-5"></a></span>
+<span id="cb9-6"><a href="#cb9-6"></a>cc_wrong <span class="op">=</span> ccf_wrong_order(temp[keep], delayed[keep])</span>
+<span id="cb9-7"><a href="#cb9-7"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">9</span>, <span class="dv">4</span>))</span>
+<span id="cb9-8"><a href="#cb9-8"></a>ax.plot(cc.loc[<span class="op">-</span><span class="dv">48</span>:<span class="dv">48</span>], label<span class="op">=</span><span class="st">'correlate(y, x): our convention'</span>)</span>
+<span id="cb9-9"><a href="#cb9-9"></a>ax.plot(cc_wrong.loc[<span class="op">-</span><span class="dv">48</span>:<span class="dv">48</span>], <span class="st">'--'</span>, label<span class="op">=</span><span class="st">'correlate(x, y): wrong order'</span>)</span>
+<span id="cb9-10"><a href="#cb9-10"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">'lag (hours)'</span>, ylabel<span class="op">=</span><span class="vs">r'</span><span class="dv">$</span><span class="ch">\r</span><span class="vs">ho</span><span class="kw">(</span><span class="ch">\t</span><span class="vs">au</span><span class="kw">)</span><span class="dv">$</span><span class="vs">'</span>)</span>
+<span id="cb9-11"><a href="#cb9-11"></a>ax.legend(frameon<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb9-12"><a href="#cb9-12"></a>fig.tight_layout()</span>
+<span id="cb9-13"><a href="#cb9-13"></a><span class="bu">print</span>(<span class="st">"highest peak, wrong order:"</span>, cc_wrong.loc[<span class="op">-</span><span class="dv">48</span>:<span class="dv">48</span>].idxmax(), <span class="st">"h"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>highest peak, wrong order: -5 h</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="HW-lags-answers_files/figure-html/cell-8-output-2.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>What I found, and why:</strong> right, the curve is the mirror image and the peak is at <span class="math inline">-5</span> h. Nothing in the result tells you that something went wrong: both curves look equally reasonable. How I’ll remember the right order: <strong>“the one that lags goes first”</strong>: <code>correlate(y, x)</code>, where <code>y</code> is the series I expect to lag. And whenever I use a new function, I’ll run this test with a copy that I delayed myself.</p>
+</section>
+<section id="part-2-the-sun-and-the-air" class="level2" data-number="81.4">
+<h2 data-number="81.4" class="anchored" data-anchor-id="part-2-the-sun-and-the-air"><span class="header-section-number">81.4</span> Part 2: the sun and the air</h2>
+<p><strong>My prediction:</strong> the radiation is highest at solar noon (about 11:45 winter time) and the air is warmest in the afternoon, around 14 (that’s what I found in the seasonality homework), so the temperature should lag behind the radiation by about <strong>2-3 hours</strong>. The cross-correlation between <span class="math inline">-72</span> and <span class="math inline">72</span> hours should look like a wave with a period of one day: peaks at about <span class="math inline">+2</span>, <span class="math inline">+26</span>, <span class="math inline">+50</span>… and at <span class="math inline">-22</span>, <span class="math inline">-46</span>…, all of similar height, slowly decreasing away from zero.</p>
+<div id="lags-20" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-30T21:36:04.495901Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-30T21:36:04.494885Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-30T21:36:06.559381Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-30T21:36:06.556482Z&quot;}}" data-execution_count="8">
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1"></a>summer <span class="op">=</span> hourly.loc[<span class="st">'2024-07-01'</span>:<span class="st">'2024-07-14'</span>]</span>
+<span id="cb11-2"><a href="#cb11-2"></a>cc <span class="op">=</span> ccf(summer[<span class="st">'radiation'</span>], summer[<span class="st">'temperature'</span>])</span>
+<span id="cb11-3"><a href="#cb11-3"></a></span>
+<span id="cb11-4"><a href="#cb11-4"></a>search <span class="op">=</span> cc.loc[<span class="dv">0</span>:<span class="dv">12</span>]          <span class="co"># the air can't respond before the sun, and must respond within the same day</span></span>
+<span id="cb11-5"><a href="#cb11-5"></a>lag <span class="op">=</span> search.idxmax()</span>
+<span id="cb11-6"><a href="#cb11-6"></a>shifted <span class="op">=</span> summer[<span class="st">'temperature'</span>].shift(<span class="op">-</span>lag)   <span class="co"># move the temperature lag hours earlier</span></span>
+<span id="cb11-7"><a href="#cb11-7"></a></span>
+<span id="cb11-8"><a href="#cb11-8"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">2</span>, <span class="dv">1</span>, figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">8</span>))</span>
+<span id="cb11-9"><a href="#cb11-9"></a>axes[<span class="dv">0</span>].plot(cc.loc[<span class="op">-</span><span class="dv">72</span>:<span class="dv">72</span>])</span>
+<span id="cb11-10"><a href="#cb11-10"></a>axes[<span class="dv">0</span>].axvspan(<span class="dv">0</span>, <span class="dv">12</span>, color<span class="op">=</span><span class="st">'tab:green'</span>, alpha<span class="op">=</span><span class="fl">0.15</span>, label<span class="op">=</span><span class="st">'search range, 0 to 12 h'</span>)</span>
+<span id="cb11-11"><a href="#cb11-11"></a>axes[<span class="dv">0</span>].plot(lag, cc.loc[lag], <span class="st">'o'</span>, color<span class="op">=</span><span class="st">'black'</span>, ms<span class="op">=</span><span class="dv">8</span>, label<span class="op">=</span><span class="ss">f'lag = </span><span class="sc">{</span>lag<span class="sc">}</span><span class="ss"> h'</span>)</span>
+<span id="cb11-12"><a href="#cb11-12"></a>axes[<span class="dv">0</span>].<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">'lag (hours)'</span>, ylabel<span class="op">=</span><span class="vs">r'</span><span class="dv">$</span><span class="ch">\r</span><span class="vs">ho_{XY}</span><span class="kw">(</span><span class="ch">\t</span><span class="vs">au</span><span class="kw">)</span><span class="dv">$</span><span class="vs">'</span>, title<span class="op">=</span><span class="st">'radiation (X) vs. temperature (Y), 1-14 July'</span>)</span>
+<span id="cb11-13"><a href="#cb11-13"></a>axes[<span class="dv">0</span>].legend(frameon<span class="op">=</span><span class="va">False</span>, loc<span class="op">=</span><span class="st">'lower left'</span>)</span>
+<span id="cb11-14"><a href="#cb11-14"></a></span>
+<span id="cb11-15"><a href="#cb11-15"></a>three <span class="op">=</span> <span class="bu">slice</span>(<span class="st">'2024-07-01'</span>, <span class="st">'2024-07-03'</span>)</span>
+<span id="cb11-16"><a href="#cb11-16"></a>z <span class="op">=</span> standardize(summer)</span>
+<span id="cb11-17"><a href="#cb11-17"></a>axes[<span class="dv">1</span>].plot(z[<span class="st">'radiation'</span>].loc[three], color<span class="op">=</span><span class="st">'tab:orange'</span>, label<span class="op">=</span><span class="st">'radiation'</span>)</span>
+<span id="cb11-18"><a href="#cb11-18"></a>axes[<span class="dv">1</span>].plot(z[<span class="st">'temperature'</span>].loc[three], color<span class="op">=</span><span class="st">'tab:red'</span>, alpha<span class="op">=</span><span class="fl">0.4</span>, label<span class="op">=</span><span class="st">'temperature'</span>)</span>
+<span id="cb11-19"><a href="#cb11-19"></a>axes[<span class="dv">1</span>].plot(standardize(shifted).loc[three], color<span class="op">=</span><span class="st">'tab:red'</span>, label<span class="op">=</span><span class="ss">f'temperature, shifted back </span><span class="sc">{</span>lag<span class="sc">}</span><span class="ss"> h'</span>)</span>
+<span id="cb11-20"><a href="#cb11-20"></a>axes[<span class="dv">1</span>].<span class="bu">set</span>(ylabel<span class="op">=</span><span class="st">'standardized'</span>, title<span class="op">=</span><span class="st">'1-3 July'</span>)</span>
+<span id="cb11-21"><a href="#cb11-21"></a>axes[<span class="dv">1</span>].xaxis.set_major_formatter(mdates.DateFormatter(<span class="st">'</span><span class="sc">%d</span><span class="st"> %b</span><span class="ch">\n</span><span class="st">%H:%M'</span>))</span>
+<span id="cb11-22"><a href="#cb11-22"></a>axes[<span class="dv">1</span>].legend(frameon<span class="op">=</span><span class="va">False</span>, loc<span class="op">=</span><span class="st">'upper left'</span>, bbox_to_anchor<span class="op">=</span>(<span class="dv">1</span>, <span class="dv">1</span>))</span>
+<span id="cb11-23"><a href="#cb11-23"></a>fig.tight_layout()</span>
+<span id="cb11-24"><a href="#cb11-24"></a></span>
+<span id="cb11-25"><a href="#cb11-25"></a><span class="bu">print</span>(<span class="ss">f"lag = </span><span class="sc">{</span>lag<span class="sc">}</span><span class="ss"> h, rho = </span><span class="sc">{</span>cc<span class="sc">.</span>loc[lag]<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb11-26"><a href="#cb11-26"></a><span class="cf">for</span> lo, hi <span class="kw">in</span> [(<span class="op">-</span><span class="dv">30</span>, <span class="op">-</span><span class="dv">15</span>), (<span class="dv">15</span>, <span class="dv">35</span>)]:</span>
+<span id="cb11-27"><a href="#cb11-27"></a>    side <span class="op">=</span> cc.loc[lo:hi]</span>
+<span id="cb11-28"><a href="#cb11-28"></a>    <span class="bu">print</span>(<span class="ss">f"  neighboring peak between </span><span class="sc">{</span>lo<span class="sc">}</span><span class="ss"> and </span><span class="sc">{</span>hi<span class="sc">}</span><span class="ss"> h: lag </span><span class="sc">{</span>side<span class="sc">.</span>idxmax()<span class="sc">}</span><span class="ss"> h, rho = </span><span class="sc">{</span>side<span class="sc">.</span><span class="bu">max</span>()<span class="sc">:.3f}</span><span class="ss">"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>lag = 2 h, rho = 0.875
+  neighboring peak between -30 and -15 h: lag -22 h, rho = 0.833
+  neighboring peak between 15 and 35 h: lag 26 h, rho = 0.820</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="HW-lags-answers_files/figure-html/cell-9-output-2.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>What I found, and why:</strong> right, the lag is <strong>2 hours</strong> (<span class="math inline">\rho = 0.875</span>). The cross-correlation has a peak every 24 hours because both series repeat every day: shifting the temperature by 2 hours, by <span class="math inline">2 - 24 = -22</span> hours or by <span class="math inline">2 + 24 = 26</span> hours lines them up almost equally well (0.875, 0.833 and 0.820). The data alone can’t choose. My arguments:</p>
+<ul>
+<li>the sun heats the air, not the other way around, so the temperature can’t respond <em>before</em> the sun: the lag must be positive;</li>
+<li>the response to today’s sun must happen today: the lag must be shorter than a day, and in fact shorter than the time between sunrise and sunset, so I used 0 to 12 hours.</li>
+</ul>
+<p>Within this range there is only one peak, at 2 h. After shifting the temperature back by 2 hours, its daily rise lines up with the rise of the radiation. The shapes don’t match perfectly, though: the temperature curve is smoother and wider than the radiation, which is zero all night, while the air keeps cooling slowly through the night.</p>
+<p><strong>What if…</strong> temperature against radiation: a hysteresis loop?</p>
+<p><strong>My prediction:</strong> because the air lags the sun, for the same radiation the air is cooler in the morning (it hasn’t warmed up yet) than in the afternoon. So I expect a loop: the lower branch in the morning, the upper branch in the afternoon, which means the loop turns counter-clockwise (right along the bottom, left along the top). After shifting by 2 hours, I expect it to close almost into a line, except at night, where the radiation is zero but the temperature keeps falling: that part will be a vertical line at radiation = 0.</p>
+<div id="lags-24" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-30T21:36:06.565411Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-30T21:36:06.565057Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-30T21:36:07.238441Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-30T21:36:07.236134Z&quot;}}" data-execution_count="9">
+<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1"></a>days <span class="op">=</span> summer.loc[<span class="st">'2024-07-01'</span>:<span class="st">'2024-07-03'</span>]</span>
+<span id="cb13-2"><a href="#cb13-2"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">11</span>, <span class="fl">4.5</span>), sharey<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb13-3"><a href="#cb13-3"></a><span class="cf">for</span> ax, y, title <span class="kw">in</span> [(axes[<span class="dv">0</span>], days[<span class="st">'temperature'</span>], <span class="st">'as measured'</span>),</span>
+<span id="cb13-4"><a href="#cb13-4"></a>                     (axes[<span class="dv">1</span>], shifted.loc[<span class="st">'2024-07-01'</span>:<span class="st">'2024-07-03'</span>], <span class="ss">f'temperature shifted back </span><span class="sc">{</span>lag<span class="sc">}</span><span class="ss"> h'</span>)]:</span>
+<span id="cb13-5"><a href="#cb13-5"></a>    sc <span class="op">=</span> ax.scatter(days[<span class="st">'radiation'</span>], y, c<span class="op">=</span>days.index.hour, cmap<span class="op">=</span><span class="st">'twilight'</span>, s<span class="op">=</span><span class="dv">18</span>)</span>
+<span id="cb13-6"><a href="#cb13-6"></a>    ax.plot(days[<span class="st">'radiation'</span>], y, color<span class="op">=</span><span class="st">'gray'</span>, lw<span class="op">=</span><span class="fl">0.5</span>)</span>
+<span id="cb13-7"><a href="#cb13-7"></a>    ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">'radiation (W/m²)'</span>, title<span class="op">=</span>title)</span>
+<span id="cb13-8"><a href="#cb13-8"></a>axes[<span class="dv">0</span>].set_ylabel(<span class="st">'temperature (°C)'</span>)</span>
+<span id="cb13-9"><a href="#cb13-9"></a>fig.colorbar(sc, ax<span class="op">=</span>axes, label<span class="op">=</span><span class="st">'hour of the day'</span>)</span>
+<span id="cb13-10"><a href="#cb13-10"></a></span>
+<span id="cb13-11"><a href="#cb13-11"></a><span class="kw">def</span> signed_area(x, y):</span>
+<span id="cb13-12"><a href="#cb13-12"></a>    <span class="co">"""shoelace formula: &gt; 0 means the loop runs counter-clockwise"""</span></span>
+<span id="cb13-13"><a href="#cb13-13"></a>    x, y <span class="op">=</span> np.asarray(x), np.asarray(y)</span>
+<span id="cb13-14"><a href="#cb13-14"></a>    <span class="cf">return</span> <span class="fl">0.5</span> <span class="op">*</span> np.<span class="bu">sum</span>(x[:<span class="op">-</span><span class="dv">1</span>] <span class="op">*</span> y[<span class="dv">1</span>:] <span class="op">-</span> x[<span class="dv">1</span>:] <span class="op">*</span> y[:<span class="op">-</span><span class="dv">1</span>])</span>
+<span id="cb13-15"><a href="#cb13-15"></a><span class="bu">print</span>(<span class="ss">f"signed area of the loop, 1 July: </span><span class="sc">{</span>signed_area(standardize(days[<span class="st">'radiation'</span>].loc[<span class="st">'2024-07-01'</span>]), standardize(days[<span class="st">'temperature'</span>].loc[<span class="st">'2024-07-01'</span>]))<span class="sc">:+.1f}</span><span class="ss">"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>signed area of the loop, 1 July: +3.8</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="HW-lags-answers_files/figure-html/cell-10-output-2.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>What I found, and why:</strong> right. Each day draws a counter-clockwise loop (the signed area is positive), which is the signature of the temperature lagging the radiation. After the shift, the daytime part of the loop is much thinner, almost a line, but it doesn’t fully collapse. The night is a vertical segment at zero radiation: the radiation can’t tell us anything about the night, when the temperature is set by the slow cooling of the ground, not by the sun. And the relationship isn’t a straight line even during the day, because the temperature doesn’t respond to the radiation itself but to the accumulated heat (a lag can make a loop thinner, but it can’t turn a curve into a straight line).</p>
+</section>
+<section id="part-3-peak-or-trough" class="level2" data-number="81.5">
+<h2 data-number="81.5" class="anchored" data-anchor-id="part-3-peak-or-trough"><span class="header-section-number">81.5</span> Part 3: peak or trough?</h2>
+<p><strong>My prediction:</strong> when the sun is strong, the air warms up, and warm air can hold much more water vapor. The amount of vapor doesn’t change much in a few hours, so the <em>relative</em> humidity goes <strong>down</strong> when the air warms. So <span class="math inline">\rho_{XY}(\tau)</span> should have a deep <strong>trough</strong>, not a peak, and the lag is where the trough is. Since the humidity follows the temperature, I expect the same lag as in part 2, about 2 hours.</p>
+<div id="lags-28" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-30T21:36:07.248078Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-30T21:36:07.247305Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-30T21:36:07.778867Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-30T21:36:07.775714Z&quot;}}" data-execution_count="10">
+<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1"></a>cc <span class="op">=</span> ccf(summer[<span class="st">'radiation'</span>], summer[<span class="st">'humidity'</span>])</span>
+<span id="cb15-2"><a href="#cb15-2"></a>lag_rh <span class="op">=</span> cc.loc[<span class="dv">0</span>:<span class="dv">12</span>].idxmin()    <span class="co"># a trough: the deepest point</span></span>
+<span id="cb15-3"><a href="#cb15-3"></a></span>
+<span id="cb15-4"><a href="#cb15-4"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">4</span>))</span>
+<span id="cb15-5"><a href="#cb15-5"></a>ax.plot(cc.loc[<span class="op">-</span><span class="dv">72</span>:<span class="dv">72</span>])</span>
+<span id="cb15-6"><a href="#cb15-6"></a>ax.axvspan(<span class="dv">0</span>, <span class="dv">12</span>, color<span class="op">=</span><span class="st">'tab:green'</span>, alpha<span class="op">=</span><span class="fl">0.15</span>, label<span class="op">=</span><span class="st">'search range, 0 to 12 h'</span>)</span>
+<span id="cb15-7"><a href="#cb15-7"></a>ax.plot(lag_rh, cc.loc[lag_rh], <span class="st">'o'</span>, color<span class="op">=</span><span class="st">'black'</span>, ms<span class="op">=</span><span class="dv">8</span>, label<span class="op">=</span><span class="ss">f'deepest trough: </span><span class="sc">{</span>lag_rh<span class="sc">}</span><span class="ss"> h'</span>)</span>
+<span id="cb15-8"><a href="#cb15-8"></a>ax.axhline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">'gray'</span>, lw<span class="op">=</span><span class="fl">0.8</span>)</span>
+<span id="cb15-9"><a href="#cb15-9"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">'lag (hours)'</span>, ylabel<span class="op">=</span><span class="vs">r'</span><span class="dv">$</span><span class="ch">\r</span><span class="vs">ho_{XY}</span><span class="kw">(</span><span class="ch">\t</span><span class="vs">au</span><span class="kw">)</span><span class="dv">$</span><span class="vs">'</span>, title<span class="op">=</span><span class="st">'radiation (X) vs. relative humidity (Y), 1-14 July'</span>)</span>
+<span id="cb15-10"><a href="#cb15-10"></a>ax.legend(frameon<span class="op">=</span><span class="va">False</span>, loc<span class="op">=</span><span class="st">'lower left'</span>)</span>
+<span id="cb15-11"><a href="#cb15-11"></a>fig.tight_layout()</span>
+<span id="cb15-12"><a href="#cb15-12"></a><span class="bu">print</span>(<span class="ss">f"deepest trough at </span><span class="sc">{</span>lag_rh<span class="sc">}</span><span class="ss"> h, rho = </span><span class="sc">{</span>cc<span class="sc">.</span>loc[lag_rh]<span class="sc">:.3f}</span><span class="ss">"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>deepest trough at 2 h, rho = -0.802</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="HW-lags-answers_files/figure-html/cell-11-output-2.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>What I found, and why:</strong> right about the sign and the lag: the deepest trough is at <strong>+2 h</strong> (<span class="math inline">\rho = -0.80</span>), the same lag as the temperature. That makes sense: relative humidity is mostly set by the temperature (the amount of vapor changes slowly), so it inherits the temperature’s lag, with the opposite sign.</p>
+<p><strong>What if…</strong> the highest point, and the largest <span class="math inline">|\rho|</span>, between <span class="math inline">-24</span> and <span class="math inline">24</span> hours?</p>
+<p><strong>My prediction:</strong> the cross-correlation is periodic, so a trough at <span class="math inline">+2</span> h comes with peaks half a day away, at about <span class="math inline">2 - 12 = -10</span> h and <span class="math inline">2 + 12 = 14</span> h. The highest point will be one of those. The largest <span class="math inline">|\rho|</span> will probably be the trough, at <span class="math inline">+2</span> h, but if the series were a perfect sine wave, a peak would be just as large.</p>
+<div id="lags-32" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-30T21:36:07.782396Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-30T21:36:07.782080Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-30T21:36:07.789771Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-30T21:36:07.787473Z&quot;}}" data-execution_count="11">
+<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1"></a>wide <span class="op">=</span> cc.loc[<span class="op">-</span><span class="dv">24</span>:<span class="dv">24</span>]</span>
+<span id="cb17-2"><a href="#cb17-2"></a><span class="bu">print</span>(<span class="ss">f"highest point between -24 and 24 h: lag </span><span class="sc">{</span>wide<span class="sc">.</span>idxmax()<span class="sc">}</span><span class="ss"> h, rho = </span><span class="sc">{</span>wide<span class="sc">.</span><span class="bu">max</span>()<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb17-3"><a href="#cb17-3"></a><span class="bu">print</span>(<span class="ss">f"largest |rho| between -24 and 24 h: lag </span><span class="sc">{</span>wide<span class="sc">.</span><span class="bu">abs</span>()<span class="sc">.</span>idxmax()<span class="sc">}</span><span class="ss"> h, rho = </span><span class="sc">{</span>wide<span class="sc">.</span>loc[wide.<span class="bu">abs</span>().idxmax()]<span class="sc">:.3f}</span><span class="ss">"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>highest point between -24 and 24 h: lag -10 h, rho = 0.762
+largest |rho| between -24 and 24 h: lag 2 h, rho = -0.802</code></pre>
+</div>
+</div>
+<p><strong>What I found, and why:</strong> the highest point is at <strong><span class="math inline">-10</span> h</strong> (<span class="math inline">\rho = +0.76</span>), and the largest <span class="math inline">|\rho|</span> is the trough at <span class="math inline">+2</span> h (<span class="math inline">-0.80</span>).</p>
+<ul>
+<li><span class="math inline">-10</span> h, positive <span class="math inline">\rho</span>, would mean: “the humidity goes up 10 hours <em>before</em> the sun goes up”. The relative humidity is indeed highest just before sunrise, but not <em>because</em> of the sunrise that comes 10 hours later: this statement is physically impossible (an effect before its cause), it’s just the daily cycle seen from the other side.</li>
+<li><span class="math inline">+2</span> h, negative <span class="math inline">\rho</span>, means: “the humidity goes down 2 hours after the sun goes up”. This is the physical one.</li>
+</ul>
+<p>The largest <span class="math inline">|\rho|</span> happened to give the right answer, but only by a small margin (0.80 against 0.76). With a slightly different week, the peak could win, and <span class="math inline">|\rho|</span> would give the wrong answer with total confidence. The sign has to be decided from the physics, <em>before</em> looking at the curve.</p>
+</section>
+<section id="part-4-the-weather-not-the-daily-cycle" class="level2" data-number="81.6">
+<h2 data-number="81.6" class="anchored" data-anchor-id="part-4-the-weather-not-the-daily-cycle"><span class="header-section-number">81.6</span> Part 4: the weather, not the daily cycle</h2>
+<p><strong>My prediction:</strong> after removing the typical day, what’s left is the weather: a cloudy hour has a negative radiation anomaly, and the air should be cooler than usual a bit later. I expect the peak to be at about the same lag (1-2 hours), but much lower than in part 2, maybe 0.5, because many other things change the temperature (wind, air masses arriving from elsewhere). And I expect a wide peak, because a cloudy period usually lasts many hours, or even days.</p>
+<div id="lags-36" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-30T21:36:07.798033Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-30T21:36:07.797090Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-30T21:36:08.879280Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-30T21:36:08.875650Z&quot;}}" data-execution_count="12">
+<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1"></a>month <span class="op">=</span> hourly.loc[<span class="st">'2024-11'</span>]</span>
+<span id="cb19-2"><a href="#cb19-2"></a>anom <span class="op">=</span> month <span class="op">-</span> month.groupby(month.index.hour).transform(<span class="st">'mean'</span>)   <span class="co"># removes the typical day</span></span>
+<span id="cb19-3"><a href="#cb19-3"></a>cc_raw <span class="op">=</span> ccf(month[<span class="st">'radiation'</span>], month[<span class="st">'temperature'</span>])</span>
+<span id="cb19-4"><a href="#cb19-4"></a>cc_anom <span class="op">=</span> ccf(anom[<span class="st">'radiation'</span>], anom[<span class="st">'temperature'</span>])</span>
+<span id="cb19-5"><a href="#cb19-5"></a></span>
+<span id="cb19-6"><a href="#cb19-6"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">2</span>, <span class="dv">1</span>, figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">8</span>))</span>
+<span id="cb19-7"><a href="#cb19-7"></a>axes[<span class="dv">0</span>].plot(cc_raw.loc[<span class="op">-</span><span class="dv">24</span>:<span class="dv">48</span>], label<span class="op">=</span><span class="st">'raw series'</span>)</span>
+<span id="cb19-8"><a href="#cb19-8"></a>axes[<span class="dv">0</span>].plot(cc_anom.loc[<span class="op">-</span><span class="dv">24</span>:<span class="dv">48</span>], label<span class="op">=</span><span class="st">'anomalies (typical day removed)'</span>)</span>
+<span id="cb19-9"><a href="#cb19-9"></a>axes[<span class="dv">0</span>].axvline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">'gray'</span>, lw<span class="op">=</span><span class="fl">0.8</span>)</span>
+<span id="cb19-10"><a href="#cb19-10"></a>axes[<span class="dv">0</span>].<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">'lag (hours)'</span>, ylabel<span class="op">=</span><span class="vs">r'</span><span class="dv">$</span><span class="ch">\r</span><span class="vs">ho_{XY}</span><span class="kw">(</span><span class="ch">\t</span><span class="vs">au</span><span class="kw">)</span><span class="dv">$</span><span class="vs">'</span>, title<span class="op">=</span><span class="st">'radiation (X) vs. temperature (Y), November 2024'</span>)</span>
+<span id="cb19-11"><a href="#cb19-11"></a>axes[<span class="dv">0</span>].legend(frameon<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb19-12"><a href="#cb19-12"></a>axes[<span class="dv">1</span>].plot(anom[<span class="st">'radiation'</span>] <span class="op">/</span> anom[<span class="st">'radiation'</span>].std(), lw<span class="op">=</span><span class="fl">0.8</span>, label<span class="op">=</span><span class="st">'radiation anomaly'</span>)</span>
+<span id="cb19-13"><a href="#cb19-13"></a>axes[<span class="dv">1</span>].plot(anom[<span class="st">'temperature'</span>] <span class="op">/</span> anom[<span class="st">'temperature'</span>].std(), lw<span class="op">=</span><span class="fl">0.8</span>, label<span class="op">=</span><span class="st">'temperature anomaly'</span>)</span>
+<span id="cb19-14"><a href="#cb19-14"></a>axes[<span class="dv">1</span>].<span class="bu">set</span>(ylabel<span class="op">=</span><span class="st">'standardized anomaly'</span>, title<span class="op">=</span><span class="st">'the anomalies'</span>)</span>
+<span id="cb19-15"><a href="#cb19-15"></a>axes[<span class="dv">1</span>].xaxis.set_major_formatter(mdates.DateFormatter(<span class="st">'</span><span class="sc">%d</span><span class="st"> %b'</span>))</span>
+<span id="cb19-16"><a href="#cb19-16"></a>axes[<span class="dv">1</span>].legend(frameon<span class="op">=</span><span class="va">False</span>, loc<span class="op">=</span><span class="st">'lower left'</span>)</span>
+<span id="cb19-17"><a href="#cb19-17"></a>fig.tight_layout()</span>
+<span id="cb19-18"><a href="#cb19-18"></a></span>
+<span id="cb19-19"><a href="#cb19-19"></a><span class="bu">print</span>(<span class="ss">f"raw:       peak at </span><span class="sc">{</span>cc_raw<span class="sc">.</span>loc[<span class="dv">0</span>:<span class="dv">12</span>]<span class="sc">.</span>idxmax()<span class="sc">}</span><span class="ss"> h, rho = </span><span class="sc">{</span>cc_raw<span class="sc">.</span>loc[<span class="dv">0</span>:<span class="dv">12</span>]<span class="sc">.</span><span class="bu">max</span>()<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb19-20"><a href="#cb19-20"></a><span class="bu">print</span>(<span class="ss">f"anomalies: peak at </span><span class="sc">{</span>cc_anom<span class="sc">.</span>loc[<span class="dv">0</span>:<span class="dv">12</span>]<span class="sc">.</span>idxmax()<span class="sc">}</span><span class="ss"> h, rho = </span><span class="sc">{</span>cc_anom<span class="sc">.</span>loc[<span class="dv">0</span>:<span class="dv">12</span>]<span class="sc">.</span><span class="bu">max</span>()<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb19-21"><a href="#cb19-21"></a>half <span class="op">=</span> cc_anom.loc[<span class="op">-</span><span class="dv">24</span>:<span class="dv">48</span>]</span>
+<span id="cb19-22"><a href="#cb19-22"></a>above <span class="op">=</span> half[half <span class="op">&gt;</span> cc_anom.<span class="bu">max</span>() <span class="op">/</span> <span class="dv">2</span>].index</span>
+<span id="cb19-23"><a href="#cb19-23"></a><span class="bu">print</span>(<span class="ss">f"anomalies: rho stays above half of its peak from </span><span class="sc">{</span>above<span class="sc">.</span><span class="bu">min</span>()<span class="sc">}</span><span class="ss"> to </span><span class="sc">{</span>above<span class="sc">.</span><span class="bu">max</span>()<span class="sc">}</span><span class="ss"> h"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>raw:       peak at 2 h, rho = 0.795
+anomalies: peak at 1 h, rho = 0.535
+anomalies: rho stays above half of its peak from -23 to 48 h</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="HW-lags-answers_files/figure-html/cell-13-output-2.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>What I found, and why:</strong> the anomalies peak at <strong>1 h</strong>, with <span class="math inline">\rho = 0.54</span>, against 2 h and 0.80 for the raw series of the same month. The peak is much lower because the daily cycle, which made the two series look alike, is gone. What’s left is the weather, and the temperature anomalies are only partly driven by the local radiation: a cold air mass arriving from the north makes the air cold on a sunny day.</p>
+<p>The peak is also extremely wide: <span class="math inline">\rho</span> stays above half of its maximum from <span class="math inline">-23</span> to <span class="math inline">+48</span> hours, so the “peak” is really a hill several days wide. The reason is the memory of the weather: a cloudy period lasts a day or two, and a cool air mass stays for days, so the radiation anomaly of now looks like the temperature anomalies of many hours before and after. This is pitfall 2 from the lecture (the wide peak), in real data.</p>
+<p><strong>What if…</strong> prewhitening, or <code>.diff()</code>?</p>
+<p><strong>My prediction:</strong> prewhitening removes the memory of the radiation anomalies, so the wide hill should collapse into a narrow peak. I expect it at 1 hour, maybe 0, because a cloud cools the air near the ground quickly. The peak will be lower, since we remove the slow part, which was a big part of the correlation.</p>
+<div id="lags-40" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-30T21:36:08.884706Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-30T21:36:08.884384Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-30T21:36:09.934307Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-30T21:36:09.932638Z&quot;}}" data-execution_count="13">
+<div class="sourceCode cell-code" id="cb21"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1"></a><span class="im">from</span> statsmodels.tsa.ar_model <span class="im">import</span> AutoReg</span>
+<span id="cb21-2"><a href="#cb21-2"></a>x, y <span class="op">=</span> anom[<span class="st">'radiation'</span>].values, anom[<span class="st">'temperature'</span>].values</span>
+<span id="cb21-3"><a href="#cb21-3"></a>phi1, phi2 <span class="op">=</span> AutoReg(x, lags<span class="op">=</span><span class="dv">2</span>, trend<span class="op">=</span><span class="st">'n'</span>).fit().params</span>
+<span id="cb21-4"><a href="#cb21-4"></a>xw <span class="op">=</span> x[<span class="dv">2</span>:] <span class="op">-</span> phi1 <span class="op">*</span> x[<span class="dv">1</span>:<span class="op">-</span><span class="dv">1</span>] <span class="op">-</span> phi2 <span class="op">*</span> x[:<span class="op">-</span><span class="dv">2</span>]</span>
+<span id="cb21-5"><a href="#cb21-5"></a>yw <span class="op">=</span> y[<span class="dv">2</span>:] <span class="op">-</span> phi1 <span class="op">*</span> y[<span class="dv">1</span>:<span class="op">-</span><span class="dv">1</span>] <span class="op">-</span> phi2 <span class="op">*</span> y[:<span class="op">-</span><span class="dv">2</span>]</span>
+<span id="cb21-6"><a href="#cb21-6"></a>cc_white <span class="op">=</span> ccf(xw, yw)</span>
+<span id="cb21-7"><a href="#cb21-7"></a>cc_diff <span class="op">=</span> ccf(np.diff(x), np.diff(y))</span>
+<span id="cb21-8"><a href="#cb21-8"></a></span>
+<span id="cb21-9"><a href="#cb21-9"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">4</span>))</span>
+<span id="cb21-10"><a href="#cb21-10"></a>ax.plot(cc_anom.loc[<span class="op">-</span><span class="dv">24</span>:<span class="dv">48</span>], label<span class="op">=</span><span class="st">'anomalies'</span>)</span>
+<span id="cb21-11"><a href="#cb21-11"></a>ax.plot(cc_white.loc[<span class="op">-</span><span class="dv">24</span>:<span class="dv">48</span>], label<span class="op">=</span><span class="ss">f'prewhitened (AR(2): </span><span class="sc">{</span>phi1<span class="sc">:.2f}</span><span class="ss">, </span><span class="sc">{</span>phi2<span class="sc">:.2f}</span><span class="ss">)'</span>)</span>
+<span id="cb21-12"><a href="#cb21-12"></a>ax.plot(cc_diff.loc[<span class="op">-</span><span class="dv">24</span>:<span class="dv">48</span>], label<span class="op">=</span><span class="st">'differenced'</span>)</span>
+<span id="cb21-13"><a href="#cb21-13"></a>ax.axvline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">'gray'</span>, lw<span class="op">=</span><span class="fl">0.8</span>)</span>
+<span id="cb21-14"><a href="#cb21-14"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">'lag (hours)'</span>, ylabel<span class="op">=</span><span class="vs">r'</span><span class="dv">$</span><span class="ch">\r</span><span class="vs">ho_{XY}</span><span class="kw">(</span><span class="ch">\t</span><span class="vs">au</span><span class="kw">)</span><span class="dv">$</span><span class="vs">'</span>, title<span class="op">=</span><span class="st">'November anomalies: sharpening the peak'</span>)</span>
+<span id="cb21-15"><a href="#cb21-15"></a>ax.legend(frameon<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb21-16"><a href="#cb21-16"></a>fig.tight_layout()</span>
+<span id="cb21-17"><a href="#cb21-17"></a><span class="cf">for</span> name, s <span class="kw">in</span> [(<span class="st">'prewhitened'</span>, cc_white), (<span class="st">'differenced'</span>, cc_diff)]:</span>
+<span id="cb21-18"><a href="#cb21-18"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">: peak at </span><span class="sc">{</span>s<span class="sc">.</span>loc[<span class="dv">0</span>:<span class="dv">12</span>]<span class="sc">.</span>idxmax()<span class="sc">}</span><span class="ss"> h, rho = </span><span class="sc">{</span>s<span class="sc">.</span>loc[<span class="dv">0</span>:<span class="dv">12</span>]<span class="sc">.</span><span class="bu">max</span>()<span class="sc">:.3f}</span><span class="ss">"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>prewhitened: peak at 1 h, rho = 0.292
+differenced: peak at 1 h, rho = 0.295</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="HW-lags-answers_files/figure-html/cell-14-output-2.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>What I found, and why:</strong> both prewhitening and differencing give a sharp peak at <strong>1 h</strong>, with <span class="math inline">\rho \approx 0.29</span>. The response of the air to a passing cloud (about 1 hour) is faster than the response to the daily cycle (2 hours). My explanation: a cloud is a short interruption, and the ground near the surface responds to it quickly. The daily cycle is a slow, smooth wave, and the 2-hour lag also contains the time it takes for the heat stored during the morning to keep warming the air in the early afternoon. The lag is not a single property of “the air”: it depends on how fast the forcing changes. (This is the “different lag for each frequency” from the lecture’s “going further” section.)</p>
+</section>
+<section id="part-5-one-lag-per-day" class="level2" data-number="81.7">
+<h2 data-number="81.7" class="anchored" data-anchor-id="part-5-one-lag-per-day"><span class="header-section-number">81.7</span> Part 5: one lag per day</h2>
+<p><strong>My prediction:</strong> in summer the days are long and the sun is strong, so the ground stores more heat in the morning, and the air should keep warming longer after noon: a longer lag in summer, maybe 2.5-3 hours, against 1.5-2 hours in winter. From one day to the next, I expect jumps of 10-20 minutes, and big jumps on cloudy days.</p>
+<div id="lags-44" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-30T21:36:09.939122Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-30T21:36:09.938678Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-30T21:36:12.780097Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-30T21:36:12.777570Z&quot;}}" data-execution_count="14">
+<div class="sourceCode cell-code" id="cb23"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1"></a>sun <span class="op">=</span> ten_min[<span class="st">'radiation'</span>].values</span>
+<span id="cb23-2"><a href="#cb23-2"></a>air <span class="op">=</span> ten_min[<span class="st">'temperature'</span>].values</span>
+<span id="cb23-3"><a href="#cb23-3"></a>N <span class="op">=</span> <span class="dv">144</span>                          <span class="co"># one day</span></span>
+<span id="cb23-4"><a href="#cb23-4"></a>taus <span class="op">=</span> np.arange(<span class="dv">0</span>, <span class="dv">49</span>)          <span class="co"># 0 to 8 hours, in steps of 10 minutes</span></span>
+<span id="cb23-5"><a href="#cb23-5"></a>daily_lag <span class="op">=</span> []</span>
+<span id="cb23-6"><a href="#cb23-6"></a><span class="cf">for</span> start <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">0</span>, <span class="bu">len</span>(sun) <span class="op">-</span> N <span class="op">-</span> taus[<span class="op">-</span><span class="dv">1</span>], N):</span>
+<span id="cb23-7"><a href="#cb23-7"></a>    x <span class="op">=</span> sun[start:start <span class="op">+</span> N]</span>
+<span id="cb23-8"><a href="#cb23-8"></a>    r <span class="op">=</span> [np.corrcoef(x, air[start <span class="op">+</span> tau:start <span class="op">+</span> tau <span class="op">+</span> N])[<span class="dv">0</span>, <span class="dv">1</span>] <span class="cf">for</span> tau <span class="kw">in</span> taus]</span>
+<span id="cb23-9"><a href="#cb23-9"></a>    daily_lag.append(taus[np.argmax(r)] <span class="op">*</span> <span class="dv">10</span>)    <span class="co"># in minutes</span></span>
+<span id="cb23-10"><a href="#cb23-10"></a>days <span class="op">=</span> ten_min.index[<span class="dv">0</span>:<span class="bu">len</span>(daily_lag) <span class="op">*</span> N:N]</span>
+<span id="cb23-11"><a href="#cb23-11"></a>daily_lag <span class="op">=</span> pd.Series(daily_lag, index<span class="op">=</span>days)</span>
+<span id="cb23-12"><a href="#cb23-12"></a>monthly <span class="op">=</span> daily_lag.resample(<span class="st">'MS'</span>).median()</span>
+<span id="cb23-13"><a href="#cb23-13"></a></span>
+<span id="cb23-14"><a href="#cb23-14"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">4</span>))</span>
+<span id="cb23-15"><a href="#cb23-15"></a>ax.plot(daily_lag <span class="op">/</span> <span class="dv">60</span>, <span class="st">'.'</span>, ms<span class="op">=</span><span class="dv">4</span>, alpha<span class="op">=</span><span class="fl">0.6</span>, label<span class="op">=</span><span class="st">'one lag per day'</span>)</span>
+<span id="cb23-16"><a href="#cb23-16"></a>ax.step(monthly.index, monthly <span class="op">/</span> <span class="dv">60</span>, where<span class="op">=</span><span class="st">'post'</span>, color<span class="op">=</span><span class="st">'black'</span>, lw<span class="op">=</span><span class="dv">2</span>, label<span class="op">=</span><span class="st">'monthly median'</span>)</span>
+<span id="cb23-17"><a href="#cb23-17"></a>ax.<span class="bu">set</span>(ylabel<span class="op">=</span><span class="st">'lag (hours)'</span>, title<span class="op">=</span><span class="st">'Ashalim 2024: lag of the temperature behind the radiation, day by day'</span>)</span>
+<span id="cb23-18"><a href="#cb23-18"></a>ax.xaxis.set_major_formatter(mdates.DateFormatter(<span class="st">'%b'</span>))</span>
+<span id="cb23-19"><a href="#cb23-19"></a>ax.legend(frameon<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb23-20"><a href="#cb23-20"></a>fig.tight_layout()</span>
+<span id="cb23-21"><a href="#cb23-21"></a></span>
+<span id="cb23-22"><a href="#cb23-22"></a><span class="bu">print</span>(<span class="st">"monthly median lag (minutes):"</span>, monthly.astype(<span class="bu">int</span>).tolist())</span>
+<span id="cb23-23"><a href="#cb23-23"></a><span class="bu">print</span>(<span class="ss">f"median day-to-day change: </span><span class="sc">{</span>daily_lag<span class="sc">.</span>diff()<span class="sc">.</span><span class="bu">abs</span>()<span class="sc">.</span>median()<span class="sc">:.0f}</span><span class="ss"> min"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>monthly median lag (minutes): [110, 120, 120, 110, 120, 130, 140, 140, 125, 120, 110, 105]
+median day-to-day change: 20 min</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="HW-lags-answers_files/figure-html/cell-15-output-2.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<div id="lags-45" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-30T21:36:12.784984Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-30T21:36:12.784680Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-30T21:36:12.815182Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-30T21:36:12.813154Z&quot;}}" data-execution_count="15">
+<div class="sourceCode cell-code" id="cb25"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1"></a><span class="co"># the most unusual days: what was the weather like?</span></span>
+<span id="cb25-2"><a href="#cb25-2"></a>daily_weather <span class="op">=</span> pd.DataFrame({</span>
+<span id="cb25-3"><a href="#cb25-3"></a>    <span class="st">'lag (min)'</span>: daily_lag,</span>
+<span id="cb25-4"><a href="#cb25-4"></a>    <span class="st">'mean radiation (W/m2)'</span>: df[<span class="st">'radiation'</span>].resample(<span class="st">'D'</span>).mean(),</span>
+<span id="cb25-5"><a href="#cb25-5"></a>    <span class="st">'rain (mm)'</span>: df[<span class="st">'rain'</span>].resample(<span class="st">'D'</span>).<span class="bu">sum</span>(),</span>
+<span id="cb25-6"><a href="#cb25-6"></a>    <span class="st">'missing 10-min records'</span>: ten_min_raw[<span class="st">'temperature'</span>].isna().resample(<span class="st">'D'</span>).<span class="bu">sum</span>(),</span>
+<span id="cb25-7"><a href="#cb25-7"></a>}).dropna(subset<span class="op">=</span>[<span class="st">'lag (min)'</span>])</span>
+<span id="cb25-8"><a href="#cb25-8"></a>deviation <span class="op">=</span> (daily_lag <span class="op">-</span> daily_lag.rolling(<span class="dv">15</span>, center<span class="op">=</span><span class="va">True</span>, min_periods<span class="op">=</span><span class="dv">1</span>).median()).<span class="bu">abs</span>()</span>
+<span id="cb25-9"><a href="#cb25-9"></a>daily_weather.loc[deviation.nlargest(<span class="dv">8</span>).index].<span class="bu">round</span>(<span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="15">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">lag (min)</th>
+<th data-quarto-table-cell-role="th">mean radiation (W/m2)</th>
+<th data-quarto-table-cell-role="th">rain (mm)</th>
+<th data-quarto-table-cell-role="th">missing 10-min records</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">date</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">2024-01-28</td>
+<td>0.0</td>
+<td>NaN</td>
+<td>0.0</td>
+<td>144</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">2024-05-27</td>
+<td>0.0</td>
+<td>289.2</td>
+<td>0.0</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">2024-03-18</td>
+<td>10.0</td>
+<td>102.5</td>
+<td>0.7</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">2024-01-27</td>
+<td>20.0</td>
+<td>84.9</td>
+<td>3.3</td>
+<td>6</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">2024-02-27</td>
+<td>30.0</td>
+<td>151.1</td>
+<td>0.1</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">2024-03-24</td>
+<td>40.0</td>
+<td>137.9</td>
+<td>0.8</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">2024-03-02</td>
+<td>30.0</td>
+<td>240.8</td>
+<td>0.0</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">2024-11-24</td>
+<td>20.0</td>
+<td>85.1</td>
+<td>2.9</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p><strong>What I found, and why:</strong> right about the seasons, but the difference is smaller than I guessed. The monthly median goes from 105-110 minutes in winter to 140 minutes in July and August, a difference of about half an hour. From one day to the next the lag changes by about 20 minutes (the median change).</p>
+<p>The days with the most unusual lags are mostly cloudy or rainy: their mean radiation is 85-150 W/m², while the monthly median in winter and early spring is 160-260 W/m². On a cloudy day the radiation doesn’t follow a smooth curve, and the clouds, not the daily cycle, decide when the air warms. Two days deserve a comment:</p>
+<ul>
+<li><strong>28 January</strong> has a lag of 0, but that day has no data at all: it’s inside the 37-hour gap, filled with a straight line. The “lag” is meaningless. I should have removed it.</li>
+<li><strong>27 May</strong> has a lag of 0 on a clear, dry day. Looking at the data: during the night, hot, dry wind brought the temperature up from 20 to 26 °C at 2 am, the temperature peaked at 37 °C at 10:00, and around noon the sea breeze arrived: the humidity jumped from 21 to 51% and the temperature dropped by 6 °C while the sun was still high. On that day, the air temperature had almost nothing to do with the local sun.</li>
+</ul>
+<p><strong>What if…</strong> cut both series to the day, and divide by <span class="math inline">N</span>?</p>
+<p><strong>My prediction:</strong> this is the situation of the lecture’s widget: a window that contains only one cycle. At lag <span class="math inline">\tau</span>, only <span class="math inline">N - \tau</span> pairs overlap, so the curve is multiplied by the ramp <span class="math inline">1 - \tau/N</span>, which pulls the peak towards 0. With <span class="math inline">N = 144</span> (one day) and <span class="math inline">\tau \approx 12</span> (2 hours), the ramp is <span class="math inline">1 - 12/144 \approx 0.92</span> at the peak. In the lecture, the ramp shifted the peak of the ocean by about <span class="math inline">P^2/(4\pi^2 N) \approx 0.025 P</span> per cycle in the window, which for one day is about <span class="math inline">0.025 \times 24\,\mathrm{h} \approx 36</span> minutes. So I expect lags shorter by about half an hour.</p>
+<div id="lags-49" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-30T21:36:12.819241Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-30T21:36:12.818920Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-30T21:36:13.429535Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-30T21:36:13.427218Z&quot;}}" data-execution_count="16">
+<div class="sourceCode cell-code" id="cb26"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1"></a>cut_lag <span class="op">=</span> []</span>
+<span id="cb26-2"><a href="#cb26-2"></a><span class="cf">for</span> start <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">0</span>, <span class="bu">len</span>(sun) <span class="op">-</span> N <span class="op">-</span> taus[<span class="op">-</span><span class="dv">1</span>], N):</span>
+<span id="cb26-3"><a href="#cb26-3"></a>    c <span class="op">=</span> ccf(sun[start:start <span class="op">+</span> N], air[start:start <span class="op">+</span> N])   <span class="co"># both cut to the same day, divided by N</span></span>
+<span id="cb26-4"><a href="#cb26-4"></a>    cut_lag.append(c.loc[<span class="dv">0</span>:<span class="dv">48</span>].idxmax() <span class="op">*</span> <span class="dv">10</span>)</span>
+<span id="cb26-5"><a href="#cb26-5"></a>cut_lag <span class="op">=</span> pd.Series(cut_lag, index<span class="op">=</span>days)</span>
+<span id="cb26-6"><a href="#cb26-6"></a></span>
+<span id="cb26-7"><a href="#cb26-7"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">4</span>))</span>
+<span id="cb26-8"><a href="#cb26-8"></a>ax.step(monthly.index, monthly <span class="op">/</span> <span class="dv">60</span>, where<span class="op">=</span><span class="st">'post'</span>, lw<span class="op">=</span><span class="dv">2</span>, label<span class="op">=</span><span class="st">'slide Y past the window'</span>)</span>
+<span id="cb26-9"><a href="#cb26-9"></a>ax.step(monthly.index, cut_lag.resample(<span class="st">'MS'</span>).median() <span class="op">/</span> <span class="dv">60</span>, where<span class="op">=</span><span class="st">'post'</span>, lw<span class="op">=</span><span class="dv">2</span>, label<span class="op">=</span><span class="st">'cut both to the day, divide by N'</span>)</span>
+<span id="cb26-10"><a href="#cb26-10"></a>ax.<span class="bu">set</span>(ylabel<span class="op">=</span><span class="st">'monthly median lag (hours)'</span>, title<span class="op">=</span><span class="st">'two ways to get one lag per day'</span>)</span>
+<span id="cb26-11"><a href="#cb26-11"></a>ax.xaxis.set_major_formatter(mdates.DateFormatter(<span class="st">'%b'</span>))</span>
+<span id="cb26-12"><a href="#cb26-12"></a>ax.legend(frameon<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb26-13"><a href="#cb26-13"></a>fig.tight_layout()</span>
+<span id="cb26-14"><a href="#cb26-14"></a></span>
+<span id="cb26-15"><a href="#cb26-15"></a><span class="bu">print</span>(<span class="ss">f"median lag: slide </span><span class="sc">{</span>daily_lag<span class="sc">.</span>median()<span class="sc">:.0f}</span><span class="ss"> min, cut </span><span class="sc">{</span>cut_lag<span class="sc">.</span>median()<span class="sc">:.0f}</span><span class="ss"> min"</span>)</span>
+<span id="cb26-16"><a href="#cb26-16"></a><span class="bu">print</span>(<span class="ss">f"median difference (cut - slide), day by day: </span><span class="sc">{</span>(cut_lag <span class="op">-</span> daily_lag)<span class="sc">.</span>median()<span class="sc">:.0f}</span><span class="ss"> min"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>median lag: slide 120 min, cut 90 min
+median difference (cut - slide), day by day: -30 min</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="HW-lags-answers_files/figure-html/cell-17-output-2.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>What I found, and why:</strong> right: the cut-and-divide-by-<span class="math inline">N</span> lags are shorter by <strong>30 minutes</strong> (median 90 minutes against 120), about what the ramp predicts. The bias is the same in every month, so the seasonal pattern survives, but every number is wrong by half an hour, which is as large as the whole summer-winter difference. With one-week windows, the window would contain 7 cycles, and the bias would be 7 times smaller (about 5 minutes), below the 10-minute resolution of the data. The general rule: the bias is negligible when the window contains many periods, and serious when it contains one or two.</p>
+</section>
+<section id="part-6-a-lag-for-every-hour-with-dtw" class="level2" data-number="81.8">
+<h2 data-number="81.8" class="anchored" data-anchor-id="part-6-a-lag-for-every-hour-with-dtw"><span class="header-section-number">81.8</span> Part 6: a lag for every hour, with DTW</h2>
+<p><strong>My prediction:</strong> during the day, DTW should match the rise of the radiation with the rise of the temperature, and the fall with the fall, so the lag along the path should stay around 2 hours, maybe changing a bit between the morning and the afternoon. At night I expect trouble: the radiation is exactly zero (after standardizing, a flat constant), so every night point of the radiation looks the same, and DTW can match it with anything. I expect the lag to go wild at night.</p>
+<div id="lags-53" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-30T21:36:13.433805Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-30T21:36:13.433497Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-30T21:36:14.540252Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-30T21:36:14.537170Z&quot;}}" data-execution_count="17">
+<div class="sourceCode cell-code" id="cb28"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1"></a>two_days <span class="op">=</span> ten_min.loc[<span class="st">'2024-11-10'</span>:<span class="st">'2024-11-11'</span>]</span>
+<span id="cb28-2"><a href="#cb28-2"></a>P <span class="op">=</span> standardize(two_days[<span class="st">'radiation'</span>]).values</span>
+<span id="cb28-3"><a href="#cb28-3"></a>Q <span class="op">=</span> standardize(two_days[<span class="st">'temperature'</span>]).values</span>
+<span id="cb28-4"><a href="#cb28-4"></a>C, D, path <span class="op">=</span> dtw(P, Q)</span>
+<span id="cb28-5"><a href="#cb28-5"></a>lag_h <span class="op">=</span> (path[:, <span class="dv">1</span>] <span class="op">-</span> path[:, <span class="dv">0</span>]) <span class="op">/</span> <span class="dv">6</span>        <span class="co"># 6 points per hour</span></span>
+<span id="cb28-6"><a href="#cb28-6"></a>time_i <span class="op">=</span> two_days.index[path[:, <span class="dv">0</span>]]          <span class="co"># the time of the radiation point (i) on each step of the path</span></span>
+<span id="cb28-7"><a href="#cb28-7"></a></span>
+<span id="cb28-8"><a href="#cb28-8"></a>sunny <span class="op">=</span> two_days[<span class="st">'radiation'</span>] <span class="op">&gt;</span> <span class="dv">5</span>             <span class="co"># W/m2: "the sun is up"</span></span>
+<span id="cb28-9"><a href="#cb28-9"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">2</span>, <span class="dv">1</span>, figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">7</span>), sharex<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb28-10"><a href="#cb28-10"></a>axes[<span class="dv">0</span>].plot(two_days.index, P, color<span class="op">=</span><span class="st">'tab:orange'</span>, label<span class="op">=</span><span class="st">'radiation (P)'</span>)</span>
+<span id="cb28-11"><a href="#cb28-11"></a>axes[<span class="dv">0</span>].plot(two_days.index, Q, color<span class="op">=</span><span class="st">'tab:red'</span>, label<span class="op">=</span><span class="st">'temperature (Q)'</span>)</span>
+<span id="cb28-12"><a href="#cb28-12"></a>axes[<span class="dv">0</span>].<span class="bu">set</span>(ylabel<span class="op">=</span><span class="st">'standardized'</span>, title<span class="op">=</span><span class="st">'10-11 November 2024'</span>)</span>
+<span id="cb28-13"><a href="#cb28-13"></a>axes[<span class="dv">0</span>].legend(frameon<span class="op">=</span><span class="va">False</span>, loc<span class="op">=</span><span class="st">'upper left'</span>, bbox_to_anchor<span class="op">=</span>(<span class="dv">1</span>, <span class="dv">1</span>))</span>
+<span id="cb28-14"><a href="#cb28-14"></a>axes[<span class="dv">1</span>].plot(time_i, lag_h, color<span class="op">=</span><span class="st">'black'</span>)</span>
+<span id="cb28-15"><a href="#cb28-15"></a>axes[<span class="dv">1</span>].<span class="bu">set</span>(ylabel<span class="op">=</span><span class="st">'lag along the path, j - i (hours)'</span>)</span>
+<span id="cb28-16"><a href="#cb28-16"></a><span class="cf">for</span> ax <span class="kw">in</span> axes:</span>
+<span id="cb28-17"><a href="#cb28-17"></a>    ax.fill_between(two_days.index, <span class="dv">0</span>, <span class="dv">1</span>, where<span class="op">=~</span>sunny, color<span class="op">=</span><span class="st">'gray'</span>, alpha<span class="op">=</span><span class="fl">0.15</span>,</span>
+<span id="cb28-18"><a href="#cb28-18"></a>                    transform<span class="op">=</span>ax.get_xaxis_transform(), label<span class="op">=</span><span class="st">'night'</span>)</span>
+<span id="cb28-19"><a href="#cb28-19"></a>axes[<span class="dv">1</span>].xaxis.set_major_formatter(mdates.DateFormatter(<span class="st">'</span><span class="sc">%d</span><span class="st"> %b</span><span class="ch">\n</span><span class="st">%H:%M'</span>))</span>
+<span id="cb28-20"><a href="#cb28-20"></a>fig.tight_layout()</span>
+<span id="cb28-21"><a href="#cb28-21"></a></span>
+<span id="cb28-22"><a href="#cb28-22"></a>day <span class="op">=</span> sunny.reindex(time_i).values</span>
+<span id="cb28-23"><a href="#cb28-23"></a><span class="bu">print</span>(<span class="ss">f"lag along the path: median </span><span class="sc">{</span>np<span class="sc">.</span>median(lag_h)<span class="sc">:.1f}</span><span class="ss"> h, maximum </span><span class="sc">{</span>lag_h<span class="sc">.</span><span class="bu">max</span>()<span class="sc">:.1f}</span><span class="ss"> h"</span>)</span>
+<span id="cb28-24"><a href="#cb28-24"></a><span class="bu">print</span>(<span class="ss">f"median lag while the sun is up: </span><span class="sc">{</span>np<span class="sc">.</span>median(lag_h[day])<span class="sc">:.1f}</span><span class="ss"> h, at night: </span><span class="sc">{</span>np<span class="sc">.</span>median(lag_h[<span class="op">~</span>day])<span class="sc">:.1f}</span><span class="ss"> h"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>lag along the path: median 2.3 h, maximum 9.2 h
+median lag while the sun is up: 2.8 h, at night: 1.2 h</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="HW-lags-answers_files/figure-html/cell-18-output-2.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>What I found, and why:</strong> partly right. During the day, the lag stays between 1 and 4 hours, and it jumps when clouds cut the radiation (on the afternoon of 10 November). But the lag goes wild right <strong>after sunset</strong>, not in the middle of the night: on 10 November it climbs to more than 9 hours just after sunset (about 16:30). At that moment the radiation has already reached its flat night value, while the temperature is still falling, and keeps falling for hours. DTW can’t find anything in the radiation that looks like a slowly falling temperature, so it keeps matching the last afternoon values of the radiation (still a bit above the night value) with evening temperatures hours later. Then, during the night, the lag slides back down: many identical (flat) radiation points are matched with a single temperature point, until the path reaches the next sunrise.</p>
+<p>At the very end, the lag drops to <strong>0</strong>: DTW must match the last point of <span class="math inline">P</span> with the last point of <span class="math inline">Q</span>, so the path is forced to lag 0 at the end, whatever the real lag is. The same happens at the start (lag 0 at the first point).</p>
+<p><strong>What if…</strong> a causal band, lags between 0 and 6 hours?</p>
+<p><strong>My prediction:</strong> the band will cut the 9-hour lag at 6 hours, so the path will run along the edge of the band for a while after sunset. During the day nothing should change, since the lag was already inside the band.</p>
+<div id="lags-57" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-30T21:36:14.547988Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-30T21:36:14.547511Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-30T21:36:15.321709Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-30T21:36:15.319615Z&quot;}}" data-execution_count="18">
+<div class="sourceCode cell-code" id="cb30"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1"></a>allowed <span class="op">=</span> band(<span class="bu">len</span>(P), <span class="bu">len</span>(Q), <span class="dv">0</span>, <span class="dv">36</span>)        <span class="co"># 0 to 6 hours</span></span>
+<span id="cb30-2"><a href="#cb30-2"></a>C, D, path_causal <span class="op">=</span> dtw(P, Q, allowed)</span>
+<span id="cb30-3"><a href="#cb30-3"></a>lag_causal <span class="op">=</span> (path_causal[:, <span class="dv">1</span>] <span class="op">-</span> path_causal[:, <span class="dv">0</span>]) <span class="op">/</span> <span class="dv">6</span></span>
+<span id="cb30-4"><a href="#cb30-4"></a>time_c <span class="op">=</span> two_days.index[path_causal[:, <span class="dv">0</span>]]</span>
+<span id="cb30-5"><a href="#cb30-5"></a></span>
+<span id="cb30-6"><a href="#cb30-6"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">4</span>))</span>
+<span id="cb30-7"><a href="#cb30-7"></a>ax.plot(time_i, lag_h, color<span class="op">=</span><span class="st">'black'</span>, alpha<span class="op">=</span><span class="fl">0.5</span>, label<span class="op">=</span><span class="st">'no constraint'</span>)</span>
+<span id="cb30-8"><a href="#cb30-8"></a>ax.plot(time_c, lag_causal, color<span class="op">=</span><span class="st">'tab:blue'</span>, label<span class="op">=</span><span class="st">'causal band, 0 to 6 h'</span>)</span>
+<span id="cb30-9"><a href="#cb30-9"></a><span class="cf">for</span> d <span class="kw">in</span> [<span class="st">'2024-11-10'</span>, <span class="st">'2024-11-11'</span>]:</span>
+<span id="cb30-10"><a href="#cb30-10"></a>    ax.hlines(daily_lag.loc[d] <span class="op">/</span> <span class="dv">60</span>, pd.Timestamp(d), pd.Timestamp(d) <span class="op">+</span> pd.Timedelta(<span class="st">'1D'</span>),</span>
+<span id="cb30-11"><a href="#cb30-11"></a>              color<span class="op">=</span><span class="st">'tab:green'</span>, lw<span class="op">=</span><span class="dv">3</span>, label<span class="op">=</span><span class="st">'daily lag from part 5'</span> <span class="cf">if</span> d.endswith(<span class="st">'10'</span>) <span class="cf">else</span> <span class="va">None</span>)</span>
+<span id="cb30-12"><a href="#cb30-12"></a>ax.fill_between(two_days.index, <span class="dv">0</span>, <span class="dv">1</span>, where<span class="op">=~</span>sunny, color<span class="op">=</span><span class="st">'gray'</span>, alpha<span class="op">=</span><span class="fl">0.15</span>, transform<span class="op">=</span>ax.get_xaxis_transform())</span>
+<span id="cb30-13"><a href="#cb30-13"></a>ax.<span class="bu">set</span>(ylabel<span class="op">=</span><span class="st">'lag (hours)'</span>, title<span class="op">=</span><span class="st">'DTW lag along the path, with and without a causal band'</span>)</span>
+<span id="cb30-14"><a href="#cb30-14"></a>ax.xaxis.set_major_formatter(mdates.DateFormatter(<span class="st">'</span><span class="sc">%d</span><span class="st"> %b</span><span class="ch">\n</span><span class="st">%H:%M'</span>))</span>
+<span id="cb30-15"><a href="#cb30-15"></a>ax.legend(frameon<span class="op">=</span><span class="va">False</span>, loc<span class="op">=</span><span class="st">'upper left'</span>, bbox_to_anchor<span class="op">=</span>(<span class="dv">1</span>, <span class="dv">1</span>))</span>
+<span id="cb30-16"><a href="#cb30-16"></a>fig.tight_layout()</span>
+<span id="cb30-17"><a href="#cb30-17"></a></span>
+<span id="cb30-18"><a href="#cb30-18"></a>day_c <span class="op">=</span> sunny.reindex(time_c).values</span>
+<span id="cb30-19"><a href="#cb30-19"></a><span class="bu">print</span>(<span class="ss">f"causal band: median </span><span class="sc">{</span>np<span class="sc">.</span>median(lag_causal)<span class="sc">:.1f}</span><span class="ss"> h, maximum </span><span class="sc">{</span>lag_causal<span class="sc">.</span><span class="bu">max</span>()<span class="sc">:.1f}</span><span class="ss"> h"</span>)</span>
+<span id="cb30-20"><a href="#cb30-20"></a><span class="bu">print</span>(<span class="ss">f"  while the sun is up: </span><span class="sc">{</span>np<span class="sc">.</span>median(lag_causal[day_c])<span class="sc">:.1f}</span><span class="ss"> h, at night: </span><span class="sc">{</span>np<span class="sc">.</span>median(lag_causal[<span class="op">~</span>day_c])<span class="sc">:.1f}</span><span class="ss"> h"</span>)</span>
+<span id="cb30-21"><a href="#cb30-21"></a><span class="bu">print</span>(<span class="ss">f"  fraction of the path stuck at the edge of the band (6 h): </span><span class="sc">{</span>(lag_causal <span class="op">==</span> <span class="dv">6</span>)<span class="sc">.</span>mean()<span class="sc">:.0%}</span><span class="ss">"</span>)</span>
+<span id="cb30-22"><a href="#cb30-22"></a><span class="bu">print</span>(<span class="st">"daily lags from part 5 (h):"</span>, (daily_lag.loc[<span class="st">'2024-11-10'</span>:<span class="st">'2024-11-11'</span>] <span class="op">/</span> <span class="dv">60</span>).<span class="bu">round</span>(<span class="dv">2</span>).tolist())</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>causal band: median 2.2 h, maximum 6.0 h
+  while the sun is up: 2.7 h, at night: 1.2 h
+  fraction of the path stuck at the edge of the band (6 h): 6%
+daily lags from part 5 (h): [2.17, 1.83]</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="HW-lags-answers_files/figure-html/cell-19-output-2.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>What I found, and why:</strong> right. During the day the two paths are identical. After sunset on 10 November, the constrained path sits exactly at the edge of the band, at 6 hours, for a couple of hours (6% of the path). The band <strong>hides</strong> the problem, it doesn’t fix it: the path is still matching evening temperatures with radiation values that have nothing to do with them, it just isn’t allowed to say “9 hours” anymore. A path that runs along the edge of the band is a warning sign that the constraint, not the data, decided the result.</p>
+<p>Which estimate would I report? The daily lags of part 5 (2.2 and 1.8 hours), which agree with the daytime part of the DTW path. For a lag between the sun and the air, one number per day from cross-correlation is robust and easy to defend. The DTW lag along the path is only meaningful where both series actually carry information (during the day), and I would only report its daytime values, and say so.</p>
+</section>
+<section id="part-7-think-like-in-the-exam" class="level2" data-number="81.9">
+<h2 data-number="81.9" class="anchored" data-anchor-id="part-7-think-like-in-the-exam"><span class="header-section-number">81.9</span> Part 7: think like in the exam</h2>
+<p><strong>1. The air warms up before the sun?</strong> The colleague used the wrong argument order. <code>np.correlate(x, y)</code> with the radiation first follows the opposite convention from ours, so a temperature that lags by 2 hours shows up at <span class="math inline">-2</span> hours (exactly what happened in part 1 when I swapped the arguments). To convince them without any physics: take the radiation, delay it by a known amount myself (say 3 hours), and run <em>their</em> code on the original and the delayed copy. Their code will say that the delayed copy <em>leads</em> by 3 hours, which we know is false, since we made it. So their code reads every lag with the wrong sign, and their “<span class="math inline">-2</span> hours” is really “<span class="math inline">+2</span> hours”.</p>
+<p><strong>2. Soil temperature: <span class="math inline">+10</span> or <span class="math inline">-14</span> hours?</strong> The two peaks are 24 hours apart, so they are the same information for a daily cycle: “the soil lags the air by 10 hours” or “the soil leads the air by 14 hours”. The cross-correlation alone can’t tell them apart. Physics can: the soil at 50 cm is heated from the surface, by heat that diffuses down slowly, so it must <strong>lag</strong> the air, and I’d choose <span class="math inline">+10</span> h. Still, a lag can be longer than a day (in principle, <span class="math inline">+34</span> h would also fit), so I’d also want a way to follow the lag continuously: for example, temperatures at 5, 10, 20 and 50 cm, where the lag should grow smoothly with depth, from a couple of hours near the surface to the 10 hours at 50 cm.</p>
+<p><strong>3. The lag of the temperature vs.&nbsp;the lag of the rate of warming.</strong> The rate of warming peaks <em>before</em> the temperature itself: the temperature keeps rising as long as the rate is positive, and it peaks when the rate crosses zero. For a sine wave, the derivative is the same wave shifted a quarter of a period <em>earlier</em>, which for a daily cycle is 6 hours. So the lag of <span class="math inline">dT/dt</span> behind the radiation should be about 6 hours shorter than the lag of <span class="math inline">T</span>: <span class="math inline">2 - 6 = -4</span> hours, that is, the rate of warming <em>leads</em> the radiation, and the air warms fastest in the morning, before the sun is highest. It’s only roughly 6 hours, since the daily cycle is not a perfect sine (in the bonus I got 5.3 hours, and a lead of about 3 hours). The question “when does the air warm up fastest?” is answered by the lag of <span class="math inline">dT/dt</span>, not by the lag of <span class="math inline">T</span>: as in the practice page with the tree, both numbers are correct, they answer different questions.</p>
+<p><strong>4. Mosquitoes and temperature: 50 days?</strong> A wide hill on three years of daily data is the signature of a <strong>shared seasonal cycle</strong> (pitfall 1): both the temperature and the mosquitoes go up and down every year, each with its own timing, and the cross-correlation is dominated by these two big, slow cycles. The 50 days may just be the difference between the timing of the two annual cycles, which can come from many things other than the temperature (rain that fills breeding pools, the day length, the insects’ life cycle). Before believing it, I would: remove the seasonal cycle from both series (for example the typical year, or STL), and cross-correlate the anomalies, to see if a warmer-than-usual week is followed by more mosquitoes than usual; then sharpen the peak with prewhitening; and check that the lag is similar in each of the three years, and makes biological sense (how long does it take an egg to become an adult mosquito at these temperatures?).</p>
+<p><strong>5. Cutting to the window: what the day and the ocean year have in common.</strong> In both cases the window held only about one cycle, and dividing by <span class="math inline">N</span> (instead of by the number of overlapping pairs) multiplies the cross-correlation by the ramp <span class="math inline">1 - \tau/N</span>. The cross-correlation of two periodic signals is a hill about as wide as the period, so a ramp that tilts noticeably over one period pushes the top of the hill towards <span class="math inline">\tau = 0</span>: by about 13 days for the ocean (59 instead of 72), and about half an hour for the air (90 instead of 120 minutes). In both cases it’s the same fraction of the period, about 2-3%, because what matters is the ratio between the window and the period, not the units.</p>
+<p><strong>6. DTW or cross-correlation?</strong> DTW isn’t wrong, it does exactly what it promises: it finds the cheapest way to match every point of one series with a point of the other. At night the radiation is flat, so there’s nothing to match, and any match is as good as any other; and at the two ends the path is forced to lag 0. The method doesn’t know this, so the lags it reports there are meaningless. I’d choose <strong>cross-correlation</strong> when I believe there is one lag (or one lag per window) and I want a robust number, like “the air lags the sun by 2 hours”, or a lag per day as in part 5. I’d choose <strong>DTW</strong> when the timing really changes <em>within</em> the series, and both series have the same sequence of features to match: the same sentence spoken at two speeds, a flood wave that travels faster or slower along a river, the same phenological stages in two years with a different spring. And I’d always constrain it (a band, a step pattern) and check whether the path runs along the edge of the constraint.</p>
+</section>
+<section id="bonus" class="level2" data-number="81.10">
+<h2 data-number="81.10" class="anchored" data-anchor-id="bonus"><span class="header-section-number">81.10</span> Bonus</h2>
+<p>I chose: repeat part 2 with the rate of warming, to check my answer to question 3 of part 7. Is the air warming fastest before or after the sun is highest?</p>
+<div id="lags-68" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-11-30T21:36:15.327361Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-11-30T21:36:15.326869Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-11-30T21:36:16.173323Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-11-30T21:36:16.171341Z&quot;}}" data-execution_count="19">
+<div class="sourceCode cell-code" id="cb32"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1"></a><span class="im">from</span> scipy.signal <span class="im">import</span> savgol_filter</span>
+<span id="cb32-2"><a href="#cb32-2"></a>week <span class="op">=</span> ten_min.loc[<span class="st">'2024-07-01'</span>:<span class="st">'2024-07-14'</span>]</span>
+<span id="cb32-3"><a href="#cb32-3"></a><span class="co"># rate of warming in °C/h: smoothed derivative, window of 2 hours (13 points), delta = 1/6 hour</span></span>
+<span id="cb32-4"><a href="#cb32-4"></a>rate <span class="op">=</span> pd.Series(savgol_filter(week[<span class="st">'temperature'</span>], window_length<span class="op">=</span><span class="dv">13</span>, polyorder<span class="op">=</span><span class="dv">2</span>, deriv<span class="op">=</span><span class="dv">1</span>, delta<span class="op">=</span><span class="dv">1</span><span class="op">/</span><span class="dv">6</span>), index<span class="op">=</span>week.index)</span>
+<span id="cb32-5"><a href="#cb32-5"></a></span>
+<span id="cb32-6"><a href="#cb32-6"></a>cc_T <span class="op">=</span> ccf(week[<span class="st">'radiation'</span>], week[<span class="st">'temperature'</span>])</span>
+<span id="cb32-7"><a href="#cb32-7"></a>cc_rate <span class="op">=</span> ccf(week[<span class="st">'radiation'</span>], rate)</span>
+<span id="cb32-8"><a href="#cb32-8"></a>lag_T <span class="op">=</span> cc_T.loc[<span class="op">-</span><span class="dv">72</span>:<span class="dv">72</span>].idxmax()</span>
+<span id="cb32-9"><a href="#cb32-9"></a>lag_rate <span class="op">=</span> cc_rate.loc[<span class="op">-</span><span class="dv">72</span>:<span class="dv">72</span>].idxmax()</span>
+<span id="cb32-10"><a href="#cb32-10"></a></span>
+<span id="cb32-11"><a href="#cb32-11"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">2</span>, <span class="dv">1</span>, figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">7</span>))</span>
+<span id="cb32-12"><a href="#cb32-12"></a>axes[<span class="dv">0</span>].plot(cc_T.loc[<span class="op">-</span><span class="dv">144</span>:<span class="dv">144</span>] .index <span class="op">/</span> <span class="dv">6</span>, cc_T.loc[<span class="op">-</span><span class="dv">144</span>:<span class="dv">144</span>], label<span class="op">=</span><span class="st">'temperature'</span>)</span>
+<span id="cb32-13"><a href="#cb32-13"></a>axes[<span class="dv">0</span>].plot(cc_rate.loc[<span class="op">-</span><span class="dv">144</span>:<span class="dv">144</span>].index <span class="op">/</span> <span class="dv">6</span>, cc_rate.loc[<span class="op">-</span><span class="dv">144</span>:<span class="dv">144</span>], label<span class="op">=</span><span class="st">'rate of warming, dT/dt'</span>)</span>
+<span id="cb32-14"><a href="#cb32-14"></a>axes[<span class="dv">0</span>].axvline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">'gray'</span>, lw<span class="op">=</span><span class="fl">0.8</span>)</span>
+<span id="cb32-15"><a href="#cb32-15"></a>axes[<span class="dv">0</span>].<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">'lag (hours)'</span>, ylabel<span class="op">=</span><span class="vs">r'</span><span class="dv">$</span><span class="ch">\r</span><span class="vs">ho_{XY}</span><span class="kw">(</span><span class="ch">\t</span><span class="vs">au</span><span class="kw">)</span><span class="dv">$</span><span class="vs">'</span>, title<span class="op">=</span><span class="st">'radiation (X) vs. temperature and its rate of change (Y), 1-14 July'</span>)</span>
+<span id="cb32-16"><a href="#cb32-16"></a>axes[<span class="dv">0</span>].legend(frameon<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb32-17"><a href="#cb32-17"></a>one <span class="op">=</span> <span class="bu">slice</span>(<span class="st">'2024-07-02 00:00'</span>, <span class="st">'2024-07-02 23:50'</span>)</span>
+<span id="cb32-18"><a href="#cb32-18"></a>z <span class="op">=</span> <span class="kw">lambda</span> s: standardize(s.loc[one])</span>
+<span id="cb32-19"><a href="#cb32-19"></a>axes[<span class="dv">1</span>].plot(z(week[<span class="st">'radiation'</span>]), color<span class="op">=</span><span class="st">'tab:orange'</span>, label<span class="op">=</span><span class="st">'radiation'</span>)</span>
+<span id="cb32-20"><a href="#cb32-20"></a>axes[<span class="dv">1</span>].plot(z(week[<span class="st">'temperature'</span>]), color<span class="op">=</span><span class="st">'tab:red'</span>, label<span class="op">=</span><span class="st">'temperature'</span>)</span>
+<span id="cb32-21"><a href="#cb32-21"></a>axes[<span class="dv">1</span>].plot(z(rate), color<span class="op">=</span><span class="st">'tab:purple'</span>, label<span class="op">=</span><span class="st">'rate of warming'</span>)</span>
+<span id="cb32-22"><a href="#cb32-22"></a>axes[<span class="dv">1</span>].<span class="bu">set</span>(ylabel<span class="op">=</span><span class="st">'standardized'</span>, title<span class="op">=</span><span class="st">'2 July'</span>)</span>
+<span id="cb32-23"><a href="#cb32-23"></a>axes[<span class="dv">1</span>].xaxis.set_major_formatter(mdates.DateFormatter(<span class="st">'%H:%M'</span>))</span>
+<span id="cb32-24"><a href="#cb32-24"></a>axes[<span class="dv">1</span>].legend(frameon<span class="op">=</span><span class="va">False</span>, loc<span class="op">=</span><span class="st">'upper left'</span>, bbox_to_anchor<span class="op">=</span>(<span class="dv">1</span>, <span class="dv">1</span>))</span>
+<span id="cb32-25"><a href="#cb32-25"></a>fig.tight_layout()</span>
+<span id="cb32-26"><a href="#cb32-26"></a></span>
+<span id="cb32-27"><a href="#cb32-27"></a><span class="bu">print</span>(<span class="ss">f"lag of the temperature:      </span><span class="sc">{</span>lag_T <span class="op">*</span> <span class="dv">10</span><span class="sc">:+d}</span><span class="ss"> min"</span>)</span>
+<span id="cb32-28"><a href="#cb32-28"></a><span class="bu">print</span>(<span class="ss">f"lag of the rate of warming:  </span><span class="sc">{</span>lag_rate <span class="op">*</span> <span class="dv">10</span><span class="sc">:+d}</span><span class="ss"> min"</span>)</span>
+<span id="cb32-29"><a href="#cb32-29"></a><span class="bu">print</span>(<span class="ss">f"difference: </span><span class="sc">{</span>(lag_T <span class="op">-</span> lag_rate) <span class="op">*</span> <span class="dv">10</span><span class="sc">}</span><span class="ss"> min (a quarter of a day is 360 min)"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>lag of the temperature:      +130 min
+lag of the rate of warming:  -190 min
+difference: 320 min (a quarter of a day is 360 min)</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="HW-lags-answers_files/figure-html/cell-20-output-2.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>What I found, and why:</strong> with the 10-minute data, the temperature lags the radiation by 130 minutes, and the rate of warming <strong>leads</strong> it by 190 minutes, about three hours. On 2 July you can see what this means: the rate of warming rises steeply after sunrise, stays high on a broad plateau from about 7:30 to 11:00, drops in the afternoon, and is most negative (the fastest cooling) around 18:00, right after sunset. The whole curve is shifted earlier than the radiation. The difference between the two lags is 320 minutes, a bit less than the 360 minutes (6 hours) of a pure sine wave, because the daily temperature cycle isn’t a perfect sine: it rises fast in the morning and falls slowly at night (look at the shape of the red curve on 2 July). Why is the warming already fast in the morning, when the sun is not yet at its strongest, and slowing down at noon? Because the rate of warming is the <em>difference</em> between the heat that comes in and the heat that goes out. In the morning the ground and the air are still cold and lose little heat, so most of the incoming energy goes into warming them; around noon the sun is stronger, but the warm ground and air are also losing much more.</p>
+</section>
+<section id="ai-declaration" class="level2" data-number="81.11">
+<h2 data-number="81.11" class="anchored" data-anchor-id="ai-declaration"><span class="header-section-number">81.11</span> AI declaration</h2>
+<p>I used an AI assistant to help with the plotting code (date formats, the scatter plot colored by hour) and to remind me of the arguments of <code>AutoReg</code> and <code>savgol_filter</code>. The predictions, the choice of the search ranges, the reading of the graphs and the explanations are my own, written before looking at the output.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+        const codeEl = trigger.previousElementSibling.cloneNode(true);
+        for (const childEl of codeEl.children) {
+          if (isCodeAnnotation(childEl)) {
+            childEl.remove();
+          }
+        }
+        return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const detailsSrc = window.document.querySelectorAll(".cell > details > .sourceCode");
+        for (let i=0; i<detailsSrc.length; i++) {
+          const details = detailsSrc[i].parentElement;
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell > .sourceCode");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../homework/HW-lags.html" class="pagination-link" aria-label="HW: time lags">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">80</span>&nbsp; <span class="chapter-title">HW: time lags</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../assignments/final-project.html" class="pagination-link" aria-label="final project">
+        <span class="nav-page-text">final project</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
