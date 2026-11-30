@@ -1,0 +1,314 @@
+## HW: time lags
+
+This homework comes right after the sessions on cross-correlation and Dynamic Time Warping. Read
+all the instructions before you start.
+
+::: {.alert .alert-info}
+##### why homework? {.unnumbered}
+
+This is where you build intuition: you will play with parameters and get surprised by what the
+data tells you. Doing the homework is **essential to prepare for the exams**. In the exams there
+will be no computations. I will show you two series, a cross-correlation or a warping path, and
+ask you to reason about it, and the questions will be variations of what you do here. Homework is
+the training, the exam is the match.
+
+Read the [AI policy](/basics/AI-policy.html) before you start. AI is welcome here, but **write
+your prediction before you run the code or ask an AI**.
+:::
+
+::: {.alert .alert-warning}
+##### where to spend your time {.unnumbered}
+
+Not all effort is equal. For every obstacle you meet, ask yourself: is this **productive
+friction** or **pointless friction**?
+
+- *Productive:* sketching what you expect a cross-correlation to look like, deciding which peak
+  is the right one, working out why a lag is longer in one season than in another.
+- *Pointless:* fighting with axis labels, colors or tick formats, an obscure error message,
+  remembering the name of an argument.
+
+Spend your time on the first kind, and get help for the second (AI, a classmate, a quick search).
+A clear graph is enough, nobody needs a beautiful one. If you have been stuck on the same
+cosmetic detail for 15 minutes, move on.
+:::
+
+## the data
+
+Use the station and the year of the previous homeworks: global radiation, temperature and
+relative humidity. The sun heats the ground, the ground heats the air, and the warmer air can
+hold more water vapor. None of this happens instantly, so there are lags everywhere.
+
+Download this <a href="/homework/HW-lags-template.ipynb" download>Jupyter Notebook
+template</a>. It loads your data, makes an **hourly** version (one day = 24 points) and a
+**10-minute** version (one day = 144 points), fills short gaps by interpolation, and defines the
+functions you need: `ccf(x, y)`, with exactly the convention of the
+[cross-correlation](/lags/cross-correlation.ipynb) page, and `dtw(P, Q, allowed)`, the same
+function as in the [DTW](/lags/DTW.ipynb) page. Check how many values were filled: if the period
+you choose has gaps longer than a few hours, choose another period.
+
+Remember the convention: $\rho_{XY}(\tau)$ compares $X$ at time $t$ with $Y$ at time $t+\tau$, so
+**a peak at a positive $\tau$ means that $Y$ lags behind $X$**.
+
+## how to work
+
+For every graph below, do these three steps, in this order:
+
+1. **Predict.** Before running anything, **sketch on paper** what you expect to see (a quick
+   sketch, not a work of art), and describe it in one or two sentences in the notebook. The exam
+   will ask you to reason this way, so this is training.
+2. **Run.** Make the graph.
+3. **Explain.** Compare what you got with what you predicted. If you were surprised, find out why.
+
+A wrong prediction is not a mistake, it is where the learning happens. Please do not edit your
+prediction after the fact.
+
+## part 1: trust, but verify
+
+Every software package has its own sign convention, so before measuring any lag, check yours with
+an example where you know the answer. Take one week of hourly temperature, and make a copy of it
+that is delayed by exactly 5 hours. The copy plays the role of $Y$.
+
+- **Predict:** at what lag will the cross-correlation of the temperature ($X$) and its delayed
+  copy ($Y$) peak? Positive or negative? How high will the peak be?
+- **Explain:** compute `ccf(x, y)`, plot it for lags between $-48$ and $48$ hours, and find the
+  highest peak. Were you right? Why are there other peaks, and where are they? Why is the highest
+  peak not exactly 1?
+
+**What if...** you compute `signal.correlate(x, y)` instead of `signal.correlate(y, x)` inside
+`ccf`? Predict what will happen to the peak, then try it. Write down, in one sentence, how you
+will remember the right order from now on.
+
+<details>
+<summary>hint</summary>
+```{.python}
+temp = hourly['temperature'].loc['2024-07-01':'2024-07-07']
+delayed = temp.shift(5)        # delayed[t] = temp[t-5]: the copy is 5 hours late
+keep = delayed.notna()
+cc = ccf(temp[keep], delayed[keep])
+cc.loc[-48:48].plot()
+print("highest peak at lag", cc.idxmax())
+```
+</details>
+
+## part 2: the sun and the air
+
+Choose two weeks of hourly data in summer. Let $X$ be the global radiation and $Y$ the
+temperature.
+
+- **Predict:** sketch one day of both series on the same axes (standardized). Who leads, and by
+  how many hours? Sketch the cross-correlation between $-72$ and $72$ hours.
+- **Explain:** compute the cross-correlation and plot it. It has many peaks: why? Which one is
+  "the" lag? Write down the physical arguments you used to choose it, and turn them into a search
+  range (for example, "the air can't warm up before the sun rises, and it must respond within the
+  same day"). Find the lag inside that range. Then shift the temperature back by this lag, and plot
+  both series again: do they line up?
+
+**What if...** you plot the temperature against the radiation (one point per hour) for three days,
+instead of plotting both against time? Predict the shape. Which way does the loop turn, and what
+does that tell you? Plot it again after shifting the temperature back by the lag you found. Does
+the loop collapse into a line? If not completely, where does it stay open, and why? (Look at the
+[hysteresis](/lags/cross-correlation.ipynb) section of the lecture.)
+
+<details>
+<summary>hint</summary>
+```{.python}
+summer = hourly.loc['2024-07-01':'2024-07-14']
+cc = ccf(summer['radiation'], summer['temperature'])
+search = cc.loc[0:12]          # lags between 0 and 12 hours
+lag = search.idxmax()
+shifted = summer['temperature'].shift(-lag)   # move the temperature lag hours earlier
+```
+</details>
+
+## part 3: peak or trough?
+
+Same two weeks, but now $Y$ is the **relative humidity**. Relative humidity is the amount of water
+vapor in the air, divided by the maximum amount the air could hold at its temperature.
+
+- **Predict:** before computing anything, decide: when the sun is strong, does the relative
+  humidity go up or down? So, should you look for a peak or for a trough of $\rho_{XY}(\tau)$?
+  At what lag do you expect it?
+- **Explain:** compute the cross-correlation and find the lag in the search range you think is
+  right. Were you right about the sign? Compare this lag with the one from part 2: are they
+  similar? Why might they be?
+
+**What if...** you forget about physics and just search for the highest point of
+$\rho_{XY}(\tau)$ between $-24$ and $24$ hours? And for the largest $|\rho_{XY}(\tau)|$? Predict
+both lags, then find them. What would each of them say about the humidity and the sun, in words?
+Which statement is physically possible? (Read [peak or
+trough?](/lags/cross-correlation.ipynb) in the lecture.)
+
+<details>
+<summary>hint</summary>
+```{.python}
+cc = ccf(summer['radiation'], summer['humidity'])
+lag = cc.loc[0:12].idxmin()    # a trough: the deepest point
+wide = cc.loc[-24:24]
+print(wide.idxmax(), wide.abs().idxmax())
+```
+</details>
+
+## part 4: the weather, not the daily cycle
+
+In part 2, most of the cross-correlation came from the daily cycle that both series share: the
+sun rises every morning, and the air warms up every afternoon. But the temperature also responds
+to the *weather*: a cloudy day is cooler than a clear one. Is the response to a passing cloud as
+slow as the response to the daily cycle? To answer this, we must first remove the daily cycle from
+both series (see [pitfall 1](/lags/cross-correlation.ipynb) in the lecture).
+
+Choose one month with some cloudy days (late autumn or winter is good). For both radiation and
+temperature, compute the typical day of the month (the mean of each hour, as in part 1 of the
+seasonality homework), and subtract it. What's left are the **anomalies**: how much sunnier or
+warmer than usual each hour was.
+
+- **Predict:** sketch the cross-correlation of the two anomalies. Where is its highest peak, and
+  how high is it compared with part 2? Will it be narrow or wide?
+- **Explain:** compute it, and plot it between $-24$ and $48$ hours, together with the
+  cross-correlation of the raw series of the same month. Were you right? Why is the peak so much
+  lower? Why is it so wide? (Think about how long a warm or a cold spell lasts.)
+
+**What if...** you sharpen the peak with prewhitening (fit an AR(2) to the radiation anomalies,
+and filter both anomalies with it), or with the simpler `.diff()`, as in
+[pitfall 2](/lags/cross-correlation.ipynb)? Predict where the sharpened peak will be. Is the
+response of the air to a cloud faster or slower than to the daily cycle? Can you think of why?
+
+<details>
+<summary>hint</summary>
+```{.python}
+month = hourly.loc['2024-11']
+anom = month - month.groupby(month.index.hour).transform('mean')   # removes the typical day
+cc_anom = ccf(anom['radiation'], anom['temperature'])
+
+from statsmodels.tsa.ar_model import AutoReg
+x, y = anom['radiation'].values, anom['temperature'].values
+phi1, phi2 = AutoReg(x, lags=2, trend='n').fit().params
+xw = x[2:] - phi1 * x[1:-1] - phi2 * x[:-2]
+yw = y[2:] - phi1 * y[1:-1] - phi2 * y[:-2]
+cc_white = ccf(xw, yw)
+```
+</details>
+
+## part 5: one lag per day
+
+Is the lag of part 2 the same all year? Use the **10-minute** data, so that the lag can be found to
+the nearest 10 minutes, and estimate one lag for every day of the year. Use the method from
+[measure how much the peak moves](/lags/cross-correlation.ipynb): keep one day (144 points) of
+radiation fixed, and slide the temperature past it, reading real data beyond the end of the day.
+For each shift between 0 and 8 hours, compute the Pearson correlation, and keep the shift with the
+highest one.
+
+- **Predict:** in which season do you expect the longer lag, summer or winter? By how much? Sketch
+  the daily lag through the year.
+- **Explain:** plot the daily lag for the whole year, and also its monthly median. Were you right?
+  How much does the lag jump around from one day to the next? Look at a few days with unusual
+  lags: what was the weather like?
+
+**What if...** you cut both series to the same day, and use `ccf`, which divides by $N$? Predict
+whether the daily lags will be longer, shorter or the same, and by roughly how much. Then compute
+them and plot both versions together. Explain the difference using the ramp $1-\tau/N$ from the
+lecture (the widget there lets you play with exactly this). Would the difference be smaller or
+larger if each window were one week long instead of one day?
+
+<details>
+<summary>hint</summary>
+```{.python}
+sun = ten_min['radiation'].values
+air = ten_min['temperature'].values
+N = 144                          # one day
+taus = np.arange(0, 49)          # 0 to 8 hours, in steps of 10 minutes
+daily_lag = []
+for start in range(0, len(sun) - N - taus[-1], N):
+    x = sun[start:start + N]
+    r = [np.corrcoef(x, air[start + tau:start + tau + N])[0, 1] for tau in taus]
+    daily_lag.append(taus[np.argmax(r)] * 10)    # in minutes
+days = ten_min.index[0:len(daily_lag) * N:N]
+daily_lag = pd.Series(daily_lag, index=days)
+daily_lag.resample('MS').median()
+```
+</details>
+
+## part 6: a lag for every hour, with DTW
+
+Cross-correlation gives one lag per window. DTW gives one lag for every point of the path. Take two
+days of 10-minute data in late autumn or winter, standardize the radiation ($P$) and the temperature ($Q$), and
+align them with `dtw`. Read the lag along the path, $j-i$, as in [reading a lag from the warping
+path](/lags/DTW.ipynb). (It takes a few seconds: the function loops over $288\times288$ cells.)
+
+- **Predict:** sketch the lag along the path, in hours, from the first point to the last. Where do
+  you expect it to be close to the lag of part 2, and where do you expect it to go wild?
+- **Explain:** plot it, and mark sunrise and sunset. Were you right? At what time of day does the
+  lag become much longer than in part 2? Look at what the radiation and the temperature are doing
+  at that time: which points is DTW matching with each other, and why is there nothing better to
+  match? What happens at the very end of the path, and why?
+
+**What if...** you only allow lags between 0 and 6 hours (a causal band, using the `band` function
+of the template)? Predict how the lag along the path will change, then plot both versions
+together, with the daily lags of part 5 for the same two days as horizontal lines. Does the band
+fix the problem, or just hide it? Which estimate would you report, and why?
+
+<details>
+<summary>hint</summary>
+```{.python}
+two_days = ten_min.loc['2024-11-10':'2024-11-11']
+P = standardize(two_days['radiation']).values
+Q = standardize(two_days['temperature']).values
+C, D, path = dtw(P, Q)
+lag_h = (path[:, 1] - path[:, 0]) / 6        # 6 points per hour
+allowed = band(len(P), len(Q), 0, 36)        # 0 to 6 hours
+C, D, path_causal = dtw(P, Q, allowed)
+```
+</details>
+
+## part 7: think like in the exam
+
+Answer in your own words, in a few sentences each. No code is needed for this part, but you can
+use your own graphs as evidence.
+
+1. A colleague computes the cross-correlation of the radiation and the temperature with
+   `np.correlate(x, y, mode='full')`, and finds the highest peak at $-2$ hours. They conclude that
+   the air warms up two hours *before* the sun. What went wrong? How would you convince them,
+   without any physics, using only a test like the one in part 1?
+1. The soil temperature at 50 cm depth has a daily cycle too. Its cross-correlation with the air
+   temperature has high peaks at $+10$ and at $-14$ hours. Which one would you choose, and why? Can
+   the cross-correlation alone tell you?
+1. In part 2 you found the lag of the temperature itself. Suppose you used the *rate* of warming
+   instead, the derivative $dT/dt$. Would the lag be longer, shorter, or the same? By how much,
+   roughly? Which of the two answers the question "when does the air warm up fastest?"
+1. Three years of daily data: the number of mosquitoes caught in a trap, and the air temperature.
+   The highest peak of the cross-correlation is at 50 days, on a very wide hill. A colleague says
+   "mosquitoes respond to temperature after 50 days". What else could produce this peak? What
+   would you do before believing it?
+1. In part 5, the cut-both-to-the-window method gave shorter lags than the sliding method. In the
+   lecture, the same thing happened with one year of the sun and the ocean. Explain, in one or two
+   sentences, what both cases have in common.
+1. In part 6, DTW produced lags that jump around a lot at night, while cross-correlation gave one
+   stable number. Is DTW wrong? For which kind of question would you choose DTW, and for which
+   cross-correlation?
+
+## bonus
+
+Optional, for the curious. Choose one:
+
+- Repeat part 2 with the rate of warming, `ten_min['temperature'].diff()` (smoothed, as in the
+  [practice page](/lags/lags_TA.ipynb)), and check your answer to question 3 of part 7.
+- Download the same year of 10-minute temperature from a second IMS station, 50-100 km from
+  yours, upwind (most winter storms arrive from the west). Cross-correlate the temperature
+  anomalies (part 4) of the two stations. Does the weather arrive at one station before the other?
+  How fast does it travel?
+- Hourly data gives the lag of part 2 only to the nearest hour. Refine it with the parabola
+  through the highest point and its two neighbors, as in [how precise is
+  this?](/lags/lags_TA.ipynb), and compare with the lag you get from the 10-minute data.
+
+## guidelines
+
+A graph is good enough when it has:
+
+1. a title, and named axes with units;
+1. readable tick labels;
+1. a legend, if there is more than one line;
+1. a size that lets you see everything clearly.
+
+## AI declaration
+
+At the end of your notebook, write a line or two: which AI tools you used, and what you used them
+for.
