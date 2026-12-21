@@ -117,6 +117,14 @@ gtag('config', 'G-43N4LS3BPR', { 'anonymize_ip': true});
 <link href="//netdna.bootstrapcdn.com/font-awesome/3.2.1/css/font-awesome.css" rel="stylesheet">
 
 <script>
+// The site renders math with KaTeX. Plotly (v6+) figure outputs also load MathJax,
+// which by default typesets the whole page on load: it grabs bare \begin{...}...\end{...}
+// environments (e.g. \begin{split}) before KaTeX runs, and they end up blank.
+// Keep MathJax available for Plotly, but don't let it typeset the page.
+window.MathJax = {startup: {typeset: false}};
+</script>
+
+<script>
 document.addEventListener("DOMContentLoaded", function() {
   // Wait for Quarto to finish building tooltips
   setTimeout(() => {
@@ -1000,12 +1008,12 @@ F(k) &amp;= \int_{-\infty}^{\infty}x(t)e^{-2\pi i k t}dt\\
 F_k &amp;= \sum_{n=0}^{N-1} x_n e^{-2\pi i k \frac{n}{N}}
 \end{split}
 </span></p>
-<p>Clearly, in the discrete version, time <span class="math inline">t</span> becomes the index <span class="math inline">n</span> and frequency <span class="math inline">f</span> becomes the index <span class="math inline">k</span>. The Fourier transform yields a complex number for each value of the frequency <span class="math inline">\xi_k</span>.</p>
+<p>In the discrete version, time <span class="math inline">t</span> becomes the index <span class="math inline">n</span> (the <span class="math inline">n</span>-th measurement, taken at time <span class="math inline">t_n = n\,\Delta t</span>), and the frequency <span class="math inline">k</span> becomes an index too, where index <span class="math inline">k</span> corresponds to the frequency <span class="math inline">k/(N\Delta t)</span> in Hz. The DFT yields a complex number <span class="math inline">F_k</span> for each frequency.</p>
 <p>Let’s see this in action. We will calculate the Fourier transform of the function:</p>
 <p><span class="math display">
 x(t) = 3 \sin(2\pi k_1 t) + \tfrac{1}{2} \cos(2\pi k_2 t) + 2
 </span></p>
-<div id="cell-3" class="cell" data-execution_count="1">
+<div id="cell-3" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-21T18:28:00.723166Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-21T18:28:00.722496Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-21T18:28:05.007648Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-21T18:28:05.005236Z&quot;}}" data-execution_count="1">
 <details class="code-fold">
 <summary>import stuff</summary>
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
@@ -1029,9 +1037,9 @@ x(t) = 3 \sin(2\pi k_1 t) + \tfrac{1}{2} \cos(2\pi k_2 t) + 2
 <span id="cb1-19"><a href="#cb1-19"></a><span class="co"># %matplotlib widget</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 </div>
-<div id="cell-4" class="cell" data-execution_count="2">
+<div id="cell-4" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-21T18:28:05.014488Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-21T18:28:05.013996Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-21T18:28:06.098999Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-21T18:28:06.097177Z&quot;}}" data-execution_count="2">
 <details class="code-fold">
-<summary>define functions for calculating DTW</summary>
+<summary>plot the signal</summary>
 <div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1"></a>fig, ax <span class="op">=</span> plt.subplots(<span class="dv">2</span>,<span class="dv">1</span>)</span>
 <span id="cb2-2"><a href="#cb2-2"></a>k1 <span class="op">=</span> <span class="fl">3.0</span> <span class="co"># Hz = 1/s</span></span>
 <span id="cb2-3"><a href="#cb2-3"></a>k2 <span class="op">=</span> <span class="fl">7.0</span> <span class="co"># Hz = 1/s</span></span>
@@ -1044,7 +1052,7 @@ x(t) = 3 \sin(2\pi k_1 t) + \tfrac{1}{2} \cos(2\pi k_2 t) + 2
 <span id="cb2-10"><a href="#cb2-10"></a>ax[<span class="dv">1</span>].plot(t[:<span class="bu">int</span>(<span class="dv">5</span><span class="op">/</span>dt)], x[:<span class="bu">int</span>(<span class="dv">5</span><span class="op">/</span>dt)])</span>
 <span id="cb2-11"><a href="#cb2-11"></a>fig.text(<span class="dv">0</span>,<span class="fl">0.5</span>, <span class="vs">r"</span><span class="dv">$</span><span class="vs">x</span><span class="kw">(</span><span class="vs">t</span><span class="kw">)</span><span class="dv">$</span><span class="vs">"</span>, rotation<span class="op">=</span><span class="st">"vertical"</span>)</span>
 <span id="cb2-12"><a href="#cb2-12"></a>ax[<span class="dv">0</span>].set_title(<span class="vs">r"</span><span class="dv">$</span><span class="vs">x</span><span class="kw">(</span><span class="vs">t</span><span class="kw">)</span><span class="vs"> = 3 </span><span class="dv">\s</span><span class="vs">in</span><span class="kw">(</span><span class="vs">2</span><span class="er">\</span><span class="vs">pi k_1 t</span><span class="kw">)</span><span class="vs"> </span><span class="op">+</span><span class="vs"> </span><span class="ch">\f</span><span class="vs">rac</span><span class="op">{1}{2}</span><span class="vs"> </span><span class="er">\</span><span class="vs">cos</span><span class="kw">(</span><span class="vs">2</span><span class="er">\</span><span class="vs">pi k_2 t</span><span class="kw">)</span><span class="vs"> </span><span class="op">+</span><span class="vs"> 2</span><span class="dv">$</span><span class="vs">"</span>, pad<span class="op">=</span><span class="dv">20</span>)</span>
-<span id="cb2-13"><a href="#cb2-13"></a>ax[<span class="dv">1</span>].<span class="bu">set</span>(xlabel<span class="op">=</span><span class="vs">r"time </span><span class="kw">(</span><span class="vs">s</span><span class="kw">)</span><span class="vs">"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb2-13"><a href="#cb2-13"></a>ax[<span class="dv">1</span>].<span class="bu">set</span>(xlabel<span class="op">=</span><span class="vs">r"time </span><span class="kw">(</span><span class="vs">s</span><span class="kw">)</span><span class="vs">"</span>)<span class="op">;</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output cell-output-display">
 <div>
@@ -1054,7 +1062,7 @@ x(t) = 3 \sin(2\pi k_1 t) + \tfrac{1}{2} \cos(2\pi k_2 t) + 2
 </div>
 </div>
 </div>
-<div id="cell-5" class="cell" data-execution_count="3">
+<div id="cell-5" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-21T18:28:06.179149Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-21T18:28:06.178799Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-21T18:28:06.188577Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-21T18:28:06.186612Z&quot;}}" data-execution_count="3">
 <div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1"></a><span class="kw">def</span> my_dft(signal, dt):</span>
 <span id="cb3-2"><a href="#cb3-2"></a>    N <span class="op">=</span> <span class="bu">len</span>(signal)</span>
 <span id="cb3-3"><a href="#cb3-3"></a>    k_index <span class="op">=</span> np.arange(N)</span>
@@ -1076,18 +1084,19 @@ x(t) = 3 \sin(2\pi k_1 t) + \tfrac{1}{2} \cos(2\pi k_2 t) + 2
 <span id="cb3-19"><a href="#cb3-19"></a>                       np.arange(<span class="op">-</span>(N<span class="op">-</span><span class="dv">1</span>)<span class="op">//</span><span class="dv">2</span>,<span class="dv">0</span>)])</span>
 <span id="cb3-20"><a href="#cb3-20"></a>    <span class="cf">return</span> k <span class="op">/</span> (dt<span class="op">*</span>N)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<div id="cell-6" class="cell" data-execution_count="4">
+<div id="cell-6" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-21T18:28:06.199181Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-21T18:28:06.197843Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-21T18:28:06.705556Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-21T18:28:06.703924Z&quot;}}" data-execution_count="4">
 <div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1"></a>k_dft, dft <span class="op">=</span> my_dft(x, dt)</span>
 <span id="cb4-2"><a href="#cb4-2"></a>dft_abs <span class="op">=</span> np.<span class="bu">abs</span>(dft)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<div id="cell-7" class="cell" data-execution_count="5">
+<div id="cell-7" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-21T18:28:06.710502Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-21T18:28:06.710088Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-21T18:28:07.200237Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-21T18:28:07.197667Z&quot;}}" data-execution_count="5">
 <details class="code-fold">
 <summary>plot power spectrum</summary>
-<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
-<span id="cb5-2"><a href="#cb5-2"></a>ax.plot(k_dft, dft_abs)</span>
-<span id="cb5-3"><a href="#cb5-3"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="vs">r"</span><span class="dv">$</span><span class="er">\</span><span class="vs">xi</span><span class="dv">$</span><span class="vs"> </span><span class="kw">(</span><span class="vs">Hz</span><span class="kw">)</span><span class="vs">"</span>,</span>
-<span id="cb5-4"><a href="#cb5-4"></a>       ylabel<span class="op">=</span><span class="vs">r"</span><span class="dv">$</span><span class="cf">|</span><span class="vs">F</span><span class="cf">|</span><span class="dv">$</span><span class="vs">"</span>,</span>
-<span id="cb5-5"><a href="#cb5-5"></a>       title<span class="op">=</span><span class="vs">r"sqrt of power spectrum of </span><span class="dv">$</span><span class="vs">x</span><span class="kw">(</span><span class="vs">t</span><span class="kw">)</span><span class="dv">$</span><span class="vs">"</span>)<span class="op">;</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1"></a><span class="co"># fftshift reorders the arrays from the most negative to the most positive frequency</span></span>
+<span id="cb5-2"><a href="#cb5-2"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb5-3"><a href="#cb5-3"></a>ax.plot(np.fft.fftshift(k_dft), np.fft.fftshift(dft_abs))</span>
+<span id="cb5-4"><a href="#cb5-4"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="vs">r"frequency </span><span class="kw">(</span><span class="vs">Hz</span><span class="kw">)</span><span class="vs">"</span>,</span>
+<span id="cb5-5"><a href="#cb5-5"></a>       ylabel<span class="op">=</span><span class="vs">r"</span><span class="dv">$</span><span class="cf">|</span><span class="vs">F</span><span class="cf">|</span><span class="dv">$</span><span class="vs">"</span>,</span>
+<span id="cb5-6"><a href="#cb5-6"></a>       title<span class="op">=</span><span class="vs">r"sqrt of power spectrum of </span><span class="dv">$</span><span class="vs">x</span><span class="kw">(</span><span class="vs">t</span><span class="kw">)</span><span class="dv">$</span><span class="vs">"</span>)<span class="op">;</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output cell-output-display">
 <div>
@@ -1101,13 +1110,13 @@ x(t) = 3 \sin(2\pi k_1 t) + \tfrac{1}{2} \cos(2\pi k_2 t) + 2
 <iframe width="560" height="315" src="https://www.youtube.com/embed/spUNpyF58BY?si=aaS6qgDLfFeakmwx" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen="">
 </iframe>
 <p>The power spectrum of any real-valued signal is symmetric between positive and negative frequencies, so let’s plot only the positive frequencies:</p>
-<div id="cell-10" class="cell" data-execution_count="6">
+<div id="cell-10" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-21T18:28:07.205363Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-21T18:28:07.205031Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-21T18:28:07.585642Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-21T18:28:07.580503Z&quot;}}" data-execution_count="6">
 <details class="code-fold">
 <summary>plot power spectrum</summary>
 <div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1"></a>halfN <span class="op">=</span> N<span class="op">//</span><span class="dv">2</span></span>
 <span id="cb6-2"><a href="#cb6-2"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
 <span id="cb6-3"><a href="#cb6-3"></a>ax.plot(k_dft[:halfN], dft_abs[:halfN])</span>
-<span id="cb6-4"><a href="#cb6-4"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="vs">r"</span><span class="dv">$</span><span class="er">\</span><span class="vs">xi</span><span class="dv">$</span><span class="vs"> </span><span class="kw">(</span><span class="vs">Hz</span><span class="kw">)</span><span class="vs">"</span>,</span>
+<span id="cb6-4"><a href="#cb6-4"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="vs">r"frequency </span><span class="kw">(</span><span class="vs">Hz</span><span class="kw">)</span><span class="vs">"</span>,</span>
 <span id="cb6-5"><a href="#cb6-5"></a>       ylabel<span class="op">=</span><span class="vs">r"</span><span class="dv">$</span><span class="cf">|</span><span class="vs">F</span><span class="cf">|</span><span class="dv">$</span><span class="vs">"</span>,</span>
 <span id="cb6-6"><a href="#cb6-6"></a>       title<span class="op">=</span><span class="vs">r"sqrt of power spectrum of </span><span class="dv">$</span><span class="vs">x</span><span class="kw">(</span><span class="vs">t</span><span class="kw">)</span><span class="dv">$</span><span class="vs">"</span>)<span class="op">;</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
@@ -1119,6 +1128,15 @@ x(t) = 3 \sin(2\pi k_1 t) + \tfrac{1}{2} \cos(2\pi k_2 t) + 2
 </div>
 </div>
 </div>
+<p>Look at the heights of the peaks: 2 at 0 Hz, 1.5 at 3 Hz, and 0.25 at 7 Hz. The signal is made of a constant 2, a sine of amplitude 3, and a cosine of amplitude ½. Why do the sine and cosine show up with only half of their amplitude?</p>
+<p>Euler’s formula lets us write sines and cosines as sums of complex exponentials:</p>
+<p><span class="math display">
+\cos(2\pi k t) = \frac{e^{2\pi i k t} + e^{-2\pi i k t}}{2},
+\qquad
+\sin(2\pi k t) = \frac{e^{2\pi i k t} - e^{-2\pi i k t}}{2i}.
+</span></p>
+<p>Each real oscillation is made of two complex exponentials, one at frequency <span class="math inline">+k</span> and one at <span class="math inline">-k</span>, and each carries half of the amplitude. That is why the full spectrum above has twin peaks at <span class="math inline">\pm 3</span> Hz and <span class="math inline">\pm 7</span> Hz, of heights 1.5 and 0.25. The constant term is a “wave” of zero frequency: it has no negative twin, so it keeps its full height.</p>
+<p>Rule of thumb: when plotting only the positive frequencies (and having divided the DFT by <span class="math inline">N</span>, as we did), multiply a peak’s height by 2 to get the amplitude of the wave, except at 0 Hz.</p>
 </section>
 <section id="fft" class="level2" data-number="51.2">
 <h2 data-number="51.2" class="anchored" data-anchor-id="fft"><span class="header-section-number">51.2</span> FFT</h2>
@@ -1126,17 +1144,17 @@ x(t) = 3 \sin(2\pi k_1 t) + \tfrac{1}{2} \cos(2\pi k_2 t) + 2
 <iframe width="560" height="315" src="https://www.youtube.com/embed/nmgFG7PUHfo?si=C8Cm1p2wMqDWrtxT" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen="">
 </iframe>
 <p>We can from now on use <code>scipy</code>’s implementation of the FFT.</p>
-<div id="cell-12" class="cell" data-execution_count="7">
+<div id="cell-13" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-21T18:28:07.592280Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-21T18:28:07.591363Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-21T18:28:07.600284Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-21T18:28:07.598046Z&quot;}}" data-execution_count="7">
 <div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1"></a>fft <span class="op">=</span> scipy.fft.fft(x) <span class="op">/</span> N</span>
 <span id="cb7-2"><a href="#cb7-2"></a>k_fft <span class="op">=</span> scipy.fft.fftfreq(N, dt)</span>
 <span id="cb7-3"><a href="#cb7-3"></a>fft_abs <span class="op">=</span> np.<span class="bu">abs</span>(fft)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<div id="cell-13" class="cell" data-execution_count="8">
+<div id="cell-14" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-21T18:28:07.605195Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-21T18:28:07.604873Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-21T18:28:07.936876Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-21T18:28:07.935377Z&quot;}}" data-execution_count="8">
 <details class="code-fold">
 <summary>plot power spectrum</summary>
 <div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
-<span id="cb8-2"><a href="#cb8-2"></a>ax.plot(k_fft, fft_abs)</span>
-<span id="cb8-3"><a href="#cb8-3"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="vs">r"</span><span class="dv">$</span><span class="er">\</span><span class="vs">xi</span><span class="dv">$</span><span class="vs"> </span><span class="kw">(</span><span class="vs">Hz</span><span class="kw">)</span><span class="vs">"</span>,</span>
+<span id="cb8-2"><a href="#cb8-2"></a>ax.plot(np.fft.fftshift(k_fft), np.fft.fftshift(fft_abs))</span>
+<span id="cb8-3"><a href="#cb8-3"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="vs">r"frequency </span><span class="kw">(</span><span class="vs">Hz</span><span class="kw">)</span><span class="vs">"</span>,</span>
 <span id="cb8-4"><a href="#cb8-4"></a>       ylabel<span class="op">=</span><span class="vs">r"</span><span class="dv">$</span><span class="cf">|</span><span class="vs">F</span><span class="cf">|</span><span class="dv">$</span><span class="vs">"</span>,</span>
 <span id="cb8-5"><a href="#cb8-5"></a>       title<span class="op">=</span><span class="vs">r"sqrt of power spectrum of </span><span class="dv">$</span><span class="vs">x</span><span class="kw">(</span><span class="vs">t</span><span class="kw">)</span><span class="dv">$</span><span class="vs">"</span>)<span class="op">;</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
@@ -1150,15 +1168,15 @@ x(t) = 3 \sin(2\pi k_1 t) + \tfrac{1}{2} \cos(2\pi k_2 t) + 2
 </div>
 <p>We have the exact same result as before :)</p>
 <p>Let’s zoom in.</p>
-<div id="cell-15" class="cell" data-execution_count="9">
+<div id="cell-16" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-21T18:28:07.941094Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-21T18:28:07.940679Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-21T18:28:08.285266Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-21T18:28:08.277307Z&quot;}}" data-execution_count="9">
 <details class="code-fold">
 <summary>plot power spectrum</summary>
-<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1"></a>dk <span class="op">=</span> <span class="dv">1</span> <span class="op">/</span> (t.<span class="bu">max</span>() <span class="op">-</span> t.<span class="bu">min</span>())</span>
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1"></a>dk <span class="op">=</span> <span class="dv">1</span> <span class="op">/</span> (N <span class="op">*</span> dt)  <span class="co"># frequency resolution</span></span>
 <span id="cb9-2"><a href="#cb9-2"></a>n <span class="op">=</span> <span class="bu">int</span>(<span class="dv">10</span><span class="op">/</span>dk)</span>
 <span id="cb9-3"><a href="#cb9-3"></a></span>
 <span id="cb9-4"><a href="#cb9-4"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
 <span id="cb9-5"><a href="#cb9-5"></a>ax.plot(k_fft[:n], fft_abs[:n])</span>
-<span id="cb9-6"><a href="#cb9-6"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="vs">r"</span><span class="dv">$</span><span class="er">\</span><span class="vs">xi</span><span class="dv">$</span><span class="vs"> </span><span class="kw">(</span><span class="vs">Hz</span><span class="kw">)</span><span class="vs">"</span>,</span>
+<span id="cb9-6"><a href="#cb9-6"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="vs">r"frequency </span><span class="kw">(</span><span class="vs">Hz</span><span class="kw">)</span><span class="vs">"</span>,</span>
 <span id="cb9-7"><a href="#cb9-7"></a>       ylabel<span class="op">=</span><span class="vs">r"</span><span class="dv">$</span><span class="cf">|</span><span class="vs">F</span><span class="cf">|</span><span class="dv">$</span><span class="vs">"</span>,</span>
 <span id="cb9-8"><a href="#cb9-8"></a>       title<span class="op">=</span><span class="vs">r"sqrt of power spectrum of </span><span class="dv">$</span><span class="vs">x</span><span class="kw">(</span><span class="vs">t</span><span class="kw">)</span><span class="dv">$</span><span class="vs">"</span>)<span class="op">;</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>

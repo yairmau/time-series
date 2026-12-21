@@ -117,6 +117,14 @@ gtag('config', 'G-43N4LS3BPR', { 'anonymize_ip': true});
 <link href="//netdna.bootstrapcdn.com/font-awesome/3.2.1/css/font-awesome.css" rel="stylesheet">
 
 <script>
+// The site renders math with KaTeX. Plotly (v6+) figure outputs also load MathJax,
+// which by default typesets the whole page on load: it grabs bare \begin{...}...\end{...}
+// environments (e.g. \begin{split}) before KaTeX runs, and they end up blank.
+// Keep MathJax available for Plotly, but don't let it typeset the page.
+window.MathJax = {startup: {typeset: false}};
+</script>
+
+<script>
 document.addEventListener("DOMContentLoaded", function() {
   // Wait for Quarto to finish building tooltips
   setTimeout(() => {
@@ -999,7 +1007,7 @@ window.Quarto = {
 f(t) = B\sin(2\pi f t)
 \tag{50.1}</span></span></p>
 <p>has two basic characteristics, its amplitude <span class="math inline">B</span> and frequency <span class="math inline">f</span>.</p>
-<div id="cell-2" class="cell" data-execution_count="1">
+<div id="cell-2" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-21T18:26:59.387728Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-21T18:26:59.387324Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-21T18:27:05.239994Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-21T18:27:05.237772Z&quot;}}" data-execution_count="1">
 <details class="code-fold">
 <summary>import stuff</summary>
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
@@ -1019,7 +1027,7 @@ f(t) = B\sin(2\pi f t)
 <span id="cb1-15"><a href="#cb1-15"></a>})</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 </div>
-<div id="cell-3" class="cell" data-execution_count="12">
+<div id="cell-3" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-21T18:27:05.245247Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-21T18:27:05.244622Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-21T18:27:05.251319Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-21T18:27:05.249704Z&quot;}}" data-execution_count="2">
 <details class="code-fold">
 <summary>data to plot</summary>
 <div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1"></a>T <span class="op">=</span> <span class="fl">2.0</span>  <span class="co"># s</span></span>
@@ -1032,7 +1040,7 @@ f(t) = B\sin(2\pi f t)
 <span id="cb2-8"><a href="#cb2-8"></a>c <span class="op">=</span> B <span class="op">*</span> np.cos(<span class="fl">2.0</span> <span class="op">*</span> np.pi <span class="op">*</span> f <span class="op">*</span> t)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 </div>
-<div id="cell-4" class="cell" data-execution_count="7">
+<div id="cell-4" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-21T18:27:05.254891Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-21T18:27:05.254566Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-21T18:27:29.248198Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-21T18:27:29.241955Z&quot;}}" data-execution_count="3">
 <details class="code-fold">
 <summary>plot</summary>
 <div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>,<span class="dv">4</span>))</span>
@@ -1081,7 +1089,7 @@ f = \frac{1}{T}.
 \tag{50.2}</span></span></p>
 <p>When time is in seconds, then the frequency is measured in Hertz (Hz). For the graph above, therefore, we see a wave whose frequency is <span class="math inline">f = 1/(2 \text{ s}) = 0.5</span> Hz.</p>
 <p>In the figure below, we see what happens when we vary the values of the frequency and amplitude.</p>
-<div id="cell-6" class="cell" data-execution_count="11">
+<div id="cell-6" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-21T18:27:29.962088Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-21T18:27:29.961194Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-21T18:27:37.724500Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-21T18:27:37.721677Z&quot;}}" data-execution_count="4">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1"></a>t20b <span class="op">=</span> mpl.colormaps[<span class="st">'tab20b'</span>]</span>
@@ -1145,7 +1153,7 @@ f = \frac{1}{T}.
 </div>
 </div>
 </div>
-<p>The graph above introduces two new characteristics of a wave, its phase <span class="math inline">\phi</span>, and its offset <span class="math inline">B</span>. A more general description of a sine wave is</p>
+<p>The graph above introduces a new characteristic of a wave, its phase <span class="math inline">\phi</span> (the curves in each panel are stacked vertically only so they don’t overlap). Adding the phase and an offset <span class="math inline">B_0</span>, a more general description of a sine wave is</p>
 <p><span id="eq-sin-Bf-phi"><span class="math display">
 f(t) = B\sin(2\pi f t + \phi) + B_0.
 \tag{50.3}</span></span></p>
@@ -1159,21 +1167,23 @@ A\cos(2\pi f t + \phi) + A_0
 \tag{50.5}</span></span></p>
 <p>One final point before we jump into the deep waters is that the sine and cosine functions are related through a simple phase shift:</p>
 <p><span class="math display">
-\cos\left(2\pi f t + \frac{\pi}{2}\right) = \sin\left(2\pi f t\right)
+\cos\left(2\pi f t - \frac{\pi}{2}\right) = \sin\left(2\pi f t\right)
 </span></p>
-<div id="cell-8" class="cell" data-execution_count="20">
+<div id="cell-8" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-21T18:27:37.731856Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-21T18:27:37.731071Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-21T18:27:41.139743Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-21T18:27:41.136861Z&quot;}}" data-execution_count="5">
 <details class="code-fold">
 <summary>plot sine and cosine</summary>
-<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>,<span class="dv">4</span>))</span>
-<span id="cb5-2"><a href="#cb5-2"></a>ax.plot(t, s, color<span class="op">=</span><span class="st">"magenta"</span>, lw<span class="op">=</span><span class="dv">3</span>)</span>
-<span id="cb5-3"><a href="#cb5-3"></a>ax.plot(t, c, color<span class="op">=</span><span class="st">"goldenrod"</span>, lw<span class="op">=</span><span class="dv">3</span>)</span>
-<span id="cb5-4"><a href="#cb5-4"></a>ax.plot(t, <span class="dv">0</span><span class="op">*</span>t, color<span class="op">=</span><span class="st">"black"</span>, ls<span class="op">=</span><span class="st">":"</span>)</span>
-<span id="cb5-5"><a href="#cb5-5"></a>ax.text(<span class="fl">2.5</span>, <span class="fl">0.64</span>, <span class="st">"sine"</span>, ha<span class="op">=</span><span class="st">"center"</span>, color<span class="op">=</span><span class="st">"magenta"</span>)</span>
-<span id="cb5-6"><a href="#cb5-6"></a>ax.text(<span class="fl">2.0</span>, <span class="fl">0.64</span>, <span class="st">"cosine"</span>, ha<span class="op">=</span><span class="st">"center"</span>, color<span class="op">=</span><span class="st">"goldenrod"</span>)</span>
-<span id="cb5-7"><a href="#cb5-7"></a>ax.<span class="bu">set</span>(xlim<span class="op">=</span>[t[<span class="dv">0</span>], t[<span class="op">-</span><span class="dv">1</span>]],</span>
-<span id="cb5-8"><a href="#cb5-8"></a>       ylim<span class="op">=</span>[<span class="op">-</span><span class="fl">0.8</span>, <span class="fl">0.8</span>],</span>
-<span id="cb5-9"><a href="#cb5-9"></a>       xlabel<span class="op">=</span><span class="st">"time (s)"</span>,</span>
-<span id="cb5-10"><a href="#cb5-10"></a>       ylabel<span class="op">=</span><span class="st">"signal"</span>)<span class="op">;</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1"></a>s <span class="op">=</span> B <span class="op">*</span> np.sin(<span class="fl">2.0</span> <span class="op">*</span> np.pi <span class="op">*</span> f <span class="op">*</span> t)</span>
+<span id="cb5-2"><a href="#cb5-2"></a></span>
+<span id="cb5-3"><a href="#cb5-3"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>,<span class="dv">4</span>))</span>
+<span id="cb5-4"><a href="#cb5-4"></a>ax.plot(t, s, color<span class="op">=</span><span class="st">"magenta"</span>, lw<span class="op">=</span><span class="dv">3</span>)</span>
+<span id="cb5-5"><a href="#cb5-5"></a>ax.plot(t, c, color<span class="op">=</span><span class="st">"goldenrod"</span>, lw<span class="op">=</span><span class="dv">3</span>)</span>
+<span id="cb5-6"><a href="#cb5-6"></a>ax.plot(t, <span class="dv">0</span><span class="op">*</span>t, color<span class="op">=</span><span class="st">"black"</span>, ls<span class="op">=</span><span class="st">":"</span>)</span>
+<span id="cb5-7"><a href="#cb5-7"></a>ax.text(<span class="fl">2.5</span>, <span class="fl">0.64</span>, <span class="st">"sine"</span>, ha<span class="op">=</span><span class="st">"center"</span>, color<span class="op">=</span><span class="st">"magenta"</span>)</span>
+<span id="cb5-8"><a href="#cb5-8"></a>ax.text(<span class="fl">2.0</span>, <span class="fl">0.64</span>, <span class="st">"cosine"</span>, ha<span class="op">=</span><span class="st">"center"</span>, color<span class="op">=</span><span class="st">"goldenrod"</span>)</span>
+<span id="cb5-9"><a href="#cb5-9"></a>ax.<span class="bu">set</span>(xlim<span class="op">=</span>[t[<span class="dv">0</span>], t[<span class="op">-</span><span class="dv">1</span>]],</span>
+<span id="cb5-10"><a href="#cb5-10"></a>       ylim<span class="op">=</span>[<span class="op">-</span><span class="fl">0.8</span>, <span class="fl">0.8</span>],</span>
+<span id="cb5-11"><a href="#cb5-11"></a>       xlabel<span class="op">=</span><span class="st">"time (s)"</span>,</span>
+<span id="cb5-12"><a href="#cb5-12"></a>       ylabel<span class="op">=</span><span class="st">"signal"</span>)<span class="op">;</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output cell-output-display">
 <div>
@@ -1237,7 +1247,7 @@ f(t) = \int_{-\infty}^{\infty} F(k) e^{2\pi i k t}dk,
 </span></p>
 <p>where <span class="math inline">F(k)</span> now takes the role of the coefficients from before, and it is given by</p>
 <p><span class="math display">
-F(k) = \int_{-\infty}^{\infty} f(t) e^{-2\pi i k t}dk.
+F(k) = \int_{-\infty}^{\infty} f(t) e^{-2\pi i k t}dt.
 </span></p>
 <p>If <span class="math inline">t</span> is in seconds, the frequency <span class="math inline">k</span> is given in Hertz (Hz).</p>
 <p>See the following animations to visualize the theorem in action.</p>
@@ -1260,7 +1270,7 @@ f(t)=
 0, &amp; \text{otherwise}
 \end{cases}
 </span></p>
-<div id="cell-13" class="cell" data-execution_count="10">
+<div id="cell-13" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-21T18:27:41.164649Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-21T18:27:41.164066Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-21T18:27:51.403019Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-21T18:27:51.399921Z&quot;}}" data-execution_count="6">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1"></a>pi <span class="op">=</span> np.pi</span>

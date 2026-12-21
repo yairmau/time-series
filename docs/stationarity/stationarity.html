@@ -102,6 +102,14 @@ gtag('config', 'G-43N4LS3BPR', { 'anonymize_ip': true});
 <link href="//netdna.bootstrapcdn.com/font-awesome/3.2.1/css/font-awesome.css" rel="stylesheet">
 
 <script>
+// The site renders math with KaTeX. Plotly (v6+) figure outputs also load MathJax,
+// which by default typesets the whole page on load: it grabs bare \begin{...}...\end{...}
+// environments (e.g. \begin{split}) before KaTeX runs, and they end up blank.
+// Keep MathJax available for Plotly, but don't let it typeset the page.
+window.MathJax = {startup: {typeset: false}};
+</script>
+
+<script>
 document.addEventListener("DOMContentLoaded", function() {
   // Wait for Quarto to finish building tooltips
   setTimeout(() => {

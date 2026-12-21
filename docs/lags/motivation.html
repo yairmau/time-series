@@ -82,6 +82,14 @@ gtag('config', 'G-43N4LS3BPR', { 'anonymize_ip': true});
 <link href="//netdna.bootstrapcdn.com/font-awesome/3.2.1/css/font-awesome.css" rel="stylesheet">
 
 <script>
+// The site renders math with KaTeX. Plotly (v6+) figure outputs also load MathJax,
+// which by default typesets the whole page on load: it grabs bare \begin{...}...\end{...}
+// environments (e.g. \begin{split}) before KaTeX runs, and they end up blank.
+// Keep MathJax available for Plotly, but don't let it typeset the page.
+window.MathJax = {startup: {typeset: false}};
+</script>
+
+<script>
 document.addEventListener("DOMContentLoaded", function() {
   // Wait for Quarto to finish building tooltips
   setTimeout(() => {
@@ -959,7 +967,7 @@ window.Quarto = {
 <section id="the-ocean-is-late" class="level2 page-columns page-full" data-number="45.1">
 <h2 data-number="45.1" class="anchored" data-anchor-id="the-ocean-is-late"><span class="header-section-number">45.1</span> the ocean is late</h2>
 <p>Remember the North Atlantic sea surface temperature from the seasonality part? Here are its last few years, together with the elevation of the sun at noon in the middle of the region (30°N):</p>
-<div id="1f5a32eb" class="cell" data-execution_count="1">
+<div id="b4b3da5a" class="cell" data-execution_count="1">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
@@ -971,7 +979,7 @@ window.Quarto = {
 </div>
 <p>The sun is highest on the June solstice, around June 21. But the ocean is warmest at the end of August, more than two months later (red arrows). The same happens in winter: the sun is lowest in late December, but the ocean is coldest in early March.</p>
 <p>Let’s look at the <em>typical</em> year, averaging every calendar day over all the years since 1982:</p>
-<div id="b8dbda62" class="cell" data-execution_count="2">
+<div id="163526c0" class="cell" data-execution_count="2">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
