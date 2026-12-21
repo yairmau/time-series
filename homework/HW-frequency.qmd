@@ -1,0 +1,364 @@
+## HW: frequency
+
+This homework comes with the sessions on the Fourier transform, the DFT, sound and music,
+sampling, and filtering. Read all the instructions before you start.
+
+::: {.alert .alert-info}
+##### why homework? {.unnumbered}
+
+This is where you build intuition: you will play with parameters and get surprised by what the
+data tells you. Doing the homework is **essential to prepare for the exams**. In the exams there
+will be no computations. I will show you a series or a spectrum and ask you to reason about it,
+and the questions will be variations of what you do here. Homework is the training, the exam is
+the match.
+
+Read the [AI policy](/basics/AI-policy.html) before you start. AI is welcome here, but **write
+your prediction before you run the code or ask an AI**.
+:::
+
+::: {.alert .alert-warning}
+##### where to spend your time {.unnumbered}
+
+Not all effort is equal. For every obstacle you meet, ask yourself: is this **productive
+friction** or **pointless friction**?
+
+- *Productive:* sketching the spectrum you expect before computing it, working out where a peak
+  comes from, deciding whether a peak is real.
+- *Pointless:* fighting with axis labels, colors or tick formats, an obscure error message,
+  remembering the name of an argument.
+
+Spend your time on the first kind, and get help for the second (AI, a classmate, a quick search).
+A clear graph is enough, nobody needs a beautiful one. If you have been stuck on the same
+cosmetic detail for 15 minutes, move on.
+:::
+
+## the data
+
+Use the station and the year of the previous homeworks: global radiation and temperature. Two
+parts use **simulated** series, because when we build the signal ourselves we know exactly what
+the spectrum should show. Use the last digits of your ID number as the `seed`.
+
+Download this <a href="/homework/HW-frequency-template.ipynb" download>Jupyter Notebook
+template</a>. It loads your data, makes an **hourly** version and a **10-minute** version, fills
+short gaps by interpolation (the FFT needs a value at every time step), and defines the functions
+you need:
+
+- `spectrum(x, dt)` returns the positive frequencies and $|F|$, the absolute value of the FFT
+  divided by $N$, exactly as in the [DFT and FFT](/frequency/dft-and-fft.ipynb) page. The
+  frequency is in cycles per unit of `dt`: if you give `dt` in days (one hour is `dt = 1/24`), the
+  frequency $\xi$ is in **cycles per day**. Use cycles per day everywhere in this homework.
+- `white_noise(n, rng)`, `random_walk(n, rng)` and `ar1(phi, n, rng)`, simulators of the
+  processes you met in the stationarity homework.
+
+Remember the rule of thumb from the [DFT and FFT](/frequency/dft-and-fft.ipynb) page: a wave of
+amplitude $B$ shows up as a peak of height $B/2$ at $+\xi$ (and another one at $-\xi$, which we
+don't plot), while a constant $B_0$ shows up with its full height at $\xi = 0$.
+
+## how to work
+
+For every graph below, do these three steps, in this order:
+
+1. **Predict.** Before running anything, **sketch on paper** what you expect to see (a quick
+   sketch, not a work of art), and describe it in one or two sentences in the notebook. The exam
+   will ask you to reason this way, so this is training.
+2. **Run.** Make the graph.
+3. **Explain.** Compare what you got with what you predicted. If you were surprised, find out why.
+
+A wrong prediction is not a mistake, it is where the learning happens. Please do not edit your
+prediction after the fact.
+
+## part 1: a spectrum you can predict
+
+Build a fake temperature record, hourly, exactly 20 days long:
+
+$$
+T(t) = 22 + 7\cos\big(2\pi \cdot 1 \cdot (t - t_\text{max})\big) + 3\cos\big(2\pi \cdot 0.2 \cdot t\big),
+$$
+
+with $t$ in days. The first term is the mean, the second a daily cycle whose maximum is at
+$t_\text{max} = 14/24$ (two in the afternoon), and the third a "weather" cycle that repeats every 5
+days: its frequency is $0.2 = 1/5$ cycles per day. Feel free to choose your own numbers.
+
+- **Predict:** sketch the spectrum between 0 and 3 cycles per day. Where are the peaks, and how
+  tall is each one? Now move the daily maximum to 18:00: what changes in the spectrum?
+- **Explain:** compute and plot both spectra. Were the heights right? Why didn't moving the
+  maximum change anything? What information about the signal does $|F|$ throw away?
+
+**What if...** the record is 20.5 days long instead of 20? Predict what happens to the peaks,
+then try it. Count how many complete cycles of each wave fit in the record, and explain what you
+see. (Look again at the definition $\xi_k = k/(N\Delta t)$: which frequencies does the DFT
+"know"?)
+
+<details>
+<summary>hint</summary>
+```{.python}
+dt = 1 / 24                       # one hour, in days
+t = np.arange(0, 20, dt)          # 20 days
+T = 22 + 7 * np.cos(2 * np.pi * 1 * (t - 14/24)) + 3 * np.cos(2 * np.pi * 0.2 * t)
+xi, F = spectrum(T, dt)
+ax.plot(xi, F, 'o-')
+```
+</details>
+
+## part 2: the shape of a day
+
+In the [sound and music](/frequency/sound.ipynb) page, the flute and the trumpet played the same
+note: same peak positions, different peak heights. The shape of the wave, its *timbre*, is in the
+heights of the harmonics. The sun and the air also play "the same note", one cycle per day. Do they
+have the same timbre?
+
+Take one summer month of **hourly** radiation and temperature.
+
+- **Predict:** sketch one typical day of each. Which one looks more like a pure cosine? Sketch
+  both spectra between 0 and 6 cycles per day: at which frequencies are the peaks, and which
+  series has relatively stronger high harmonics?
+- **Explain:** plot the two spectra (use a logarithmic $y$ axis, to see the small peaks too).
+  Compare the height of each harmonic with the height of the first one. Which features of the
+  radiation's daily shape need high harmonics? Why does the temperature need so few?
+
+**What if...** you repeat it for a winter month? The sunny part of the day is shorter in winter.
+Predict whether the radiation's harmonics will be relatively stronger or weaker than in summer,
+then check. Connect your answer to the [rectangle and sinc](/frequency/fourier.ipynb) animation
+in the Fourier transform page: what happens to a spectrum when a pulse gets narrower?
+
+<details>
+<summary>hint</summary>
+```{.python}
+month = hourly.loc['2024-07']
+xi, F_rad = spectrum(month['radiation'], 1/24)
+xi, F_temp = spectrum(month['temperature'], 1/24)
+ax.semilogy(xi, F_rad / F_rad[np.argmin(np.abs(xi - 1))])   # relative to the first harmonic
+```
+</details>
+
+## part 3: one year of temperature
+
+Now take the whole year of **hourly** temperature.
+
+- **Predict:** sketch the spectrum between 0 and 3 cycles per day (logarithmic $y$ axis). Which
+  peaks will be there, and which will be the tallest? Then zoom into the range 0.95-1.05 cycles
+  per day: do you expect one single peak at exactly 1 cycle per day?
+- **Explain:** plot it. Name every clear peak, and give its period. You will find two small peaks
+  right next to the daily one. How far from it are they, in cycles per day? What period does that
+  distance correspond to? (These are the peaks at 0.997 and 1.003 days that appeared in [practice
+  1](/frequency/fft_practice_temperature.ipynb).)
+
+**What if...** you build a fake signal with a daily cycle whose amplitude grows in summer and
+shrinks in winter, $\big(6 + A\cos(2\pi t/365)\big)\cos(2\pi t)$? Predict where its peaks are and
+how tall they are, then check. Use the identity
+$\cos a \cos b = \tfrac{1}{2}\cos(a+b) + \tfrac{1}{2}\cos(a-b)$. What do the small peaks of
+your real data tell you about your station?
+
+<details>
+<summary>hint</summary>
+```{.python}
+xi, F = spectrum(hourly['temperature'], 1/24)
+ax.semilogy(xi, F)
+ax.set_xlim(0.95, 1.05)
+
+t = np.arange(0, 366, 1/24)
+fake = (6 + 1.5 * np.cos(2 * np.pi * t / 366)) * np.cos(2 * np.pi * t)
+```
+</details>
+
+## part 4: how long is long enough?
+
+The [frequencies](/frequency/frequencies.ipynb) page says that the spacing between two
+neighboring frequencies of the DFT is $\Delta\xi = 1/(N\Delta t)$, one over the length of the
+record.
+
+Compute the spectrum of the hourly temperature for 3 days and 30 days, both starting on the same
+day, and for the whole year.
+
+- **Predict:** for each record, what is $\Delta\xi$, and what is the lowest frequency (other than
+  zero) in the spectrum? In which of the three can you see the annual cycle? The daily peak?
+  The two small peaks of part 3?
+- **Explain:** plot the three spectra on the same axes, between 0 and 3 cycles per day. Mark the
+  points, not only the lines, so you can see where the DFT has values. Were you right? Where did
+  the annual cycle go in the 3-day spectrum?
+
+**What if...** you take the 30 days with **10-minute** data instead of hourly data? Six times
+more points: will the peaks be six times sharper? Predict $\Delta\xi$ and the highest frequency
+of each spectrum, then check. Which property of the spectrum does the record length control, and
+which one does the time step control?
+
+<details>
+<summary>hint</summary>
+```{.python}
+for days in [3, 30, 366]:
+    chunk = hourly['temperature'].iloc[:days * 24]
+    xi, F = spectrum(chunk, 1/24)
+    print(days, "days: d_xi =", xi[1], "cycles/day")
+```
+</details>
+
+## part 5: Nyquist and aliasing
+
+The [Nyquist-Shannon theorem](/frequency/frequencies.ipynb) says that sampling every $\Delta t$,
+we can't see periods shorter than $2\Delta t$. What happens to them? They don't disappear: they
+show up somewhere else, disguised as slower waves. Let's see it with our own temperature.
+
+Take four summer months of **10-minute** temperature. Make three new series by keeping only
+one reading out of many (not averaging!): one reading every 3 hours, one every 24 hours, and one
+every 25 hours.
+
+- **Predict:** for each one, what is the Nyquist period? Is the daily cycle still visible?
+  Sketch the three series against time. The 24-hour one keeps the reading at the same hour every
+  day: what does it look like? The 25-hour one is one hour later every day: what does it look like?
+- **Explain:** plot each series against time, on top of the full 10-minute series, and plot their
+  spectra. Were you right? For the 25-hour series, measure the period of the fake cycle, both in
+  the time plot and in the spectrum. Explain it: after how many readings does the reading hour
+  come back to the start? Look closely at the shape of the fake cycle: does it rise fast and fall
+  slowly, or the opposite? Why?
+
+**What if...** one reading every 23 hours? Predict the period and the shape of the fake cycle,
+then check. (Have you ever seen the wheels of a car in a film turn backwards?)
+
+<details>
+<summary>hint</summary>
+```{.python}
+summer = ten_min['temperature'].loc['2024-06-01':'2024-09-30']
+every_25h = summer.iloc[::25 * 6]          # 6 points per hour: one reading every 25 hours
+xi, F = spectrum(every_25h, 25 / 24)       # the time step is now 25 hours, in days
+```
+</details>
+
+## part 6: the colors of noise
+
+In [white and colored noise](/frequency/frequencies.ipynb#white-and-colored-noise) we saw that
+white noise has a flat spectrum, and that its running sum, a random walk, has a red one,
+$|F| \propto 1/\xi$. The AR(1) process is somewhere in between: each step keeps only a fraction
+$\phi$ of the previous one.
+
+Simulate, with $N = 10{,}000$: white noise, a random walk, and an AR(1) process with $\phi = 0.9$.
+Use $\Delta t = 1$ (the frequency is then in cycles per time step).
+
+- **Predict:** sketch the three spectra on log-log axes. The AR(1) "forgets" itself after a few
+  steps (remember its ACF): what does its spectrum look like at frequencies much lower than that,
+  and much higher? Is a single spectrum of white noise smooth and flat, or jagged? With
+  $N = 100{,}000$, will it be less jagged?
+- **Explain:** plot them. Were you right? Connect the shape of the AR(1) spectrum to how the
+  series looks in time. Compute the white noise spectrum again with $N = 100{,}000$ and compare.
+
+**What if...** a weak periodic signal is buried in the noise? Add a sine of amplitude 0.2 and
+period 10 steps to white noise of standard deviation 1. Plot the series with $N = 100$ and
+$N = 10{,}000$, and their spectra. Can you see the sine in the time series? In the spectrum?
+Predict first: when $N$ grows, what happens to the height of the sine's peak, and to the typical
+height of the noise around it?
+
+<details>
+<summary>hint</summary>
+```{.python}
+rng = np.random.default_rng(seed)
+x_white = white_noise(10_000, rng)
+xi, F = spectrum(x_white, 1)
+ax.loglog(xi[1:], F[1:])     # skip xi = 0: log(0) is minus infinity
+
+n = np.arange(100)
+x = white_noise(100, rng) + 0.2 * np.sin(2 * np.pi * n / 10)
+```
+</details>
+
+## part 7: filtering, with and without the convolution theorem
+
+A running average with a window of 24 or 48 hours removes the daily cycle completely, but a window
+of 36 hours doesn't. The [convolution theorem](/frequency/convolution-theorem.ipynb) explains why:
+smoothing multiplies the spectrum of the signal by the spectrum of the kernel.
+
+Take one summer month of **hourly** temperature.
+
+- **Predict:** the spectrum of a boxcar kernel of width $W$ is a sinc whose zeros are at
+  $\xi = 1/W, 2/W, 3/W, \dots$ (see [kernels and their spectral
+  signatures](/frequency/convolution-theorem.ipynb)). For $W$ = 24, 36 and 48 hours, sketch the
+  kernel's spectrum between 0 and 4 cycles per day, and mark where the daily harmonics (1, 2, 3...
+  cycles per day) fall. Which windows will remove the daily cycle? Which harmonics will survive
+  the 36-hour window, and how strong will they be?
+- **Explain:** smooth with the three windows (`rolling(W, center=True).mean()`), and plot the
+  three smoothed series, and their spectra together with the spectrum of the original. Were you
+  right? Now look carefully at the daily wiggles that survived the 36-hour window: at what time
+  of day are they highest? Compare with the hour of the real daily maximum, and explain it using
+  the **sign** of the sinc at 1 cycle per day.
+
+**What if...** we filter by zeroing the FFT above 0.5 cycles per day (as in the
+[filtering](/frequency/filtering.ipynb) page), and the series has a sudden jump? Add 3 °C to the
+second half of your month (a sensor was replaced), and filter it with the Fourier filter and with
+the 24-hour running average. The weather will hide most of what the filters do to the jump, but
+both filters are *linear*: filtering (data + jump) gives (filtered data) + (filtered jump). So
+subtract the filtered original month from the filtered jumped month, and you are left with what
+each filter did to the jump alone. Predict the shape of each, sketch it, then plot it. What does
+the Fourier filter do near the jump, and near the two ends of the month? Which filter would you
+trust there?
+
+<details>
+<summary>hint</summary>
+```{.python}
+month = hourly['temperature'].loc['2024-07']
+smooth = {W: month.rolling(W, center=True).mean().dropna() for W in [24, 36, 48]}
+
+def fourier_lowpass(x, cutoff, dt=1/24):
+    F = np.fft.fft(np.asarray(x))
+    xi_all = np.fft.fftfreq(len(x), dt)
+    F[np.abs(xi_all) > cutoff] = 0     # both positive AND negative frequencies
+    return np.fft.ifft(F).real
+
+jumped = month.copy()
+jumped.iloc[len(month) // 2:] += 3
+effect_fourier = fourier_lowpass(jumped, 0.5) - fourier_lowpass(month, 0.5)
+```
+</details>
+
+## part 8: think like in the exam
+
+Answer in your own words, in a few sentences each. No code is needed for this part, but you can
+use your own graphs as evidence.
+
+1. The figure shows four series, A to D (left), and their spectra, 1 to 4 (right), not in the same
+   order. Match each series to its spectrum, and say what gave it away.
+
+    ![](frequency-question-A.png){width="95%"}
+
+1. The spectrum of the hourly temperature of a station during one July (computed as in this
+   homework) has a peak of height 26 at $\xi = 0$ and a peak of height 4 at $\xi = 1$ cycle per
+   day. What is the mean temperature? Roughly, what is the difference between the warmest and the
+   coldest hour of a typical day?
+1. A colleague analyzes **hourly** data and reports a strong oscillation with a period of 90
+   minutes. Can that be right? Now suppose the sensor really oscillates with a period of 50
+   minutes, and is read once an hour: at what period will this oscillation show up in the
+   spectrum?
+1. The grapevine leaf of [practice 2](/frequency/fft_practice_stomata.ipynb) oscillates with a
+   period of about 30 minutes. A cheaper instrument records the transpiration once every 20
+   minutes. Will the oscillation be in the spectrum? Where?
+1. A single click (one value of 1 in a long series of zeros) has a perfectly flat $|F|$, and white
+   noise has a flat $|F|$ too (on average). How can two series that look so different have the
+   same spectrum? What is missing from $|F|$?
+1. A colleague smoothed a temperature series with a running average of 36 hours, and is surprised
+   that the smoothed series still has a daily cycle, with its maximum at night. Explain what
+   happened, and suggest a better window.
+1. To filter a series, a colleague zeroes all the frequencies above a cutoff in the FFT, but only
+   the positive ones, and gets a complex series back from the inverse FFT. Why? What should they
+   have done?
+
+## bonus
+
+Optional, for the curious. Choose one:
+
+- Record yourself singing a vowel ("aaa") on a steady note, and then another vowel ("eee") on the
+  same note. Find the fundamental and the harmonics. What is the same in the two spectra, and what
+  is different? Which one is the "timbre" of the vowel?
+- In [practice 3](/frequency/fft_practice_stayin_alive.ipynb), the FFT found a tempo of 208 beats
+  per minute, while the song is usually listed at about 104. Find the tempo of a song of your
+  choice, and explain any factor of 2 that you find.
+
+## guidelines
+
+A graph is good enough when it has:
+
+1. a title, and named axes with units;
+1. readable tick labels;
+1. a legend, if there is more than one line;
+1. a size that lets you see everything clearly.
+
+## AI declaration
+
+At the end of your notebook, write a line or two: which AI tools you used, and what you used them
+for.
