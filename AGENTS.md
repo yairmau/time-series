@@ -37,10 +37,11 @@ When the user does ask for a build:
   the diff stays scoped.
 - A full render deletes the built output of pages that aren't in the book nav, even if other pages
   link to them. Known case: `stationarity/dickey-fuller.qmd` (linked from
-  `stationarity/practice_ARIMA.ipynb`). Restore it afterwards with
-  `git checkout -- docs/stationarity/dickey-fuller.html docs/stationarity/dickey-fuller_files`,
-  together with any `docs/site_libs/` files it references that the render deleted. Re-rendering it
-  locally fails because Quarto's Python environment lacks `statsmodels`.
+  `stationarity/practice_ARIMA.ipynb`). After a full render, rebuild it with its own profile
+  (`_quarto-notes.yml`): `quarto render stationarity/dickey-fuller.qmd --profile notes`. It
+  carries its own styles in `docs/stationarity/dickey-fuller_files/libs/`, so it needs nothing
+  from `docs/site_libs/`: files there that the render deletes are unused leftovers of older Quarto
+  versions, and can go.
 
 ## Interactive widgets
 
