@@ -982,8 +982,13 @@ window.Quarto = {
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
-  <li><a href="#apply-fft" id="toc-apply-fft" class="nav-link active" data-scroll-target="#apply-fft"><span class="header-section-number">58.1</span> apply FFT</a></li>
-  <li><a href="#apply-fft-on-resampled-timeseries" id="toc-apply-fft-on-resampled-timeseries" class="nav-link" data-scroll-target="#apply-fft-on-resampled-timeseries"><span class="header-section-number">58.2</span> Apply FFT on resampled timeseries</a></li>
+  <li><a href="#listen-for-the-beat" id="toc-listen-for-the-beat" class="nav-link active" data-scroll-target="#listen-for-the-beat"><span class="header-section-number">58.1</span> Listen for the beat</a></li>
+  <li><a href="#apply-fft" id="toc-apply-fft" class="nav-link" data-scroll-target="#apply-fft"><span class="header-section-number">58.2</span> What does the microphone pick up?</a></li>
+  <li><a href="#measure-the-sound-power" id="toc-measure-the-sound-power" class="nav-link" data-scroll-target="#measure-the-sound-power"><span class="header-section-number">58.3</span> Measure the sound power</a></li>
+  <li><a href="#how-often-does-the-pattern-repeat" id="toc-how-often-does-the-pattern-repeat" class="nav-link" data-scroll-target="#how-often-does-the-pattern-repeat"><span class="header-section-number">58.4</span> How often does the pattern repeat?</a></li>
+  <li><a href="#apply-fft-on-resampled-timeseries" id="toc-apply-fft-on-resampled-timeseries" class="nav-link" data-scroll-target="#apply-fft-on-resampled-timeseries"><span class="header-section-number">58.5</span> Which peak stands out in the FFT?</a></li>
+  <li><a href="#change-the-block-length" id="toc-change-the-block-length" class="nav-link" data-scroll-target="#change-the-block-length"><span class="header-section-number">58.6</span> Change the block length</a></li>
+  <li><a href="#compare-with-your-taps" id="toc-compare-with-your-taps" class="nav-link" data-scroll-target="#compare-with-your-taps"><span class="header-section-number">58.7</span> Compare with your taps</a></li>
   </ul>
 </nav>
     </div>
@@ -1009,98 +1014,556 @@ window.Quarto = {
 </header>
 
 
-<p>Here we will find the tempo of a song.<br>
-First let’s listen to the song:</p>
-<audio controls="controls">
-<source src="stayin_alive.wav" type="audio/wav">
+<section id="listen-for-the-beat" class="level2" data-number="58.1">
+<h2 data-number="58.1" class="anchored" data-anchor-id="listen-for-the-beat"><span class="header-section-number">58.1</span> Listen for the beat</h2>
+<p>How fast is <em>Stayin’ Alive</em>? Play the clip and tap along at least five times. Use the space bar or the button. Each mark shows one tap.</p>
+<div id="beat-lab" class="beat-card" aria-label="Tap along to Stayin’ Alive" role="group">
+<audio controls="" preload="metadata" src="stayin_alive.wav" id="beat-song" aria-label="Stayin’ Alive, 17-second clip">
 </audio>
-<p><a href="https://www.youtube.com/watch?v=fNFzfwLM72c">Link</a> to the full song on youtube.</p>
-<div id="cell-2" class="cell" data-execution_count="1">
-<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="cb1-2"><a href="#cb1-2"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb1-3"><a href="#cb1-3"></a><span class="im">from</span> matplotlib <span class="im">import</span> pyplot <span class="im">as</span> plt</span>
-<span id="cb1-4"><a href="#cb1-4"></a><span class="im">import</span> seaborn <span class="im">as</span> sns</span>
-<span id="cb1-5"><a href="#cb1-5"></a><span class="im">from</span> scipy.io <span class="im">import</span> wavfile</span>
-<span id="cb1-6"><a href="#cb1-6"></a><span class="im">import</span> math</span>
-<span id="cb1-7"><a href="#cb1-7"></a><span class="im">import</span> scipy</span>
-<span id="cb1-8"><a href="#cb1-8"></a><span class="im">from</span> scipy.signal <span class="im">import</span> find_peaks</span>
-<span id="cb1-9"><a href="#cb1-9"></a></span>
-<span id="cb1-10"><a href="#cb1-10"></a><span class="co"># %matplotlib widget</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="beat-row" hidden="">
+<button type="button" id="beat-tap" aria-keyshortcuts="Space">
+Tap the beat <span>Space</span>
+</button>
+<div class="beat-rate">
+<small>Your tempo</small><strong><span id="beat-bpm">—</span> BPM</strong>
 </div>
-<p>Import audio timeseries</p>
-<div id="cell-4" class="cell" data-execution_count="2">
-<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1"></a>samplerate, audio_stereo <span class="op">=</span> wavfile.read(<span class="st">'stayin_alive.wav'</span>)</span>
-<span id="cb2-2"><a href="#cb2-2"></a>audio <span class="op">=</span> audio_stereo[:, <span class="dv">0</span>]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<p>Standardize and plot.</p>
-<div id="cell-6" class="cell">
-<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1"></a>audio <span class="op">=</span> (audio <span class="op">-</span> np.mean(audio))<span class="op">/</span>np.std(audio)</span>
-<span id="cb3-2"><a href="#cb3-2"></a>length <span class="op">=</span> audio.shape[<span class="dv">0</span>] <span class="op">/</span> samplerate</span>
-<span id="cb3-3"><a href="#cb3-3"></a>time <span class="op">=</span> np.linspace(<span class="fl">0.</span>, length, audio.shape[<span class="dv">0</span>])</span>
-<span id="cb3-4"><a href="#cb3-4"></a></span>
-<span id="cb3-5"><a href="#cb3-5"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
-<span id="cb3-6"><a href="#cb3-6"></a>ax.plot(time, audio)</span>
-<span id="cb3-7"><a href="#cb3-7"></a>ax.set_xlabel(<span class="st">"Time (s)"</span>)</span>
-<span id="cb3-8"><a href="#cb3-8"></a>ax.set_ylabel(<span class="st">"Amplitude"</span>)</span>
-<span id="cb3-9"><a href="#cb3-9"></a></span>
-<span id="cb3-10"><a href="#cb3-10"></a>plt.tight_layout()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div id="beat-strip" hidden="" aria-hidden="true">
+
+</div>
+<p class="beat-tools" hidden="">
+<span id="beat-count">0 taps</span> <button type="button" id="beat-reset">Reset</button> <span id="beat-progress" role="status">Tap at least five times</span> <a id="beat-jump" href="#compare-with-your-taps" hidden="">Compare my taps ↓</a>
+</p>
+<noscript>
+Count your taps for ten seconds and multiply by six to estimate your BPM.
+</noscript>
+</div>
+<style>
+.beat-card {--bg:#f7fafb;--ink:#183748;--faint:#506674;--border:#cfdee3;--accent:#076c67;--on:#fff;--paper:#fff;--pulse:#028474;--flash:#0c5254;--focus:#b45200;color:var(--ink);background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:18px;margin:1em 0;font-size:.94em;line-height:1.35;font-variant-numeric:tabular-nums;}
+@media(prefers-color-scheme:dark){.beat-card{--bg:#1d2932;--ink:#edf7fb;--faint:#bfd2df;--border:#405766;--accent:#79dacc;--on:#0b2a30;--paper:#17212a;--pulse:#72dacc;--flash:#acf2ed;--focus:#ffc887;color-scheme:dark}}
+.beat-card audio{display:block;width:100%;height:46px}
+#beat-lab .beat-row,#beat-lab .beat-tools{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#beat-lab .beat-row{margin:16px 0 14px;gap:20px}
+#beat-lab .beat-tools{margin:0}
+.beat-card button{border-radius:9px;background:var(--paper);color:var(--accent);font-weight:600;border:1px solid var(--border);cursor:pointer;padding:9px 14px;min-height:42px;touch-action:manipulation;user-select:none}
+.beat-card button:focus-visible,.beat-card audio:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.beat-card button:hover:enabled{border-color:var(--accent)}
+#beat-lab #beat-tap{flex:1;background:var(--accent);color:var(--on);min-height:82px;font-size:1.25em;border:0}
+#beat-lab #beat-tap.beat-hit{background:var(--flash);transform:translateY(2px)}
+#beat-tap span{display:inline-block;border:1px solid currentColor;border-radius:5px;margin-left:.45em;padding:.12em .55em;font-size:.61em;vertical-align:middle;font-weight:500}
+#beat-lab .beat-rate{width:34%;text-align:center}
+#beat-lab .beat-rate strong{display:block;white-space:nowrap;font-size:1.55em}
+.beat-card small,#beat-count{color:var(--faint)}
+#beat-lab #beat-reset{background:transparent;border-color:transparent;text-decoration:underline;text-underline-offset:3px}
+.beat-card button:disabled{opacity:.55;cursor:default}
+#beat-progress,#beat-jump{margin-left:auto;font-size:.92em;color:var(--faint)}
+#beat-lab #beat-jump{color:var(--accent);font-weight:600}
+.beat-card [hidden]{display:none!important}
+#beat-strip{height:30px;border-radius:5px;background:var(--paper);border:1px solid var(--border);position:relative;margin-bottom:14px;overflow:hidden}
+#beat-strip i{position:absolute;width:4px;top:4px;bottom:4px;transform:translateX(-50%);border-radius:3px;background:var(--pulse)}
+@media(max-width:560px){.beat-card{padding:12px;font-size:.85em}#beat-lab .beat-row{gap:8px}#beat-lab #beat-tap{min-height:72px;font-size:1.05em}#beat-tap span{display:none}#beat-lab .beat-rate{width:40%}#beat-lab .beat-rate strong{font-size:1.19em}#beat-lab .beat-tools{gap:4px}#beat-progress{flex-basis:100%}}
+</style>
+<script>
+(() => {
+  const el = name => document.getElementById("beat-" + name);
+  const tap = el("tap"), clip = el("lab").querySelector("audio");
+  for (const item of el("lab").querySelectorAll(".beat-row, .beat-tools, #beat-strip")) item.hidden = false;
+  const times = [];
+  let flash;
+  function draw() {
+    const n = times.length;
+    el("count").textContent = n + (n === 1 ? " tap" : " taps");
+    const strip = el("strip");
+    strip.replaceChildren();
+    const start = Math.max(times[0] || 0, (times[n-1] || 0) - 6000);
+    for (const t of times) {
+      if (t < start) continue;
+      const tick = document.createElement("i");
+      tick.style.left = (1 + 98 * (t-start) / 6000) + "%";
+      strip.append(tick);
+    }
+    const bpm = n < 3 ? null : 60000 * (n-1) / (times[n-1] - times[0]);
+    el("bpm").textContent = bpm ? bpm.toFixed(1) : "—";
+    el("jump").hidden = n < 5;
+    el("progress").hidden = n >= 5;
+    el("progress").textContent = n >= 5 ? "" : n === 0 ? "Tap at least five times" :
+      (5-n) + " more " + (n === 4 ? "tap" : "taps");
+    document.dispatchEvent(new CustomEvent("beat-estimate", {detail: n >= 5 ? bpm : null}));
+  }
+  function hit() {
+    const now = performance.now();
+    const gap = now - times[times.length-1];
+    if (gap < 100) return;
+    if (gap > 2000) times.length = 0;
+    times.push(now);
+    draw();
+    clearTimeout(flash);
+    tap.classList.add("beat-hit");
+    flash = setTimeout(() => tap.classList.remove("beat-hit"),110);
+  }
+  clip.addEventListener("play", () => {
+    const replay = el("replay");
+    if (replay) replay.pause();
+    tap.focus({preventScroll:true});
+  });
+  tap.addEventListener("pointerdown", event => {
+    if (event.isPrimary && event.button === 0) hit();
+  });
+  tap.addEventListener("click", event => {
+    if (event.detail === 0) hit(); // keyboard and assistive technology
+  });
+  tap.addEventListener("keydown", event => {
+    if (event.code !== "Space" && event.key !== "Enter") return;
+    event.preventDefault();
+    if (!event.repeat) hit();
+  });
+  el("reset").addEventListener("click", () => {
+    times.length = 0;
+    draw();
+    tap.focus({preventScroll:true});
+  });
+})();
+</script>
+<p><a href="https://www.youtube.com/watch?v=fNFzfwLM72c">Listen to the full song</a> · <a href="fft_practice.zip" download="">Download the practice data</a></p>
+</section>
+<section id="apply-fft" class="level2" data-number="58.2">
+<h2 data-number="58.2" class="anchored" data-anchor-id="apply-fft"><span class="header-section-number">58.2</span> What does the microphone pick up?</h2>
+<p>The recording is stereo. We’ll use the left channel, standardize it and plot the waveform. Zoom in to see how waves from different sounds overlap.</p>
+<div id="cell-4" class="cell" data-execution_count="1">
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb1-3"><a href="#cb1-3"></a><span class="im">from</span> scipy.io <span class="im">import</span> wavfile</span>
+<span id="cb1-4"><a href="#cb1-4"></a><span class="im">from</span> scipy.fft <span class="im">import</span> rfft, rfftfreq</span>
+<span id="cb1-5"><a href="#cb1-5"></a><span class="im">from</span> scipy.signal <span class="im">import</span> find_peaks</span>
+<span id="cb1-6"><a href="#cb1-6"></a><span class="im">from</span> statsmodels.tsa.stattools <span class="im">import</span> acf</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div id="cell-5" class="cell" data-execution_count="2">
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1"></a>sample_rate, stereo <span class="op">=</span> wavfile.read(<span class="st">"stayin_alive.wav"</span>)</span>
+<span id="cb2-2"><a href="#cb2-2"></a>audio <span class="op">=</span> stereo[:, <span class="dv">0</span>].astype(<span class="bu">float</span>)</span>
+<span id="cb2-3"><a href="#cb2-3"></a>audio <span class="op">=</span> (audio <span class="op">-</span> audio.mean()) <span class="op">/</span> audio.std()</span>
+<span id="cb2-4"><a href="#cb2-4"></a>time <span class="op">=</span> np.arange(<span class="bu">len</span>(audio)) <span class="op">/</span> sample_rate</span>
+<span id="cb2-5"><a href="#cb2-5"></a></span>
+<span id="cb2-6"><a href="#cb2-6"></a>duration <span class="op">=</span> <span class="bu">len</span>(audio) <span class="op">/</span> sample_rate</span>
+<span id="cb2-7"><a href="#cb2-7"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>sample_rate<span class="sc">:,}</span><span class="ss"> samples per second"</span>)</span>
+<span id="cb2-8"><a href="#cb2-8"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>duration<span class="sc">:.0f}</span><span class="ss"> seconds"</span>)</span>
+<span id="cb2-9"><a href="#cb2-9"></a></span>
+<span id="cb2-10"><a href="#cb2-10"></a><span class="co"># For a close-up, try xlim=(0.881, 0.891) below.</span></span>
+<span id="cb2-11"><a href="#cb2-11"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">9</span>, <span class="fl">2.8</span>))</span>
+<span id="cb2-12"><a href="#cb2-12"></a>ax.plot(time, audio, lw<span class="op">=</span><span class="fl">0.4</span>)</span>
+<span id="cb2-13"><a href="#cb2-13"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"Time (s)"</span>, ylabel<span class="op">=</span><span class="st">"Amplitude"</span>,</span>
+<span id="cb2-14"><a href="#cb2-14"></a>       xlim<span class="op">=</span>(<span class="dv">0</span>, duration))</span>
+<span id="cb2-15"><a href="#cb2-15"></a>fig.tight_layout()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>48,000 samples per second
+17 seconds</code></pre>
+</div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="fft_practice_stayin_alive_files/figure-html/cell-4-output-1.png" class="img-fluid figure-img"></p>
+<p><img src="fft_practice_stayin_alive_files/figure-html/cell-3-output-2.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
 </div>
 </div>
-<p>Let’s see what is the sample rate of the song, that is, how many data points we have per second.</p>
-<div id="cell-8" class="cell" data-execution_count="4">
-<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1"></a>samplerate</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-display" data-execution_count="4">
-<pre><code>48000</code></pre>
+<div id="wave-lab" class="beat-card" hidden="">
+<p class="wave-controls">
+<label for="wave-zoom">Zoom</label> <button type="button" id="wave-out" aria-label="Zoom out">−</button> <input id="wave-zoom" type="range" min="0" max="1000" value="0" aria-describedby="wave-info"> <button type="button" id="wave-in" aria-label="Zoom in">+</button> <button type="button" id="wave-reset">Reset</button>
+</p>
+<p class="wave-controls">
+<label for="wave-position">Position</label> <button type="button" id="wave-earlier" aria-label="Move earlier" disabled="">‹</button> <input id="wave-position" type="range" min="0" max="1" step="1" value="0" aria-describedby="wave-help" disabled=""> <button type="button" id="wave-later" aria-label="Move later" disabled="">›</button>
+<output id="wave-start" for="wave-position" aria-label="Window start">
+0 s
+</output>
+</p>
+<p id="wave-info">
+<output id="wave-duration" for="wave-zoom">
+</output>
+<span id="wave-count"></span>
+</p>
+<canvas id="wave-detail" tabindex="0" role="img" aria-label="Audio waveform" aria-describedby="wave-help">
+</canvas>
+<p id="wave-help">
+Zoom in, then move the Position slider or drag the waveform. Use the arrows for small steps.
+</p>
 </div>
+<style>
+#wave-lab {--wave-orange:#b64900;--wave-line:#dbe4e9}
+@media(prefers-color-scheme:dark){
+  #wave-lab {--wave-orange:#ffb57d;--wave-line:#405664}
+}
+#wave-lab .wave-controls{display:grid;grid-template-columns:4.5em 42px minmax(0,1fr) 42px 5.4em;align-items:center;gap:10px;margin:0 0 10px}
+#wave-lab label{margin:0;font-weight:600}
+#wave-lab input[type="range"]{width:100%;min-width:0;height:36px;margin:0;accent-color:var(--accent);cursor:pointer}
+#wave-lab input[type="range"]:disabled{cursor:default}
+#wave-start{font-size:.88em;font-variant-numeric:tabular-nums;text-align:right;color:var(--accent);font-weight:600;white-space:nowrap}
+#wave-lab button{padding:6px 12px;min-width:42px}
+#wave-in,#wave-out,#wave-earlier,#wave-later{font-size:1.2em;line-height:1}
+#wave-info{display:flex;align-items:center;gap:6px;margin:14px 0 10px;flex-wrap:wrap;justify-content:space-between;font-variant-numeric:tabular-nums}
+#wave-duration{color:var(--accent);font-weight:600}
+#wave-count,#wave-help{font-size:.9em;color:var(--faint)}
+#wave-detail{display:block;width:100%;height:260px;border-radius:8px;background:var(--paper);touch-action:none;cursor:zoom-in}
+#wave-detail:active{cursor:grabbing}
+#wave-lab :focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+#wave-help{margin:10px 0 0}
+@media(max-width:600px){
+  #wave-lab .wave-controls{grid-template-columns:4.2em 32px minmax(0,1fr) 32px 5.4em;gap:4px;font-size:.93em}
+  #wave-lab button{padding:5px 3px;min-width:32px}
+  #wave-detail{height:215px}
+}
+</style>
+<script>
+(() => {
+  const el = name => document.getElementById("wave-" + name);
+  const lab = el("lab"), canvas = el("detail"), slider = el("zoom");
+  const position = el("position");
+  const color = name => getComputedStyle(lab).getPropertyValue("--" + name).trim();
+  const left = 49, right = 18;
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+  // Both experiments use the same standardized left channel as the Python cells.
+  lab.recording = (async () => {
+    const response = await fetch(document.getElementById("beat-song").src);
+    if (!response.ok) throw new Error("Audio unavailable");
+    const context = new OfflineAudioContext(1, 1, 48000);
+    const audio = await context.decodeAudioData(await response.arrayBuffer());
+    const x = audio.getChannelData(0);
+    const mean = x.reduce((s,v) => s + v, 0) / x.length;
+    const sd = Math.sqrt(x.reduce((s,v) => s + (v-mean)**2, 0) / x.length);
+    return {samples: x.map(v => (v-mean)/sd), rate: audio.sampleRate};
+  })();
+
+  lab.recording.then(({samples,rate}) => {
+    const total = samples.length, minimum = rate/1000;
+    const scale = Math.log(total/minimum);
+    const example = 0.886 * rate; // A clear oscillation for the initial slider zoom.
+    let start = 0, count = total, focus = example;
+    const span = () => canvas.clientWidth - left - right;
+    const fraction = x => clamp((x-canvas.getBoundingClientRect().left-left)/span(),0,1);
+    const round = x => Number(x.toFixed(3));
+
+    function draw() {
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(w*dpr);
+      canvas.height = Math.round(h*dpr);
+      const g = canvas.getContext("2d");
+      g.scale(dpr,dpr);
+      const width = span(), bottom = h-42;
+      let max = 0;
+      for (let i=start; i<start+count; i++) max = Math.max(max,Math.abs(samples[i]));
+      const limit = Math.max(0.5, Math.ceil(max*2)/2);
+      const y = v => 14 + (bottom-14)*(1-v/limit)/2;
+      const x = i => left + width*i/count;
+      const seconds = count/rate;
+      const ms = seconds < 1;
+      const length = ms ? seconds*1000 : seconds;
+      const units = ms ? "ms" : "s";
+      const duration = round(length) + " " + units;
+      const amount = count.toLocaleString("en-US") + " samples";
+      const windowStart = Number((start/rate).toFixed(5));
+      el("duration").textContent = duration + " visible";
+      el("count").textContent = amount;
+      canvas.setAttribute("aria-label", "Waveform from " + windowStart + " seconds, " + amount);
+      canvas.style.cursor = count === total ? "zoom-in" : "grab";
+      slider.value = Math.round(slider.max * Math.log(total/count) / scale);
+      slider.setAttribute("aria-valuetext",duration + ", " + amount);
+      el("in").disabled = count === minimum;
+      el("out").disabled = count === total;
+      // The last possible start keeps the entire selected window in the clip.
+      position.max = total-count;
+      position.value = start;
+      position.disabled = count === total;
+      position.setAttribute("aria-valuetext",windowStart + " seconds");
+      el("start").textContent = windowStart + " s";
+      el("earlier").disabled = start === 0;
+      el("later").disabled = start === total-count;
+
+      g.font = "12px system-ui";
+      g.textAlign = "right";
+      for (const v of [-limit,0,limit]) {
+        g.fillStyle = color("wave-line");
+        g.fillRect(left,y(v),width,1);
+        g.fillStyle = color("faint");
+        g.fillText(v,left-6,y(v)+4);
+      }
+      g.textAlign = "center";
+      g.save();
+      g.translate(14,(bottom+14)/2);
+      g.rotate(-Math.PI/2);
+      g.fillText("Amplitude",0,0);
+      g.restore();
+      const target = length/(width < 340 ? 5 : 8);
+      const base = 10**Math.floor(Math.log10(target));
+      const step = base*[1,2,2.5,5,10].find(v => v*base >= target);
+      for (let i=0; i*step <= length+1e-9; i++) {
+        const tick = round(i*step);
+        g.fillText(tick,left+width*tick/length,bottom+16);
+      }
+      const origin = start ? " from " + windowStart + " s" : "";
+      g.fillText("Time (" + units + ")" + origin,left+width/2,h-6);
+
+      // Preserve peaks when many samples fall in one screen pixel.
+      g.fillStyle = g.strokeStyle = color("accent");
+      if (count > 16*width) {
+        for (let i=0; i<width; i++) {
+          const end = start + Math.floor((i+1)*count/width);
+          let lo = Infinity, hi = -Infinity;
+          for (let j=start+Math.floor(i*count/width); j<end; j++) {
+            lo = Math.min(lo,samples[j]);
+            hi = Math.max(hi,samples[j]);
+          }
+          g.fillRect(left+i,y(hi),1,Math.max(1,y(lo)-y(hi)));
+        }
+      } else {
+        g.lineWidth = count > 4*width ? 1 : 1.65;
+        g.lineJoin = "round";
+        g.beginPath();
+        for (let i=0; i<count; i++) g.lineTo(x(i),y(samples[start+i]));
+        g.stroke();
+      }
+      if (count <= width/4) {
+        g.fillStyle = color("wave-orange");
+        for (let i=0; i<count; i++) {
+          g.beginPath();
+          g.arc(x(i),y(samples[start+i]),Math.min(3.2,width/count*0.39),0,Math.PI*2);
+          g.fill();
+        }
+      }
+    }
+
+    // The slider scales time logarithmically. Direct gestures zoom about the pointer.
+    function view(size, anchor=focus, position=0.5) {
+      count = clamp(Math.round(size),minimum,total);
+      start = clamp(Math.round(anchor-count*position),0,total-count);
+      focus = count === total ? example : anchor;
+      draw();
+    }
+    function zoomAt(factor, position) {
+      view(count*factor, start+position*count, position);
+    }
+    function reset() { view(total); }
+    function moveTo(next) {
+      view(count,clamp(next,0,total-count) + count/2);
+    }
+    function nudge(direction, fine=false) {
+      moveTo(start + direction*(fine ? 1 : Math.round(count/10)));
+    }
+    position.addEventListener("input", () => moveTo(position.valueAsNumber));
+    position.addEventListener("keydown", event => {
+      if (!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(event.key)) return;
+      event.preventDefault();
+      nudge(["ArrowRight","ArrowUp"].includes(event.key) ? 1 : -1,event.shiftKey);
+    });
+    el("earlier").addEventListener("click",() => nudge(-1));
+    el("later").addEventListener("click",() => nudge(1));
+    slider.addEventListener("input", () => {
+      const size = total*Math.exp(-scale*slider.value/slider.max);
+      // Make the 1 s, 100 ms and 10 ms examples easy to land on.
+      const near = [rate,rate/10,rate/100].find(n => Math.abs(size/n-1) < 0.05);
+      view(near || size);
+    });
+    slider.addEventListener("keydown", event => {
+      if (!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(event.key)) return;
+      event.preventDefault();
+      view(count * (["ArrowRight","ArrowUp"].includes(event.key) ? 0.9 : 1/0.9));
+    });
+    el("reset").addEventListener("click",reset);
+    el("in").addEventListener("click",() => view(count/2));
+    el("out").addEventListener("click",() => view(count*2));
+    canvas.addEventListener("wheel", event => {
+      const dy = event.deltaY * (event.deltaMode === 1 ? 16 : 1);
+      if (!event.ctrlKey && ((dy > 0 && count === total) || (dy < 0 && count === minimum))) return;
+      event.preventDefault();
+      const speed = event.ctrlKey ? 0.02 : 0.005;
+      zoomAt(Math.exp(clamp(dy*speed,-2,2)),fraction(event.clientX));
+    },{passive:false});
+
+    const pointers = new Map();
+    let gesture;
+    function begin(canClick) {
+      const [a,b] = pointers.values();
+      if (a === undefined) return;
+      const mid = b === undefined ? a : (a+b)/2;
+      gesture = {mid, size:count, anchor:start+fraction(mid)*count,
+                 distance:Math.abs(a-b), canClick};
+    }
+    canvas.addEventListener("pointerdown", event => {
+      if (event.button !== 0) return;
+      canvas.setPointerCapture(event.pointerId);
+      pointers.set(event.pointerId,event.clientX);
+      begin(pointers.size === 1);
+    });
+    canvas.addEventListener("pointermove", event => {
+      if (!pointers.has(event.pointerId)) return;
+      pointers.set(event.pointerId,event.clientX);
+      const [a,b] = pointers.values();
+      if (b === undefined) {
+        if (gesture.canClick && Math.abs(a-gesture.mid)<3) return;
+        gesture.canClick = false;
+        view(gesture.size,gesture.anchor,fraction(a));
+      } else {
+        const size = gesture.size*gesture.distance/Math.max(1,Math.abs(a-b));
+        view(size,gesture.anchor,fraction((a+b)/2));
+      }
+    });
+    function end(event) {
+      if (!pointers.delete(event.pointerId)) return;
+      if (event.type === "pointerup" && gesture.canClick) {
+        zoomAt(0.25,fraction(event.clientX));
+      }
+      begin(false);
+    }
+    for (const type of ["pointerup","pointercancel","lostpointercapture"]) canvas.addEventListener(type,end);
+    canvas.addEventListener("keydown", event => {
+      const actions = {
+        ArrowLeft:() => nudge(-1,event.shiftKey),
+        ArrowRight:() => nudge(1,event.shiftKey),
+        "+":() => view(count/2), "=":() => view(count/2),
+        "-":() => view(count*2), Home:reset
+      };
+      if (Object.hasOwn(actions,event.key)) {
+        event.preventDefault();
+        actions[event.key]();
+      }
+    });
+
+    lab.hidden = false;
+    draw();
+    new ResizeObserver(draw).observe(canvas);
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",draw);
+    const fallback = lab.previousElementSibling?.querySelector(".cell-output-display");
+    if (fallback) fallback.hidden = true;
+    if (location.hash === "#wave-lab") lab.scrollIntoView({block:"center",behavior:"instant"});
+  }).catch(() => { lab.hidden = true; });
+})();
+</script>
+<p>Two taps per second give <span class="math inline">2 \times 60 = 120</span> beats per minute (BPM). Let’s zoom in on the slow part of the spectrum. Can you spot a peak near your tapping rate?</p>
+<div id="cell-8" class="cell" data-execution_count="3">
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1"></a><span class="kw">def</span> spectrum(x, rate):</span>
+<span id="cb4-2"><a href="#cb4-2"></a>    xi <span class="op">=</span> rfftfreq(<span class="bu">len</span>(x), d<span class="op">=</span><span class="dv">1</span> <span class="op">/</span> rate)</span>
+<span id="cb4-3"><a href="#cb4-3"></a>    magnitude <span class="op">=</span> np.<span class="bu">abs</span>(rfft(x)) <span class="op">/</span> <span class="bu">len</span>(x)</span>
+<span id="cb4-4"><a href="#cb4-4"></a>    <span class="cf">return</span> xi, magnitude</span>
+<span id="cb4-5"><a href="#cb4-5"></a></span>
+<span id="cb4-6"><a href="#cb4-6"></a>xi, magnitude <span class="op">=</span> spectrum(audio, sample_rate)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<section id="apply-fft" class="level2" data-number="58.1">
-<h2 data-number="58.1" class="anchored" data-anchor-id="apply-fft"><span class="header-section-number">58.1</span> apply FFT</h2>
-<div id="cell-10" class="cell" data-execution_count="5">
-<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1"></a>dt <span class="op">=</span> <span class="dv">1</span><span class="op">/</span>samplerate</span>
-<span id="cb6-2"><a href="#cb6-2"></a>t <span class="op">=</span> time</span>
-<span id="cb6-3"><a href="#cb6-3"></a>N <span class="op">=</span> audio.shape[<span class="dv">0</span>]</span>
-<span id="cb6-4"><a href="#cb6-4"></a>x <span class="op">=</span> audio</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</div>
-<div id="cell-11" class="cell" data-execution_count="6">
-<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1"></a>fft <span class="op">=</span> scipy.fft.fft(x) <span class="op">/</span> N</span>
-<span id="cb7-2"><a href="#cb7-2"></a>k <span class="op">=</span> scipy.fft.fftfreq(N, dt)</span>
-<span id="cb7-3"><a href="#cb7-3"></a>fft_abs <span class="op">=</span> np.<span class="bu">abs</span>(fft)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</div>
-<p>keep only positive k values</p>
-<div id="cell-13" class="cell" data-execution_count="7">
-<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1"></a>fft_abs <span class="op">=</span> fft_abs[k<span class="op">&gt;=</span><span class="dv">0</span>]</span>
-<span id="cb8-2"><a href="#cb8-2"></a>k <span class="op">=</span> k[k<span class="op">&gt;=</span><span class="dv">0</span>]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</div>
-<div id="cell-14" class="cell" data-execution_count="8">
-<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
-<span id="cb9-2"><a href="#cb9-2"></a>ax.plot(k, fft_abs)</span>
-<span id="cb9-3"><a href="#cb9-3"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"k (Hz)"</span>,</span>
-<span id="cb9-4"><a href="#cb9-4"></a>       ylabel<span class="op">=</span><span class="st">"$|F|$"</span>,</span>
-<span id="cb9-5"><a href="#cb9-5"></a>       title<span class="op">=</span><span class="st">"sqrt of power spectrum of $x(t)$"</span>)<span class="op">;</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div id="cell-9" class="cell" data-execution_count="4">
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="fl">3.4</span>))</span>
+<span id="cb5-2"><a href="#cb5-2"></a>axes[<span class="dv">0</span>].plot(xi, magnitude)</span>
+<span id="cb5-3"><a href="#cb5-3"></a>axes[<span class="dv">0</span>].<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"Frequency (Hz)"</span>, ylabel<span class="op">=</span><span class="st">"FFT magnitude"</span>,</span>
+<span id="cb5-4"><a href="#cb5-4"></a>            title<span class="op">=</span><span class="st">"Full spectrum of the waveform"</span>)</span>
+<span id="cb5-5"><a href="#cb5-5"></a></span>
+<span id="cb5-6"><a href="#cb5-6"></a>per_minute <span class="op">=</span> <span class="dv">60</span> <span class="op">*</span> xi</span>
+<span id="cb5-7"><a href="#cb5-7"></a>slow <span class="op">=</span> (per_minute <span class="op">&gt;=</span> <span class="dv">30</span>) <span class="op">&amp;</span> (per_minute <span class="op">&lt;=</span> <span class="dv">450</span>)</span>
+<span id="cb5-8"><a href="#cb5-8"></a>axes[<span class="dv">1</span>].plot(per_minute[slow], magnitude[slow])</span>
+<span id="cb5-9"><a href="#cb5-9"></a>axes[<span class="dv">1</span>].<span class="bu">set</span>(xlim<span class="op">=</span>(<span class="dv">30</span>, <span class="dv">450</span>), xlabel<span class="op">=</span><span class="st">"Cycles per minute"</span>,</span>
+<span id="cb5-10"><a href="#cb5-10"></a>            title<span class="op">=</span><span class="st">"Slow part of the same spectrum"</span>)</span>
+<span id="cb5-11"><a href="#cb5-11"></a>fig.tight_layout()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="fft_practice_stayin_alive_files/figure-html/cell-9-output-1.png" class="img-fluid figure-img"></p>
+<p><img src="fft_practice_stayin_alive_files/figure-html/cell-5-output-1.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
 </div>
 </div>
-<p>The relevant frequency spectrum for tempo is very low in the 0.5-6 Hz range. Think about it, a clock ticks at 1 Hz, that will be like a slow song. Double that speed will be 2 Hz. Actually, in the music world we don’t talk in Hz when dealing with tempo, we use beats per minute (bpm) instead. A clock ticks at 60 bpm, a song double that speed will be at 120 bpm. The conversion factor from Hz to bpm is simple, 1Hz <span class="math inline">=</span> 60 bpm. So let’s zoom in to that range:</p>
-<div id="cell-16" class="cell">
-<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1"></a>bpm <span class="op">=</span> k<span class="op">*</span><span class="dv">60</span></span>
-<span id="cb10-2"><a href="#cb10-2"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
-<span id="cb10-3"><a href="#cb10-3"></a>ax.plot(bpm, fft_abs)</span>
-<span id="cb10-4"><a href="#cb10-4"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"pbm"</span>,</span>
-<span id="cb10-5"><a href="#cb10-5"></a>       ylabel<span class="op">=</span><span class="st">"$|F|$"</span>,</span>
-<span id="cb10-6"><a href="#cb10-6"></a>       title<span class="op">=</span><span class="st">"sqrt of power spectrum of $x(t)$"</span>)<span class="op">;</span></span>
-<span id="cb10-7"><a href="#cb10-7"></a>ax.set_xlim(<span class="op">-</span><span class="dv">100</span>,<span class="dv">600</span>)<span class="op">;</span></span>
-<span id="cb10-8"><a href="#cb10-8"></a>ax.set_ylim(<span class="op">-</span><span class="fl">0.0001</span>,<span class="fl">0.002</span>)<span class="op">;</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</section>
+<section id="measure-the-sound-power" class="level2" data-number="58.3">
+<h2 data-number="58.3" class="anchored" data-anchor-id="measure-the-sound-power"><span class="header-section-number">58.3</span> Measure the sound power</h2>
+<p>A note can vibrate hundreds of times per second. When we tap along, we follow the bursts of sound. How can we see those bursts?</p>
+<p>Averaging the waveform can hide a loud sound. For example, <span class="math inline">+3</span> and <span class="math inline">-3</span> average to zero. <strong>Square first</strong>, and both become <span class="math inline">9</span>.</p>
+<p>Let’s put the samples into <strong>10 ms blocks</strong> and take the mean of the squared values in each block. This gives us a time series of relative sound power.</p>
+<div id="cell-11" class="cell" data-execution_count="5">
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1"></a>block_ms <span class="op">=</span> <span class="dv">10</span></span>
+<span id="cb6-2"><a href="#cb6-2"></a>block <span class="op">=</span> <span class="bu">round</span>(sample_rate <span class="op">*</span> block_ms <span class="op">/</span> <span class="dv">1000</span>)</span>
+<span id="cb6-3"><a href="#cb6-3"></a>n <span class="op">=</span> <span class="bu">len</span>(audio) <span class="op">//</span> block  <span class="co"># keep complete blocks</span></span>
+<span id="cb6-4"><a href="#cb6-4"></a>blocks <span class="op">=</span> audio[:n <span class="op">*</span> block].reshape(n, block)</span>
+<span id="cb6-5"><a href="#cb6-5"></a>power <span class="op">=</span> (blocks <span class="op">**</span> <span class="dv">2</span>).mean(axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb6-6"><a href="#cb6-6"></a></span>
+<span id="cb6-7"><a href="#cb6-7"></a>rate <span class="op">=</span> sample_rate <span class="op">/</span> block</span>
+<span id="cb6-8"><a href="#cb6-8"></a>t <span class="op">=</span> (np.arange(n) <span class="op">+</span> <span class="fl">0.5</span>) <span class="op">/</span> rate  <span class="co"># block centers</span></span>
+<span id="cb6-9"><a href="#cb6-9"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>block<span class="sc">}</span><span class="ss"> samples per block"</span>)</span>
+<span id="cb6-10"><a href="#cb6-10"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>rate<span class="sc">:g}</span><span class="ss"> power readings per second"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>480 samples per block
+100 power readings per second</code></pre>
+</div>
+</div>
+<div id="cell-12" class="cell" data-execution_count="6">
+<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">2</span>, <span class="dv">1</span>, figsize<span class="op">=</span>(<span class="dv">9</span>, <span class="dv">4</span>), sharex<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb8-2"><a href="#cb8-2"></a>axes[<span class="dv">0</span>].plot(time, audio, color<span class="op">=</span><span class="st">"0.45"</span>, lw<span class="op">=</span><span class="fl">0.4</span>)</span>
+<span id="cb8-3"><a href="#cb8-3"></a>axes[<span class="dv">0</span>].<span class="bu">set</span>(ylabel<span class="op">=</span><span class="st">"Amplitude"</span>, xlim<span class="op">=</span>(<span class="dv">0</span>, <span class="dv">4</span>))</span>
+<span id="cb8-4"><a href="#cb8-4"></a>axes[<span class="dv">1</span>].plot(t, power, color<span class="op">=</span><span class="st">"teal"</span>, lw<span class="op">=</span><span class="fl">1.3</span>)</span>
+<span id="cb8-5"><a href="#cb8-5"></a>axes[<span class="dv">1</span>].<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"Time (s)"</span>, ylabel<span class="op">=</span><span class="st">"Sound power"</span>)</span>
+<span id="cb8-6"><a href="#cb8-6"></a>fig.tight_layout()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="fft_practice_stayin_alive_files/figure-html/cell-7-output-1.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="how-often-does-the-pattern-repeat" class="level2" data-number="58.4">
+<h2 data-number="58.4" class="anchored" data-anchor-id="how-often-does-the-pattern-repeat"><span class="header-section-number">58.4</span> How often does the pattern repeat?</h2>
+<p>Remember how we looked for a seasonal period? Shift the power series and see when it lines up with itself. We’ll use all 17 seconds and look at autocorrelation for lags up to 1.3 seconds.</p>
+<div id="cell-14" class="cell" data-execution_count="7">
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1"></a>corr <span class="op">=</span> acf(power, nlags<span class="op">=</span><span class="bu">round</span>(<span class="fl">1.3</span> <span class="op">*</span> rate))</span>
+<span id="cb9-2"><a href="#cb9-2"></a>lags <span class="op">=</span> np.arange(<span class="bu">len</span>(corr)) <span class="op">/</span> rate</span>
+<span id="cb9-3"><a href="#cb9-3"></a>peaks, _ <span class="op">=</span> find_peaks(corr, height<span class="op">=</span><span class="fl">0.1</span>)</span>
+<span id="cb9-4"><a href="#cb9-4"></a></span>
+<span id="cb9-5"><a href="#cb9-5"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">9</span>, <span class="dv">3</span>))</span>
+<span id="cb9-6"><a href="#cb9-6"></a>ax.axhline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">"0.7"</span>, lw<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb9-7"><a href="#cb9-7"></a>ax.vlines(lags, <span class="dv">0</span>, corr, lw<span class="op">=</span><span class="fl">1.2</span>)</span>
+<span id="cb9-8"><a href="#cb9-8"></a>ax.plot(lags[peaks], corr[peaks], <span class="st">"o"</span>, color<span class="op">=</span><span class="st">"teal"</span>)</span>
+<span id="cb9-9"><a href="#cb9-9"></a><span class="cf">for</span> i <span class="kw">in</span> peaks:</span>
+<span id="cb9-10"><a href="#cb9-10"></a>    ax.text(lags[i], corr[i] <span class="op">+</span> <span class="fl">0.06</span>, <span class="ss">f"</span><span class="sc">{</span>lags[i]<span class="sc">:.2f}</span><span class="ss"> s"</span>,</span>
+<span id="cb9-11"><a href="#cb9-11"></a>            ha<span class="op">=</span><span class="st">"center"</span>)</span>
+<span id="cb9-12"><a href="#cb9-12"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"Lag (s)"</span>, ylabel<span class="op">=</span><span class="st">"Autocorrelation"</span>,</span>
+<span id="cb9-13"><a href="#cb9-13"></a>       xlim<span class="op">=</span>(<span class="op">-</span><span class="fl">0.01</span>, <span class="fl">1.3</span>))</span>
+<span id="cb9-14"><a href="#cb9-14"></a>fig.tight_layout()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="fft_practice_stayin_alive_files/figure-html/cell-8-output-1.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The correlation rises from 0.17 at a lag of 0.29 s to 0.71 at <strong>0.58 s</strong>. If we tap once every 0.58 s, we get <span class="math inline">60 / 0.58 \approx 103</span> BPM.</p>
+</section>
+<section id="apply-fft-on-resampled-timeseries" class="level2" data-number="58.5">
+<h2 data-number="58.5" class="anchored" data-anchor-id="apply-fft-on-resampled-timeseries"><span class="header-section-number">58.5</span> Which peak stands out in the FFT?</h2>
+<p>Run the same FFT on the power series. Look at the same range of 30–450 cycles per minute as before.</p>
+<div id="cell-16" class="cell" data-execution_count="8">
+<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1"></a>xi, magnitude <span class="op">=</span> spectrum(power <span class="op">-</span> power.mean(), rate)</span>
+<span id="cb10-2"><a href="#cb10-2"></a>per_minute <span class="op">=</span> <span class="dv">60</span> <span class="op">*</span> xi</span>
+<span id="cb10-3"><a href="#cb10-3"></a>keep <span class="op">=</span> (per_minute <span class="op">&gt;=</span> <span class="dv">30</span>) <span class="op">&amp;</span> (per_minute <span class="op">&lt;=</span> <span class="dv">450</span>)</span>
+<span id="cb10-4"><a href="#cb10-4"></a>rates <span class="op">=</span> per_minute[keep]</span>
+<span id="cb10-5"><a href="#cb10-5"></a>height <span class="op">=</span> magnitude[keep]</span>
+<span id="cb10-6"><a href="#cb10-6"></a>peak <span class="op">=</span> rates[np.argmax(height)]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div id="cell-17" class="cell" data-execution_count="9">
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1"></a>fig, (left, right) <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="fl">3.8</span>))</span>
+<span id="cb11-2"><a href="#cb11-2"></a></span>
+<span id="cb11-3"><a href="#cb11-3"></a>left.plot(lags, corr)</span>
+<span id="cb11-4"><a href="#cb11-4"></a>left.<span class="bu">set</span>(title<span class="op">=</span><span class="st">"Autocorrelation"</span>, xlabel<span class="op">=</span><span class="st">"Lag (s)"</span>,</span>
+<span id="cb11-5"><a href="#cb11-5"></a>         xlim<span class="op">=</span>(<span class="dv">0</span>, <span class="fl">1.3</span>), ylim<span class="op">=</span>(<span class="op">-</span><span class="fl">0.25</span>, <span class="dv">1</span>))</span>
+<span id="cb11-6"><a href="#cb11-6"></a><span class="cf">for</span> i <span class="kw">in</span> peaks:</span>
+<span id="cb11-7"><a href="#cb11-7"></a>    left.plot(lags[i], corr[i], <span class="st">"o"</span>, color<span class="op">=</span><span class="st">"teal"</span>)</span>
+<span id="cb11-8"><a href="#cb11-8"></a>    left.text(lags[i], corr[i] <span class="op">+</span> <span class="fl">0.07</span>, <span class="ss">f"</span><span class="sc">{</span>lags[i]<span class="sc">:.2f}</span><span class="ss">"</span>,</span>
+<span id="cb11-9"><a href="#cb11-9"></a>              ha<span class="op">=</span><span class="st">"center"</span>)</span>
+<span id="cb11-10"><a href="#cb11-10"></a></span>
+<span id="cb11-11"><a href="#cb11-11"></a>right.plot(rates, height)</span>
+<span id="cb11-12"><a href="#cb11-12"></a>right.<span class="bu">set</span>(title<span class="op">=</span><span class="st">"FFT magnitude"</span>, xlim<span class="op">=</span>(<span class="dv">30</span>, <span class="dv">450</span>),</span>
+<span id="cb11-13"><a href="#cb11-13"></a>          xlabel<span class="op">=</span><span class="st">"Cycles per minute"</span>)</span>
+<span id="cb11-14"><a href="#cb11-14"></a>right.axvline(peak, color<span class="op">=</span><span class="st">"tab:orange"</span>, ls<span class="op">=</span><span class="st">"--"</span>,</span>
+<span id="cb11-15"><a href="#cb11-15"></a>              label<span class="op">=</span><span class="ss">f"Peak at </span><span class="sc">{</span>peak<span class="sc">:.1f}</span><span class="ss">"</span>)</span>
+<span id="cb11-16"><a href="#cb11-16"></a>right.axvline(peak <span class="op">/</span> <span class="dv">2</span>, color<span class="op">=</span><span class="st">"teal"</span>, ls<span class="op">=</span><span class="st">"--"</span>,</span>
+<span id="cb11-17"><a href="#cb11-17"></a>              label<span class="op">=</span><span class="ss">f"Half that rate (</span><span class="sc">{</span>peak <span class="op">/</span> <span class="dv">2</span><span class="sc">:.1f}</span><span class="ss">)"</span>)</span>
+<span id="cb11-18"><a href="#cb11-18"></a>right.set_ylim(<span class="dv">0</span>, <span class="fl">1.45</span> <span class="op">*</span> height.<span class="bu">max</span>())</span>
+<span id="cb11-19"><a href="#cb11-19"></a>right.legend(loc<span class="op">=</span><span class="st">"upper right"</span>)</span>
+<span id="cb11-20"><a href="#cb11-20"></a>fig.tight_layout()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
@@ -1109,91 +1572,287 @@ First let’s listen to the song:</p>
 </div>
 </div>
 </div>
-<p>We don’t see any significant peak. That is because the samplerate is very high and it is picking on the actual notes that are being played at every beat making the peak not clear. Lets filter the timeseries to show the beat peaks more clearly. We will do that by resampling the max values of stagered pools of values.</p>
-<div id="cell-18" class="cell" data-execution_count="10">
-<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1"></a>factor <span class="op">=</span> <span class="dv">200</span></span>
-<span id="cb11-2"><a href="#cb11-2"></a>data_reshaped <span class="op">=</span> audio.reshape(<span class="bu">int</span>(<span class="bu">len</span>(audio)<span class="op">/</span>factor), factor)</span>
-<span id="cb11-3"><a href="#cb11-3"></a>max_values <span class="op">=</span> np.<span class="bu">max</span>(data_reshaped, axis<span class="op">=</span><span class="dv">1</span>)</span>
-<span id="cb11-4"><a href="#cb11-4"></a>max_values <span class="op">=</span> (max_values <span class="op">-</span> np.mean(max_values))<span class="op">/</span>np.std(max_values)</span>
-<span id="cb11-5"><a href="#cb11-5"></a>new_samplerate <span class="op">=</span> samplerate<span class="op">/</span>factor</span>
-<span id="cb11-6"><a href="#cb11-6"></a>N <span class="op">=</span> max_values.shape[<span class="dv">0</span>]</span>
-<span id="cb11-7"><a href="#cb11-7"></a>new_length <span class="op">=</span> N <span class="op">/</span> new_samplerate</span>
-<span id="cb11-8"><a href="#cb11-8"></a>new_time <span class="op">=</span> np.linspace(<span class="fl">0.</span>, new_length, N)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</div>
-<div id="cell-19" class="cell" data-execution_count="11">
-<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
-<span id="cb12-2"><a href="#cb12-2"></a>ax.plot(time, audio, alpha<span class="op">=</span><span class="fl">0.5</span>, label<span class="op">=</span><span class="st">'original'</span>)</span>
-<span id="cb12-3"><a href="#cb12-3"></a>ax.plot(new_time, max_values, alpha<span class="op">=</span><span class="fl">0.5</span>,label<span class="op">=</span><span class="st">'resampled'</span>)</span>
-<span id="cb12-4"><a href="#cb12-4"></a>ax.set_xlabel(<span class="st">"Time [s]"</span>)</span>
-<span id="cb12-5"><a href="#cb12-5"></a>ax.set_ylabel(<span class="st">"Amplitude"</span>)</span>
-<span id="cb12-6"><a href="#cb12-6"></a>ax.set_xlim(<span class="dv">0</span>,<span class="dv">4</span>)</span>
-<span id="cb12-7"><a href="#cb12-7"></a>ax.legend()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-display">
-<div>
-<figure class="figure">
-<p><img src="fft_practice_stayin_alive_files/figure-html/cell-12-output-1.png" class="img-fluid figure-img"></p>
-</figure>
-</div>
-</div>
-</div>
+<p>The tallest peak is at <strong>208.2 cycles per minute</strong>, about one pulse every 0.29 s. The autocorrelation suggests that <strong>pairs of pulses</strong> repeat every 0.58 s. Tap on every other pulse and you get <span class="math inline">208.2 / 2 = 104.1</span> BPM.</p>
+<p>The smaller peak near 102.4 sits just beside the dashed line. With only 17 seconds of audio, neighboring FFT bins are <span class="math inline">60/17 \approx 3.5</span> cycles per minute apart.</p>
 </section>
-<section id="apply-fft-on-resampled-timeseries" class="level2" data-number="58.2">
-<h2 data-number="58.2" class="anchored" data-anchor-id="apply-fft-on-resampled-timeseries"><span class="header-section-number">58.2</span> Apply FFT on resampled timeseries</h2>
-<div id="cell-21" class="cell" data-execution_count="12">
-<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1"></a>dt <span class="op">=</span> <span class="dv">1</span><span class="op">/</span>new_samplerate</span>
-<span id="cb13-2"><a href="#cb13-2"></a>t <span class="op">=</span> new_time</span>
-<span id="cb13-3"><a href="#cb13-3"></a>x <span class="op">=</span> max_values</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<section id="change-the-block-length" class="level2" data-number="58.6">
+<h2 data-number="58.6" class="anchored" data-anchor-id="change-the-block-length"><span class="header-section-number">58.6</span> Change the block length</h2>
+<p>Try <strong>10, 100 and 500 ms</strong>. Longer blocks smooth the power series and give us fewer readings per second. When does the peak at 208 cycles per minute disappear?</p>
+<div id="tempo-window" class="beat-card" role="group" aria-label="Explore the averaging window">
+<p class="tempo-controls">
+<label for="tempo-ms">Block length</label>
+<output id="tempo-duration" for="tempo-ms">
+10 ms
+</output>
+<input id="tempo-ms" type="range" min="5" max="500" step="5" value="10" disabled=""> <button type="button" id="tempo-reset" disabled="">Reset</button>
+</p>
+<p id="tempo-status" role="status">
+Run the Python cells above to explore the clip offline.
+</p>
+<div id="tempo-plots" hidden="">
+<div class="tempo-wide">
+<strong>Sound power</strong>
+<canvas id="tempo-power" role="img" aria-label="Sound power during the first four seconds">
+</canvas>
 </div>
-<div id="cell-22" class="cell" data-execution_count="13">
-<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1"></a>fft <span class="op">=</span> scipy.fft.fft(x) <span class="op">/</span> N</span>
-<span id="cb14-2"><a href="#cb14-2"></a>k <span class="op">=</span> scipy.fft.fftfreq(N, dt)</span>
-<span id="cb14-3"><a href="#cb14-3"></a>fft_abs <span class="op">=</span> np.<span class="bu">abs</span>(fft)</span>
-<span id="cb14-4"><a href="#cb14-4"></a></span>
-<span id="cb14-5"><a href="#cb14-5"></a>fft_abs <span class="op">=</span> fft_abs[k<span class="op">&gt;=</span><span class="dv">0</span>]</span>
-<span id="cb14-6"><a href="#cb14-6"></a>k <span class="op">=</span> k[k<span class="op">&gt;=</span><span class="dv">0</span>]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</div>
-<div id="cell-23" class="cell" data-execution_count="14">
-<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1"></a>bpm <span class="op">=</span> k<span class="op">*</span><span class="dv">60</span></span>
-<span id="cb15-2"><a href="#cb15-2"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
-<span id="cb15-3"><a href="#cb15-3"></a>ax.plot(bpm, fft_abs)</span>
-<span id="cb15-4"><a href="#cb15-4"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"bpm"</span>,</span>
-<span id="cb15-5"><a href="#cb15-5"></a>       ylabel<span class="op">=</span><span class="st">"$|F|$"</span>,</span>
-<span id="cb15-6"><a href="#cb15-6"></a>       title<span class="op">=</span><span class="vs">r"sqrt of power spectrum of </span><span class="dv">$</span><span class="vs">x</span><span class="kw">(</span><span class="vs">t</span><span class="kw">)</span><span class="dv">$</span><span class="vs">"</span>)<span class="op">;</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-display">
 <div>
-<figure class="figure">
-<p><img src="fft_practice_stayin_alive_files/figure-html/cell-15-output-1.png" class="img-fluid figure-img"></p>
-</figure>
+<strong>Autocorrelation</strong>
+<canvas id="tempo-acf" role="img" aria-label="Autocorrelation of sound power at lags up to 1.3 seconds">
+</canvas>
 </div>
-</div>
-</div>
-<p>Lets zoom into the relevant range:</p>
-<div id="cell-25" class="cell" data-execution_count="15">
-<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1"></a>bpm <span class="op">=</span> k<span class="op">*</span><span class="dv">60</span></span>
-<span id="cb16-2"><a href="#cb16-2"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
-<span id="cb16-3"><a href="#cb16-3"></a>ax.plot(bpm, fft_abs)</span>
-<span id="cb16-4"><a href="#cb16-4"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"bpm"</span>,</span>
-<span id="cb16-5"><a href="#cb16-5"></a>       ylabel<span class="op">=</span><span class="st">"$|F|$"</span>,</span>
-<span id="cb16-6"><a href="#cb16-6"></a>       title<span class="op">=</span><span class="vs">r"sqrt of power spectrum of </span><span class="dv">$</span><span class="vs">x</span><span class="kw">(</span><span class="vs">t</span><span class="kw">)</span><span class="dv">$</span><span class="vs">"</span>)<span class="op">;</span></span>
-<span id="cb16-7"><a href="#cb16-7"></a>ax.set_xlim(<span class="op">-</span><span class="dv">100</span>,<span class="dv">600</span>)<span class="op">;</span></span>
-<span id="cb16-8"><a href="#cb16-8"></a><span class="bu">print</span>(<span class="ss">f'Highest peak at </span><span class="sc">{</span>bpm[fft_abs.argmax()]<span class="sc">:.2f}</span><span class="ss"> bpm'</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>Highest peak at 208.24 bpm</code></pre>
-</div>
-<div class="cell-output cell-output-display">
 <div>
-<figure class="figure">
-<p><img src="fft_practice_stayin_alive_files/figure-html/cell-16-output-2.png" class="img-fluid figure-img"></p>
-</figure>
+<strong>FFT magnitude</strong>
+<canvas id="tempo-fft" role="img" aria-label="Spectrum of sound power from 30 to 450 cycles per minute">
+</canvas>
 </div>
 </div>
+<div id="tempo-note" hidden="">
+
 </div>
-<p>We got a strong peak on <code>208.24 pbm</code>.<br>
-Let’s check what is the “agreed” bpm of the song, we will do it in two ways:</p>
-<ol type="1">
-<li>google search: <a href="https://letmegooglethat.com/?q=stayin+alive+bpm" target="_blank">stayin alive bpm</a></li>
-<li>using the site <a href="https://bpmfinder.app/result/fNFzfwLM72c" target="_blank">bpmfinder</a> that computes the pbm for a given youtube link. They don’t use fft, you can read about their method <a href="https://bpmfinder.app/how-it-works" target="_blank">here</a>.</li>
-</ol>
+</div>
+<style>
+#tempo-window {--graph:#286499;--grid:#dde6eb;--shade:#e2e7ed;--peak:#ac4808}
+@media(prefers-color-scheme:dark){
+  #tempo-window {--graph:#88bfff;--grid:#3a515e;--shade:#394652;--peak:#ffb371}
+}
+#tempo-window .tempo-controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:0;position:sticky;top:var(--quarto-top-navbar-height,0px);background:var(--bg);z-index:1;padding:4px 0}
+#tempo-window label{font-weight:600;margin:0}
+#tempo-window output{display:inline-block;color:var(--accent);min-width:4em;text-align:right;font-weight:600}
+#tempo-ms{flex:1;min-width:100px;height:32px;accent-color:var(--accent);cursor:pointer;margin:0}
+#tempo-ms:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+#tempo-window #tempo-status{font-size:.9em;color:var(--faint);margin:6px 0 0}
+#tempo-plots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+#tempo-plots > div{background:var(--paper);border-radius:8px;padding:10px;min-width:0}
+#tempo-plots strong{font-size:.93em;padding-left:4px}
+#tempo-plots canvas{width:100%;height:164px;display:block}
+#tempo-plots .tempo-wide{grid-column:1/-1}
+#tempo-plots .tempo-wide canvas{height:139px}
+#tempo-note{font-size:.92em;margin-top:14px}
+@media(max-width:650px){
+  #tempo-plots{grid-template-columns:minmax(0,1fr);gap:8px}
+  #tempo-plots canvas,#tempo-plots .tempo-wide canvas{height:134px}
+  #tempo-ms{order:3;flex-basis:100%}
+  #tempo-window .tempo-controls{gap:4px;justify-content:space-between}
+}
+</style>
+<script>
+(() => {
+  const el = name => document.getElementById("tempo-" + name);
+  const slider = el("ms"), reset = el("reset");
+  const colors = getComputedStyle(el("window"));
+  const color = name => colors.getPropertyValue("--" + name).trim();
+
+  // Reuse the waveform above, including its original sample rate.
+  async function loadPower() {
+    const {samples:x, rate} = await document.getElementById("wave-lab").recording;
+    const n = rate / 200; // 5 ms
+    // Keep cumulative power at each 5 ms boundary. All slider values use these boundaries.
+    const sums = new Float64Array(Math.floor(x.length / n) + 1);
+    for (let i = 1; i < sums.length; i++) {
+      let sum = 0;
+      for (let j = (i-1)*n; j < i*n; j++) sum += x[j]**2;
+      sums[i] = sums[i-1] + sum;
+    }
+    return sums.map(sum => sum / n);
+  }
+
+  function analyze(sums, ms) {
+    const step = ms / 5, dt = ms / 1000;
+    const n = Math.floor((sums.length-1) / step);
+    const values = Array.from({length:n}, (_,i) =>
+      (sums[(i+1)*step] - sums[i*step]) / step);
+    const avg = values.reduce((s,v) => s + v, 0) / n;
+    const x = values.map(v => v - avg);
+    const norm = x.reduce((s,v) => s + v*v, 0);
+    const acf = [];
+    for (let lag = 0; lag*ms <= 1300; lag++) {
+      let dot = 0;
+      for (let j = lag; j < n; j++) dot += x[j] * x[j-lag];
+      acf.push([lag*dt, dot / norm]);
+    }
+    // Evaluate only the DFT bins shown on the FFT plot.
+    const spectrum = [];
+    for (let k = 1; k <= Math.floor(n/2); k++) {
+      const rate = k * 60 / (n*dt);
+      if (rate < 30) continue;
+      if (rate > 450) break;
+      const angle = 2*Math.PI*k/n;
+      let re = 0, im = 0;
+      for (let j = 0; j < n; j++) {
+        re += x[j] * Math.cos(angle*j);
+        im -= x[j] * Math.sin(angle*j);
+      }
+      spectrum.push([rate, Math.hypot(re,im) / n]);
+    }
+    const power = [];
+    for (let i = 0; i*dt < 4; i++) {
+      power.push([i*dt,values[i]], [Math.min(4,(i+1)*dt),values[i]]);
+    }
+    return {power, acf, spectrum, nyquist:30/dt, rate:1/dt};
+  }
+
+  function plot(name, points, xlim, ylim, xticks, yticks, title, limit, highlight) {
+    const canvas = el(name);
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    const scale = window.devicePixelRatio || 1;
+    canvas.width = Math.round(w*scale);
+    canvas.height = Math.round(h*scale);
+    const ctx = canvas.getContext("2d");
+    ctx.scale(scale,scale);
+    const left = 36, right = w-14, bottom = h-42;
+    const px = v => left + (right-left)*(v-xlim[0])/(xlim[1]-xlim[0]);
+    const py = v => bottom - (bottom-14)*(v-ylim[0])/(ylim[1]-ylim[0]);
+    ctx.font = "12px system-ui";
+    ctx.textAlign = "right";
+    for (const v of yticks) {
+      ctx.fillStyle = color("grid");
+      ctx.fillRect(left,py(v),right-left,1);
+      ctx.fillStyle = color("faint");
+      ctx.fillText(v,left-6,py(v)+4);
+    }
+    ctx.textAlign = "center";
+    for (const v of xticks) ctx.fillText(v,px(v),bottom+15);
+    ctx.fillText(title,(left+right)/2,h-5);
+    if (limit != null && limit < xlim[1]) {
+      ctx.fillStyle = color("shade");
+      ctx.fillRect(px(limit),14,right-px(limit),bottom-14);
+    }
+    ctx.strokeStyle = color(name === "power" ? "accent" : "graph");
+    ctx.lineWidth = 1.65;
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    for (const [x,y] of points) ctx.lineTo(px(x),py(y));
+    ctx.stroke();
+    if (name !== "power" && points.length < 45) {
+      ctx.fillStyle = ctx.strokeStyle;
+      for (const [x,y] of points) ctx.fillRect(px(x)-1.8,py(y)-1.8,3.6,3.6);
+    }
+    if (highlight) {
+      const [x,y] = highlight;
+      ctx.fillStyle = color(name === "acf" ? "accent" : "peak");
+      ctx.beginPath();
+      ctx.arc(px(x),py(y),3.6,0,Math.PI*2);
+      ctx.fill();
+      ctx.font = "bold 12px system-ui";
+      const label = name === "acf" ? x.toFixed(3).replace(/0$/, "") + " s" : x.toFixed(1);
+      ctx.fillText(label,Math.max(left+18,Math.min(right-18,px(x))),py(y)-8);
+    }
+  }
+
+  let current;
+  function paint() {
+    if (!current) return;
+    const {power,acf,spectrum,nyquist,peak} = current;
+    const local = acf.filter(([,v],i) => i > 0 && i < acf.length-1 &&
+      v > 0 && v > acf[i-1][1] && v > acf[i+1][1]);
+    const lag = local.sort((a,b) => b[1]-a[1])[0];
+    el("acf").setAttribute("aria-label", lag ?
+      "Strongest positive autocorrelation peak at " + Number(lag[0].toFixed(3)) + " seconds" :
+      "No positive autocorrelation peak within 1.3 seconds");
+    plot("power",power,[0,4],[0,10],[0,1,2,3,4],[0,5,10],"Time (s)");
+    plot("acf",acf,[0,1.3],[-0.5,1],[0,0.3,0.6,0.9,1.2],[-0.5,0,0.5,1],"Lag (s)",null,lag);
+    plot("fft",spectrum,[30,450],[0,0.3],[100,200,300,400],[0,0.1,0.2,0.3],
+         "Cycles per minute",nyquist,peak);
+  }
+
+  function update(sums) {
+    const ms = Number(slider.value);
+    el("duration").textContent = ms + " ms";
+    slider.setAttribute("aria-valuetext", ms + " milliseconds");
+    current = analyze(sums,ms);
+    const {rate,nyquist,spectrum} = current;
+    current.peak = spectrum.reduce((a,b) => b[1] > a[1] ? b : a);
+    el("status").textContent = Number(rate.toFixed(2)) + " blocks per second · " +
+      "Strongest peak in view at " + current.peak[0].toFixed(1) + " cycles/min";
+    el("note").hidden = nyquist >= 450;
+    el("note").textContent = "The shaded range is above the Nyquist limit (" +
+      Number(nyquist.toFixed(1)) + " cycles/min). Faster pulses can appear at lower frequencies.";
+    paint();
+  }
+
+  el("status").textContent = "Loading the recording…";
+  loadPower().then(sums => {
+    slider.disabled = reset.disabled = false;
+    el("plots").hidden = false;
+    slider.addEventListener("input", () => update(sums));
+    reset.addEventListener("click", () => { slider.value = 10; update(sums); });
+    new ResizeObserver(paint).observe(el("plots"));
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",paint);
+    update(sums);
+  }).catch(() => {
+    el("status").textContent = "Couldn’t load the clip. Change the block length in Python to try the same experiment.";
+  });
+})();
+</script>
+</section>
+<section id="compare-with-your-taps" class="level2" data-number="58.7">
+<h2 data-number="58.7" class="anchored" data-anchor-id="compare-with-your-taps"><span class="header-section-number">58.7</span> Compare with your taps</h2>
+<p>With 10 ms blocks, the strongest FFT peak gives 208.2 pulses per minute. Listen again and count <em>one-and, two-and</em>. Tap on the numbers and listen for the extra pulse on <em>and</em>.</p>
+<div id="beat-compare" class="beat-card">
+<div class="beat-scores">
+<div>
+<small>Your taps</small><strong id="beat-estimate">—</strong>
+</div>
+<div>
+<small>ACF at 0.58 s</small><strong>103.4 BPM</strong>
+</div>
+<div>
+<small>Half the FFT peak</small><strong>104.1 BPM</strong>
+</div>
+</div>
+<p id="beat-feedback">
+Tap along at the start of the page to add your estimate.
+</p>
+<audio controls="" id="beat-replay" src="stayin_alive.wav" preload="metadata" aria-label="Listen again to Stayin’ Alive">
+</audio>
+<p><a href="#listen-for-the-beat">Back to the tapper</a></p>
+</div>
+<style>
+#beat-compare .beat-scores{display:flex;gap:14px}
+#beat-compare .beat-scores > div{flex:1}
+#beat-compare strong{display:block;font-size:1.25em}
+#beat-compare #beat-estimate,#beat-compare a{color:var(--accent)}
+#beat-compare a{display:inline-block;margin-top:12px}
+#beat-compare p:last-child{margin-bottom:0}
+#beat-feedback{margin:14px 0}
+@media(max-width:620px){
+  #beat-compare .beat-scores{flex-direction:column;gap:7px}
+  #beat-compare .beat-scores > div{display:flex;align-items:center;justify-content:space-between}
+  #beat-compare strong{font-size:1.06em}
+}
+</style>
+<script>
+(() => {
+  const el = name => document.getElementById("beat-" + name);
+  const prompt = el("feedback").textContent;
+  el("replay").addEventListener("play", () => el("song").pause());
+  document.addEventListener("beat-estimate", event => {
+    const bpm = event.detail;
+    el("estimate").textContent = bpm ? bpm.toFixed(1) + " BPM" : "—";
+    if (!bpm) el("feedback").textContent = prompt;
+    else if (Math.abs(bpm - 104.1) < 8)
+      el("feedback").textContent = "Your taps line up with roughly every other pulse. Can you hear the pulse in between?";
+    else if (Math.abs(bpm - 208.2) < 16)
+      el("feedback").textContent = "You followed almost every pulse. Try tapping half as often.";
+    else
+      el("feedback").textContent = "Listen again. Try counting one-and, two-and, tapping on the numbers.";
+  });
+})();
+</script>
+<div id="stayin-alive-cpr" class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+A fitting title
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>In 2012, the American Heart Association built a <a href="https://cprblog.heart.org/2012/06/05/aha-launches-new-hands-only-cpr-campaign-in-nyc/">Hands-Only CPR campaign</a> around the Bee Gees’ <em>Stayin’ Alive</em>. Singing the chorus in your head can help you remember the pace for chest compressions.</p>
+<p>Remember <em>one-and, two-and</em>? Tapping on the numbers gives about <strong>104 beats per minute</strong>. One compression per beat falls within the <a href="https://www.sja.org.uk/first-aid-advice/cpr/">recommended range</a> of <strong>100–120 chest compressions per minute</strong> for adults in cardiac arrest.</p>
+</div>
+</div>
 
 
 </section>

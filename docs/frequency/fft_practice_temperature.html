@@ -985,7 +985,10 @@ window.Quarto = {
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
-  <li><a href="#apply-fft" id="toc-apply-fft" class="nav-link active" data-scroll-target="#apply-fft"><span class="header-section-number">56.0.1</span> Apply FFT</a></li>
+  <li><a href="#plot-the-temperature" id="toc-plot-the-temperature" class="nav-link active" data-scroll-target="#plot-the-temperature"><span class="header-section-number">56.1</span> Plot the temperature</a></li>
+  <li><a href="#apply-fft" id="toc-apply-fft" class="nav-link" data-scroll-target="#apply-fft"><span class="header-section-number">56.2</span> Look for peaks in the FFT</a></li>
+  <li><a href="#switch-from-frequency-to-period" id="toc-switch-from-frequency-to-period" class="nav-link" data-scroll-target="#switch-from-frequency-to-period"><span class="header-section-number">56.3</span> Switch from frequency to period</a></li>
+  <li><a href="#zoom-in-on-a-day-and-a-year" id="toc-zoom-in-on-a-day-and-a-year" class="nav-link" data-scroll-target="#zoom-in-on-a-day-and-a-year"><span class="header-section-number">56.4</span> Zoom in on a day and a year</a></li>
   </ul>
 </nav>
     </div>
@@ -1011,28 +1014,22 @@ window.Quarto = {
 </header>
 
 
-<p>Download <a href="fft_practice.zip" download="">this zip</a> file before you start. It contains all required datasets for the fft practice pages.</p>
-<p>In this practice we will find the frequency of days and years from temperature data.</p>
+<p>Can we pick out a day and a year from temperature measurements alone?</p>
+<p>Download the <a href="fft_practice.zip" download="">data for all three practices</a> and unzip it next to your notebook.</p>
+<section id="plot-the-temperature" class="level2" data-number="56.1">
+<h2 data-number="56.1" class="anchored" data-anchor-id="plot-the-temperature"><span class="header-section-number">56.1</span> Plot the temperature</h2>
+<p>At Shani, the record runs from 2000 through 2020, with one measurement every two hours.</p>
 <div id="cell-2" class="cell" data-execution_count="1">
-<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="cb1-2"><a href="#cb1-2"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb1-3"><a href="#cb1-3"></a><span class="im">from</span> matplotlib <span class="im">import</span> pyplot <span class="im">as</span> plt</span>
-<span id="cb1-4"><a href="#cb1-4"></a><span class="im">import</span> seaborn <span class="im">as</span> sns</span>
-<span id="cb1-5"><a href="#cb1-5"></a><span class="im">import</span> scipy.stats <span class="im">as</span> stats</span>
-<span id="cb1-6"><a href="#cb1-6"></a><span class="im">from</span> sklearn.ensemble <span class="im">import</span> RandomForestRegressor</span>
-<span id="cb1-7"><a href="#cb1-7"></a><span class="im">import</span> concurrent.futures</span>
-<span id="cb1-8"><a href="#cb1-8"></a><span class="im">from</span> datetime <span class="im">import</span> datetime, timedelta</span>
-<span id="cb1-9"><a href="#cb1-9"></a><span class="im">from</span> sklearn.cluster <span class="im">import</span> KMeans</span>
-<span id="cb1-10"><a href="#cb1-10"></a><span class="im">import</span> math</span>
-<span id="cb1-11"><a href="#cb1-11"></a><span class="im">import</span> scipy</span>
-<span id="cb1-12"><a href="#cb1-12"></a><span class="im">from</span> scipy.signal <span class="im">import</span> find_peaks</span>
-<span id="cb1-13"><a href="#cb1-13"></a></span>
-<span id="cb1-14"><a href="#cb1-14"></a><span class="co"># %matplotlib widget</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-3"><a href="#cb1-3"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb1-4"><a href="#cb1-4"></a><span class="im">from</span> scipy.fft <span class="im">import</span> rfft, rfftfreq</span>
+<span id="cb1-5"><a href="#cb1-5"></a><span class="im">from</span> scipy.signal <span class="im">import</span> find_peaks</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<p>Import data</p>
-<div id="cell-4" class="cell" data-execution_count="2">
-<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1"></a>df <span class="op">=</span> pd.read_csv(<span class="st">'shani_temperature.csv'</span>, index_col<span class="op">=</span><span class="st">'datetime'</span>, parse_dates<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb2-2"><a href="#cb2-2"></a>df</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div id="cell-3" class="cell" data-execution_count="2">
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1"></a>df <span class="op">=</span> pd.read_csv(<span class="st">"shani_temperature.csv"</span>,</span>
+<span id="cb2-2"><a href="#cb2-2"></a>                 index_col<span class="op">=</span><span class="st">"datetime"</span>, parse_dates<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb2-3"><a href="#cb2-3"></a>df.head()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display" data-execution_count="2">
 <div>
 
@@ -1069,40 +1066,17 @@ window.Quarto = {
 <td data-quarto-table-cell-role="th">2000-01-01 08:00:00</td>
 <td>19.900000</td>
 </tr>
-<tr class="even">
-<td data-quarto-table-cell-role="th">...</td>
-<td>...</td>
-</tr>
-<tr class="odd">
-<td data-quarto-table-cell-role="th">2020-12-31 14:00:00</td>
-<td>17.341667</td>
-</tr>
-<tr class="even">
-<td data-quarto-table-cell-role="th">2020-12-31 16:00:00</td>
-<td>14.900000</td>
-</tr>
-<tr class="odd">
-<td data-quarto-table-cell-role="th">2020-12-31 18:00:00</td>
-<td>13.308333</td>
-</tr>
-<tr class="even">
-<td data-quarto-table-cell-role="th">2020-12-31 20:00:00</td>
-<td>12.925000</td>
-</tr>
-<tr class="odd">
-<td data-quarto-table-cell-role="th">2020-12-31 22:00:00</td>
-<td>12.983333</td>
-</tr>
 </tbody>
 </table>
 
-<p>92052 rows × 1 columns</p>
 </div>
 </div>
 </div>
-<p>plot</p>
-<div id="cell-6" class="cell" data-execution_count="3">
-<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1"></a>df[<span class="st">'T'</span>].plot()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div id="cell-4" class="cell" data-execution_count="3">
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">9</span>, <span class="dv">3</span>))</span>
+<span id="cb3-2"><a href="#cb3-2"></a>ax.plot(df.index, df[<span class="st">"T"</span>], lw<span class="op">=</span><span class="fl">0.5</span>)</span>
+<span id="cb3-3"><a href="#cb3-3"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"Year"</span>, ylabel<span class="op">=</span><span class="st">"Temperature (°C)"</span>)</span>
+<span id="cb3-4"><a href="#cb3-4"></a>fig.tight_layout()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
@@ -1111,38 +1085,98 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<section id="apply-fft" class="level3" data-number="56.0.1">
-<h3 data-number="56.0.1" class="anchored" data-anchor-id="apply-fft"><span class="header-section-number">56.0.1</span> Apply FFT</h3>
-<div id="cell-8" class="cell" data-execution_count="4">
-<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1"></a>dt <span class="op">=</span> <span class="dv">1</span><span class="op">/</span><span class="dv">12</span> <span class="co"># 2hr interval is like 1/12 of a day</span></span>
-<span id="cb4-2"><a href="#cb4-2"></a>dt <span class="op">=</span> <span class="dv">2</span> <span class="co"># 2hr interval is like 1/12 of a day</span></span>
-<span id="cb4-3"><a href="#cb4-3"></a>N <span class="op">=</span> <span class="bu">len</span>(df)</span>
-<span id="cb4-4"><a href="#cb4-4"></a>t <span class="op">=</span> np.arange(<span class="dv">0</span>,<span class="bu">int</span>(<span class="bu">len</span>(df)),dt)</span>
-<span id="cb4-5"><a href="#cb4-5"></a>x <span class="op">=</span> df[<span class="st">'T'</span>].values</span>
-<span id="cb4-6"><a href="#cb4-6"></a><span class="co"># standardize x:</span></span>
-<span id="cb4-7"><a href="#cb4-7"></a>x <span class="op">=</span> (x <span class="op">-</span> np.mean(x))<span class="op">/</span>np.std(x)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</section>
+<section id="apply-fft" class="level2" data-number="56.2">
+<h2 data-number="56.2" class="anchored" data-anchor-id="apply-fft"><span class="header-section-number">56.2</span> Look for peaks in the FFT</h2>
+<p>We standardize the temperature as before. For a real signal, <code>rfft</code> gives the nonnegative half of the spectrum. Since <span class="math inline">\Delta t</span> is in hours, the frequency <span class="math inline">\xi</span> is in cycles per hour.</p>
+<div id="cell-6" class="cell" data-execution_count="4">
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1"></a>dt <span class="op">=</span> <span class="dv">2</span>  <span class="co"># hours</span></span>
+<span id="cb4-2"><a href="#cb4-2"></a>x <span class="op">=</span> df[<span class="st">"T"</span>].to_numpy()</span>
+<span id="cb4-3"><a href="#cb4-3"></a>x <span class="op">=</span> (x <span class="op">-</span> x.mean()) <span class="op">/</span> x.std()</span>
+<span id="cb4-4"><a href="#cb4-4"></a>N <span class="op">=</span> <span class="bu">len</span>(x)</span>
+<span id="cb4-5"><a href="#cb4-5"></a></span>
+<span id="cb4-6"><a href="#cb4-6"></a>xi <span class="op">=</span> rfftfreq(N, d<span class="op">=</span>dt)</span>
+<span id="cb4-7"><a href="#cb4-7"></a>magnitude <span class="op">=</span> np.<span class="bu">abs</span>(rfft(x)) <span class="op">/</span> N</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<div id="cell-9" class="cell" data-execution_count="5">
-<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1"></a>fft <span class="op">=</span> scipy.fft.fft(x) <span class="op">/</span> N</span>
-<span id="cb5-2"><a href="#cb5-2"></a>k <span class="op">=</span> scipy.fft.fftfreq(N, dt)</span>
-<span id="cb5-3"><a href="#cb5-3"></a>fft_abs <span class="op">=</span> np.<span class="bu">abs</span>(fft)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div id="cell-7" class="cell" data-execution_count="5">
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">9</span>, <span class="dv">3</span>))</span>
+<span id="cb5-2"><a href="#cb5-2"></a>ax.plot(xi, magnitude)</span>
+<span id="cb5-3"><a href="#cb5-3"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"Frequency (cycles per hour)"</span>,</span>
+<span id="cb5-4"><a href="#cb5-4"></a>       ylabel<span class="op">=</span><span class="st">"FFT magnitude"</span>)</span>
+<span id="cb5-5"><a href="#cb5-5"></a>fig.tight_layout()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="fft_practice_temperature_files/figure-html/cell-6-output-1.png" class="img-fluid figure-img"></p>
+</figure>
 </div>
-<p>Keep only positive k values</p>
-<div id="cell-11" class="cell" data-execution_count="6">
-<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1"></a>fft_abs <span class="op">=</span> fft_abs[k<span class="op">&gt;=</span><span class="dv">0</span>]</span>
-<span id="cb6-2"><a href="#cb6-2"></a>k <span class="op">=</span> k[k<span class="op">&gt;=</span><span class="dv">0</span>]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<div id="cell-12" class="cell" data-execution_count="11">
-<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
-<span id="cb7-2"><a href="#cb7-2"></a>ax.plot(k, fft_abs)</span>
-<span id="cb7-3"><a href="#cb7-3"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"frequency (1/hour)"</span>,</span>
-<span id="cb7-4"><a href="#cb7-4"></a>       ylabel<span class="op">=</span><span class="vs">r"</span><span class="dv">$</span><span class="cf">|</span><span class="vs">F</span><span class="cf">|</span><span class="dv">$</span><span class="vs">"</span>,</span>
-<span id="cb7-5"><a href="#cb7-5"></a>       title<span class="op">=</span><span class="vs">r"sqrt of power spectrum of </span><span class="dv">$</span><span class="vs">x</span><span class="kw">(</span><span class="vs">t</span><span class="kw">)</span><span class="dv">$</span><span class="vs">"</span>)</span>
-<span id="cb7-6"><a href="#cb7-6"></a></span>
-<span id="cb7-7"><a href="#cb7-7"></a>peak_freq <span class="op">=</span> k[fft_abs.argmax()]</span>
-<span id="cb7-8"><a href="#cb7-8"></a><span class="co"># print(f'Highest peak at {peak_freq:.5f} per day')</span></span>
-<span id="cb7-9"><a href="#cb7-9"></a><span class="co"># print(f'If we divide 1 by that value we get {1/peak_freq:.2f} :)')</span></span>
-<span id="cb7-10"><a href="#cb7-10"></a><span class="co"># print(f'Keep in mind that the resolution is {(np.median(np.diff(k))):.7f} per day')</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+<section id="switch-from-frequency-to-period" class="level2" data-number="56.3">
+<h2 data-number="56.3" class="anchored" data-anchor-id="switch-from-frequency-to-period"><span class="header-section-number">56.3</span> Switch from frequency to period</h2>
+<p>The tallest peak is so close to zero that it is hard to read. For each positive frequency, the period is</p>
+<p><span class="math display">P = \frac{1}{\xi}.</span></p>
+<p>For example, <span class="math inline">1/24</span> cycles per hour means <strong>24 hours per cycle</strong>. Skip the zero-frequency term, which represents the mean.</p>
+<p>A logarithmic axis gives equal space to equal ratios. We can now see hours and years on the same plot. We’ll mark the peaks above 0.05 and label the two strongest.</p>
+<div id="cell-9" class="cell" data-execution_count="6">
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1"></a>hours <span class="op">=</span> <span class="dv">1</span> <span class="op">/</span> xi[<span class="dv">1</span>:]</span>
+<span id="cb6-2"><a href="#cb6-2"></a>height <span class="op">=</span> magnitude[<span class="dv">1</span>:]</span>
+<span id="cb6-3"><a href="#cb6-3"></a>peaks, _ <span class="op">=</span> find_peaks(height, height<span class="op">=</span><span class="fl">0.05</span>)</span>
+<span id="cb6-4"><a href="#cb6-4"></a>strongest <span class="op">=</span> peaks[np.argsort(height[peaks])[<span class="op">-</span><span class="dv">2</span>:]]</span>
+<span id="cb6-5"><a href="#cb6-5"></a></span>
+<span id="cb6-6"><a href="#cb6-6"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">9</span>, <span class="fl">3.6</span>))</span>
+<span id="cb6-7"><a href="#cb6-7"></a>ax.semilogx(hours, height)</span>
+<span id="cb6-8"><a href="#cb6-8"></a>ax.plot(hours[peaks], height[peaks], <span class="st">"o"</span>,</span>
+<span id="cb6-9"><a href="#cb6-9"></a>        color<span class="op">=</span><span class="st">"tab:orange"</span>)</span>
+<span id="cb6-10"><a href="#cb6-10"></a><span class="cf">for</span> i <span class="kw">in</span> strongest:</span>
+<span id="cb6-11"><a href="#cb6-11"></a>    ax.annotate(<span class="ss">f"</span><span class="sc">{</span>hours[i]<span class="sc">:,.0f}</span><span class="ss"> h"</span>, (hours[i], height[i]),</span>
+<span id="cb6-12"><a href="#cb6-12"></a>                xytext<span class="op">=</span>(<span class="dv">0</span>, <span class="dv">8</span>), textcoords<span class="op">=</span><span class="st">"offset points"</span>,</span>
+<span id="cb6-13"><a href="#cb6-13"></a>                ha<span class="op">=</span><span class="st">"center"</span>)</span>
+<span id="cb6-14"><a href="#cb6-14"></a></span>
+<span id="cb6-15"><a href="#cb6-15"></a>ticks <span class="op">=</span> [<span class="dv">4</span>, <span class="dv">12</span>, <span class="dv">24</span>, <span class="dv">100</span>, <span class="dv">1000</span>, <span class="dv">10000</span>, <span class="dv">100000</span>]</span>
+<span id="cb6-16"><a href="#cb6-16"></a>ax.set_xticks(ticks, [<span class="ss">f"</span><span class="sc">{</span>t<span class="sc">:,}</span><span class="ss">"</span> <span class="cf">for</span> t <span class="kw">in</span> ticks])</span>
+<span id="cb6-17"><a href="#cb6-17"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"Period (hours per cycle, log scale)"</span>,</span>
+<span id="cb6-18"><a href="#cb6-18"></a>       ylabel<span class="op">=</span><span class="st">"FFT magnitude"</span>)</span>
+<span id="cb6-19"><a href="#cb6-19"></a>ax.margins(y<span class="op">=</span><span class="fl">0.18</span>)</span>
+<span id="cb6-20"><a href="#cb6-20"></a>ax.set_ylim(bottom<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb6-21"><a href="#cb6-21"></a>fig.tight_layout()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="fft_practice_temperature_files/figure-html/cell-7-output-1.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="zoom-in-on-a-day-and-a-year" class="level2" data-number="56.4">
+<h2 data-number="56.4" class="anchored" data-anchor-id="zoom-in-on-a-day-and-a-year"><span class="header-section-number">56.4</span> Zoom in on a day and a year</h2>
+<p>Several peaks around 24 hours still look like one. Zoom in on that small interval, then divide hours by 24 to read the longer periods in days.</p>
+<div id="cell-11" class="cell" data-execution_count="7">
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1"></a>days <span class="op">=</span> hours <span class="op">/</span> <span class="dv">24</span></span>
+<span id="cb7-2"><a href="#cb7-2"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="fl">3.8</span>),</span>
+<span id="cb7-3"><a href="#cb7-3"></a>                         sharey<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb7-4"><a href="#cb7-4"></a></span>
+<span id="cb7-5"><a href="#cb7-5"></a><span class="cf">for</span> ax, period, unit, limits <span class="kw">in</span> [</span>
+<span id="cb7-6"><a href="#cb7-6"></a>    (axes[<span class="dv">0</span>], hours, <span class="st">"hours"</span>, (<span class="fl">23.88</span>, <span class="fl">24.12</span>)),</span>
+<span id="cb7-7"><a href="#cb7-7"></a>    (axes[<span class="dv">1</span>], days, <span class="st">"days"</span>, (<span class="dv">100</span>, <span class="dv">450</span>)),</span>
+<span id="cb7-8"><a href="#cb7-8"></a>]:</span>
+<span id="cb7-9"><a href="#cb7-9"></a>    ax.plot(period, height)</span>
+<span id="cb7-10"><a href="#cb7-10"></a>    <span class="cf">for</span> i <span class="kw">in</span> peaks:</span>
+<span id="cb7-11"><a href="#cb7-11"></a>        p <span class="op">=</span> period[i]</span>
+<span id="cb7-12"><a href="#cb7-12"></a>        <span class="cf">if</span> limits[<span class="dv">0</span>] <span class="op">&lt;</span> p <span class="op">&lt;</span> limits[<span class="dv">1</span>]:</span>
+<span id="cb7-13"><a href="#cb7-13"></a>            ax.plot(p, height[i], <span class="st">"o"</span>, color<span class="op">=</span><span class="st">"tab:orange"</span>)</span>
+<span id="cb7-14"><a href="#cb7-14"></a>            ax.annotate(<span class="ss">f"</span><span class="sc">{</span>p<span class="sc">:.2f}</span><span class="ss">"</span>, (p, height[i]),</span>
+<span id="cb7-15"><a href="#cb7-15"></a>                        xytext<span class="op">=</span>(<span class="dv">0</span>, <span class="dv">8</span>), ha<span class="op">=</span><span class="st">"center"</span>,</span>
+<span id="cb7-16"><a href="#cb7-16"></a>                        textcoords<span class="op">=</span><span class="st">"offset points"</span>)</span>
+<span id="cb7-17"><a href="#cb7-17"></a>    ax.<span class="bu">set</span>(xlim<span class="op">=</span>limits, xlabel<span class="op">=</span><span class="ss">f"Period (</span><span class="sc">{</span>unit<span class="sc">}</span><span class="ss"> per cycle)"</span>)</span>
+<span id="cb7-18"><a href="#cb7-18"></a>    ax.locator_params(axis<span class="op">=</span><span class="st">"x"</span>, nbins<span class="op">=</span><span class="dv">5</span>)</span>
+<span id="cb7-19"><a href="#cb7-19"></a>    ax.margins(y<span class="op">=</span><span class="fl">0.18</span>)</span>
+<span id="cb7-20"><a href="#cb7-20"></a></span>
+<span id="cb7-21"><a href="#cb7-21"></a>axes[<span class="dv">0</span>].set_ylim(bottom<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb7-22"><a href="#cb7-22"></a>axes[<span class="dv">0</span>].set_ylabel(<span class="st">"FFT magnitude"</span>)</span>
+<span id="cb7-23"><a href="#cb7-23"></a>fig.tight_layout()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
@@ -1151,55 +1185,96 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<p>The <span class="math inline">k</span> values are in <span class="math inline">\frac{1}{hour}</span> units, which are not that intuitive for finding the frequency of a year or days. If we compute <code>1/k</code> we will get a more intuitive unit of <span class="math inline">\frac{\text{hour}}{\text{cycle}}</span>.</p>
-<div id="cell-14" class="cell" data-execution_count="8">
-<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1"></a>peaks, _ <span class="op">=</span> find_peaks(fft_abs, threshold<span class="op">=</span><span class="fl">0.05</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p><strong>Why 365.29 days?</strong> With <strong>six leap days</strong> in 21 years, we get <span class="math inline">365 + 6/21 \approx 365.29</span> days per year. The smaller peak near 183 days is close to half a year.</p>
+<p><strong>Why three peaks near 24 hours?</strong> At Shani, the day–night temperature swing grows in summer and shrinks in winter. This yearly change in amplitude produces two <strong>sidebands</strong> at <strong>23.93 h</strong> and <strong>24.07 h</strong>. Each sits one cycle per year away from the daily frequency.</p>
+<p>Try it with a simple 24-hour wave. Set the seasonal change to zero. Which peaks disappear?</p>
+<div id="bands-demo" role="group" aria-label="Seasonal change in a daily temperature wave" hidden="">
+<p class="bands-controls">
+<label for="bands-change">Seasonal change in amplitude</label> <input id="bands-change" type="range" min="0" max="3" step="0.1" value="1.7">
+<output id="bands-value" for="bands-change">
+</output>
+</p>
+<div class="bands-plots">
+<svg viewbox="0 0 320 195" role="img" aria-label="Model temperature relative to the daily mean in winter and summer">
+<text x="160" y="18" class="bands-title">Daily cycle (°C)</text> <path class="bands-grid" d="M30 47H304 M30 99H304 M30 151H304"></path> <text x="14" y="51">6</text><text x="14" y="103">0</text><text x="14" y="155">−6</text> <path id="bands-summer" class="bands-warm"></path> <path id="bands-winter" class="bands-cool" stroke-dasharray="5 4"></path> <text x="30" y="183">0 h</text><text x="98.5" y="183">6 h</text><text x="167" y="183">12 h</text><text x="235.5" y="183">18 h</text><text x="304" y="183">24 h</text>
+</svg>
+<svg viewbox="0 0 320 195" role="img" aria-label="The daily peak and its two sidebands">
+<text x="160" y="18" class="bands-title">FFT magnitude (°C)</text> <path class="bands-grid" d="M30 51H304 M30 107H304 M30 163H304"></path> <text x="14" y="55">2</text><text x="14" y="111">1</text><text x="14" y="167">0</text> <path id="bands-daily" class="bands-cool"></path> <path id="bands-sides" class="bands-warm"></path> <text id="bands-short" y="183"></text><text x="167" y="183">24 h</text><text id="bands-long" y="183"></text>
+</svg>
 </div>
-<div id="cell-15" class="cell" data-execution_count="9">
-<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1"></a>np.seterr(divide<span class="op">=</span><span class="st">'ignore'</span>)</span>
-<span id="cb9-2"><a href="#cb9-2"></a></span>
-<span id="cb9-3"><a href="#cb9-3"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
-<span id="cb9-4"><a href="#cb9-4"></a>ax.plot(<span class="dv">1</span><span class="op">/</span>k, fft_abs)</span>
-<span id="cb9-5"><a href="#cb9-5"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"hours/cycle"</span>,</span>
-<span id="cb9-6"><a href="#cb9-6"></a>       ylabel<span class="op">=</span><span class="vs">r"</span><span class="dv">$</span><span class="cf">|</span><span class="vs">F</span><span class="cf">|</span><span class="dv">$</span><span class="vs">"</span>)</span>
-<span id="cb9-7"><a href="#cb9-7"></a>ax.plot(<span class="dv">1</span><span class="op">/</span>k[peaks], fft_abs[peaks], <span class="st">"x"</span>)</span>
-<span id="cb9-8"><a href="#cb9-8"></a><span class="co"># ax.set_xlim(-50,450)</span></span>
-<span id="cb9-9"><a href="#cb9-9"></a><span class="cf">for</span> peak <span class="kw">in</span> peaks:</span>
-<span id="cb9-10"><a href="#cb9-10"></a>    ax.text(<span class="dv">1</span><span class="op">/</span>k[peak], fft_abs[peak], <span class="ss">f'</span><span class="sc">{</span><span class="dv">1</span><span class="op">/</span>k[peak]<span class="sc">:.2f}</span><span class="ss">'</span>, ha<span class="op">=</span><span class="st">'center'</span>, va<span class="op">=</span><span class="st">'bottom'</span>)</span>
-<span id="cb9-11"><a href="#cb9-11"></a><span class="va">None</span></span>
-<span id="cb9-12"><a href="#cb9-12"></a><span class="co"># print(1/k[peaks])</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-display">
-<div>
-<figure class="figure">
-<p><img src="fft_practice_temperature_files/figure-html/cell-10-output-1.png" class="img-fluid figure-img"></p>
-</figure>
+<p id="bands-summary">
+</p>
 </div>
-</div>
-</div>
-<p>We see a clear peak at 24 indicating that the fft detected a strong signal at 24 hrs per cycle, which is obviously the signal of a day. Now let’s modify the units again to make them more intuitive for lower frequencies. We will divide by 24 to get the unit of <span class="math inline">\frac{\text{day}}{\text{cycle}}</span>.</p>
-<div id="cell-17" class="cell" data-execution_count="10">
-<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
-<span id="cb10-2"><a href="#cb10-2"></a>ax.plot(<span class="dv">1</span><span class="op">/</span>k<span class="op">/</span><span class="dv">24</span>, fft_abs)</span>
-<span id="cb10-3"><a href="#cb10-3"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"dyas/cycle"</span>,</span>
-<span id="cb10-4"><a href="#cb10-4"></a>       ylabel<span class="op">=</span><span class="vs">r"</span><span class="dv">$</span><span class="cf">|</span><span class="vs">F</span><span class="cf">|</span><span class="dv">$</span><span class="vs">"</span>)</span>
-<span id="cb10-5"><a href="#cb10-5"></a>ax.plot(<span class="dv">1</span><span class="op">/</span>k[peaks]<span class="op">/</span><span class="dv">24</span>, fft_abs[peaks], <span class="st">"x"</span>)</span>
-<span id="cb10-6"><a href="#cb10-6"></a>ax.set_xlim(<span class="op">-</span><span class="dv">50</span>,<span class="dv">450</span>)</span>
-<span id="cb10-7"><a href="#cb10-7"></a><span class="cf">for</span> peak <span class="kw">in</span> peaks:</span>
-<span id="cb10-8"><a href="#cb10-8"></a>    ax.text(<span class="dv">1</span><span class="op">/</span>k[peak]<span class="op">/</span><span class="dv">24</span>, fft_abs[peak], <span class="ss">f'</span><span class="sc">{</span><span class="dv">1</span><span class="op">/</span>k[peak]<span class="op">/</span><span class="dv">24</span><span class="sc">:.2f}</span><span class="ss">'</span>, ha<span class="op">=</span><span class="st">'center'</span>, va<span class="op">=</span><span class="st">'bottom'</span>)</span>
-<span id="cb10-9"><a href="#cb10-9"></a><span class="va">None</span></span>
-<span id="cb10-10"><a href="#cb10-10"></a><span class="bu">print</span>(<span class="dv">1</span><span class="op">/</span>k[peaks]<span class="op">/</span><span class="dv">24</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>[365.28571429 182.64285714   1.0027451    1.           0.99726989
-   0.5       ]</code></pre>
-</div>
-<div class="cell-output cell-output-display">
-<div>
-<figure class="figure">
-<p><img src="fft_practice_temperature_files/figure-html/cell-11-output-2.png" class="img-fluid figure-img"></p>
-</figure>
-</div>
-</div>
-</div>
+<style>
+#bands-demo{--cold:#275e91;--warm:#b54a10;--line:#d5dfe6;--ink:#203a4c;color:var(--ink);background:#f7fafb;border:1px solid var(--line);border-radius:12px;padding:14px;margin:1em 0;font-size:.9em}
+@media(prefers-color-scheme:dark){
+  #bands-demo{--cold:#8ccaff;--warm:#ffad73;--line:#415766;--ink:#edf7fb;background:#1d2932}
+}
+#bands-demo .bands-controls{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:0}
+#bands-demo label,#bands-demo output{font-weight:600;margin:0}
+#bands-change{flex:1;min-width:100px;height:32px;accent-color:var(--cold);cursor:pointer}
+#bands-change:focus-visible{outline:3px solid var(--warm);outline-offset:3px}
+#bands-value{min-width:4.5em;text-align:right;font-variant-numeric:tabular-nums}
+#bands-demo .bands-plots{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0}
+#bands-demo svg{width:100%;display:block}
+#bands-demo text{fill:var(--ink);text-anchor:middle;font-size:13px}
+#bands-demo .bands-title{font-weight:600;font-size:15px}
+#bands-demo path{fill:none;stroke-width:2.5}
+#bands-demo .bands-grid{stroke:var(--line);stroke-width:1}
+#bands-demo .bands-warm{stroke:var(--warm)}
+#bands-demo .bands-cool{stroke:var(--cold)}
+#bands-summary{margin:0;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 24px}
+#bands-summary span:first-child strong{color:var(--cold)}
+#bands-summary span:last-child strong{color:var(--warm)}
+@media(max-width:660px){
+  #bands-demo .bands-plots{grid-template-columns:1fr}
+  #bands-demo .bands-controls{justify-content:space-between;gap:2px;font-size:.92em}
+  #bands-value{min-width:0}
+  #bands-change{order:3;flex-basis:100%}
+}
+</style>
+<script>
+(() => {
+  const el = name => document.getElementById("bands-" + name);
+  const slider = el("change");
+  const amplitude = 4.3, year = 365 + 6/21;
+  // One annual frequency above and below one cycle per day.
+  const periods = [24/(1+1/year), 24/(1-1/year)];
+  const x = hours => 167 + (hours-24)*1370;
+  for (const [label,period] of [["short",periods[0]],["long",periods[1]]]) {
+    el(label).setAttribute("x",x(period));
+    el(label).textContent = period.toFixed(2) + " h";
+  }
+  function wave(a) {
+    return Array.from({length:121}, (_,i) => {
+      const v = -a*Math.cos(2*Math.PI*i/120);
+      return (i ? "L" : "M") + (30+274*i/120) + " " + (99-52*v/6);
+    }).join(" ");
+  }
+  function stem(period,height) {
+    return "M" + x(period) + " 163v" + (-56*height);
+  }
+  // For (A + B cos(year phase)) cos(day phase), the one-sided |FFT|/N
+  // has height A/2 at one cycle per day and B/4 at each sideband.
+  el("daily").setAttribute("d",stem(24,amplitude/2));
+  function draw() {
+    const change = slider.valueAsNumber;
+    const winter = amplitude-change, summer = amplitude+change;
+    el("value").textContent = "±" + change.toFixed(1) + " °C";
+    slider.setAttribute("aria-valuetext","Plus or minus " + change.toFixed(1) + " degrees Celsius");
+    el("winter").setAttribute("d",wave(winter));
+    el("summer").setAttribute("d",wave(summer));
+    el("sides").setAttribute("d",change ? periods.map(p => stem(p,change/4)).join(" ") : "");
+    el("summary").innerHTML = "<span><strong>Winter amplitude</strong> " + winter.toFixed(1) +
+      " °C</span><span><strong>Summer amplitude</strong> " + summer.toFixed(1) + " °C</span>";
+  }
+  slider.addEventListener("input",draw);
+  draw();
+  el("demo").hidden = false;
+})();
+</script>
+<p>A peak can also spread across nearby frequencies if a wave doesn’t fit a whole number of times in the record. That’s <strong>spectral leakage</strong>. Here the 24-hour wave fits exactly.</p>
+<p>Try changing the first pair of limits to <code>(8, 16)</code>. What period do you find? How many times a day does that cycle repeat?</p>
 
 
 </section>

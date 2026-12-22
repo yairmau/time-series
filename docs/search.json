@@ -2556,7 +2556,7 @@
     "href": "frequency/fft_practice_temperature.html",
     "title": "56  practice 1",
     "section": "",
-    "text": "Download this zip file before you start. It contains all required datasets for the fft practice pages.\nIn this practice we will find the frequency of days and years from temperature data.\n\nimport pandas as pd\nimport numpy as np\nfrom matplotlib import pyplot as plt\nimport seaborn as sns\nimport scipy.stats as stats\nfrom sklearn.ensemble import RandomForestRegressor\nimport concurrent.futures\nfrom datetime import datetime, timedelta\nfrom sklearn.cluster import KMeans\nimport math\nimport scipy\nfrom scipy.signal import find_peaks\n\n# %matplotlib widget\n\nImport data\n\ndf = pd.read_csv('shani_temperature.csv', index_col='datetime', parse_dates=True)\ndf\n\n\n\n\n\n\n\n\nT\n\n\ndatetime\n\n\n\n\n\n2000-01-01 00:00:00\n16.791667\n\n\n2000-01-01 02:00:00\n16.975000\n\n\n2000-01-01 04:00:00\n16.825000\n\n\n2000-01-01 06:00:00\n17.050000\n\n\n2000-01-01 08:00:00\n19.900000\n\n\n...\n...\n\n\n2020-12-31 14:00:00\n17.341667\n\n\n2020-12-31 16:00:00\n14.900000\n\n\n2020-12-31 18:00:00\n13.308333\n\n\n2020-12-31 20:00:00\n12.925000\n\n\n2020-12-31 22:00:00\n12.983333\n\n\n\n\n92052 rows × 1 columns\n\n\n\nplot\n\ndf['T'].plot()\n\n\n\n\n\n\n\n\n\n56.0.1 Apply FFT\n\ndt = 1/12 # 2hr interval is like 1/12 of a day\ndt = 2 # 2hr interval is like 1/12 of a day\nN = len(df)\nt = np.arange(0,int(len(df)),dt)\nx = df['T'].values\n# standardize x:\nx = (x - np.mean(x))/np.std(x)\n\n\nfft = scipy.fft.fft(x) / N\nk = scipy.fft.fftfreq(N, dt)\nfft_abs = np.abs(fft)\n\nKeep only positive k values\n\nfft_abs = fft_abs[k&gt;=0]\nk = k[k&gt;=0]\n\n\nfig, ax = plt.subplots()\nax.plot(k, fft_abs)\nax.set(xlabel=\"frequency (1/hour)\",\n       ylabel=r\"$|F|$\",\n       title=r\"sqrt of power spectrum of $x(t)$\")\n\npeak_freq = k[fft_abs.argmax()]\n# print(f'Highest peak at {peak_freq:.5f} per day')\n# print(f'If we divide 1 by that value we get {1/peak_freq:.2f} :)')\n# print(f'Keep in mind that the resolution is {(np.median(np.diff(k))):.7f} per day')\n\n\n\n\n\n\n\n\nThe k values are in \\frac{1}{hour} units, which are not that intuitive for finding the frequency of a year or days. If we compute 1/k we will get a more intuitive unit of \\frac{\\text{hour}}{\\text{cycle}}.\n\npeaks, _ = find_peaks(fft_abs, threshold=0.05)\n\n\nnp.seterr(divide='ignore')\n\nfig, ax = plt.subplots()\nax.plot(1/k, fft_abs)\nax.set(xlabel=\"hours/cycle\",\n       ylabel=r\"$|F|$\")\nax.plot(1/k[peaks], fft_abs[peaks], \"x\")\n# ax.set_xlim(-50,450)\nfor peak in peaks:\n    ax.text(1/k[peak], fft_abs[peak], f'{1/k[peak]:.2f}', ha='center', va='bottom')\nNone\n# print(1/k[peaks])\n\n\n\n\n\n\n\n\nWe see a clear peak at 24 indicating that the fft detected a strong signal at 24 hrs per cycle, which is obviously the signal of a day. Now let’s modify the units again to make them more intuitive for lower frequencies. We will divide by 24 to get the unit of \\frac{\\text{day}}{\\text{cycle}}.\n\nfig, ax = plt.subplots()\nax.plot(1/k/24, fft_abs)\nax.set(xlabel=\"dyas/cycle\",\n       ylabel=r\"$|F|$\")\nax.plot(1/k[peaks]/24, fft_abs[peaks], \"x\")\nax.set_xlim(-50,450)\nfor peak in peaks:\n    ax.text(1/k[peak]/24, fft_abs[peak], f'{1/k[peak]/24:.2f}', ha='center', va='bottom')\nNone\nprint(1/k[peaks]/24)\n\n[365.28571429 182.64285714   1.0027451    1.           0.99726989\n   0.5       ]",
+    "text": "56.1 Plot the temperature\nCan we pick out a day and a year from temperature measurements alone?\nDownload the data for all three practices and unzip it next to your notebook.\nAt Shani, the record runs from 2000 through 2020, with one measurement every two hours.\nimport numpy as np\nimport pandas as pd\nimport matplotlib.pyplot as plt\nfrom scipy.fft import rfft, rfftfreq\nfrom scipy.signal import find_peaks\ndf = pd.read_csv(\"shani_temperature.csv\",\n                 index_col=\"datetime\", parse_dates=True)\ndf.head()\n\n\n\n\n\n\n\n\nT\n\n\ndatetime\n\n\n\n\n\n2000-01-01 00:00:00\n16.791667\n\n\n2000-01-01 02:00:00\n16.975000\n\n\n2000-01-01 04:00:00\n16.825000\n\n\n2000-01-01 06:00:00\n17.050000\n\n\n2000-01-01 08:00:00\n19.900000\nfig, ax = plt.subplots(figsize=(9, 3))\nax.plot(df.index, df[\"T\"], lw=0.5)\nax.set(xlabel=\"Year\", ylabel=\"Temperature (°C)\")\nfig.tight_layout()",
     "crumbs": [
       "frequency",
       "<span class='chapter-number'>56</span>  <span class='chapter-title'>practice 1</span>"
@@ -2567,7 +2567,7 @@
     "href": "frequency/fft_practice_stomata.html",
     "title": "57  practice 2",
     "section": "",
-    "text": "In this practice we will find the frequency of an interesting oscillation in transpiration measured from a grapevine leaf using a LICOR 6400. We thank Yotam Zait for providing us this interesting measurement.\n\nimport matplotlib.pyplot as plt\nimport numpy as np\nimport pandas as pd\nimport scipy\nimport seaborn as sns\nsns.set(style=\"ticks\", font_scale=1.1)\npd.set_option('mode.chained_assignment', None)\n# %matplotlib widget\n\n\ndf = pd.read_csv(\"grapevine_E.csv\",\n                 index_col='date', parse_dates=True)\ndf\n\n\n\n\n\n\n\n\nE\n\n\ndate\n\n\n\n\n\n2023-07-10 10:37:30\n0.004116\n\n\n2023-07-10 10:38:30\n0.004012\n\n\n2023-07-10 10:39:30\n0.003694\n\n\n2023-07-10 10:40:30\n0.003506\n\n\n2023-07-10 10:41:30\n0.003361\n\n\n...\n...\n\n\n2023-07-13 20:14:23\n0.000059\n\n\n2023-07-13 20:15:23\n0.000069\n\n\n2023-07-13 20:16:23\n0.000061\n\n\n2023-07-13 20:17:23\n0.000063\n\n\n2023-07-13 20:18:23\n0.000061\n\n\n\n\n4886 rows × 1 columns\n\n\n\n\nstart = '2023-07-12'\nend = '2023-07-13'\ndf = df[start:end]\n\n\nfig, ax = plt.subplots()\ndf['E'].loc[df['E']&lt;4.5e-5] = np.nan\ndf['E'].ffill(inplace=True)\ndf['E'].plot()\nax.set(ylabel=\"transpiration\")\n\n\n\n\n\n\n\n\nThe measurements shown above suggest that there is a clear oscillatory pattern in the grapevine transpiration. Zooming in, we see that the oscillation period is about once every half hour. Let’s find out exactly what the period is.\n\nN = len(df)\nF = scipy.fft.fft(df['E'].values) / N\nn = np.arange(N)\n# the basic time unit here is \"second\"\n# measurements every 60 seconds\ndt = 60  # seconds\nfreq = scipy.fft.fftfreq(N, d=dt)\n\n# Get the one-sided spectrum\nn_oneside = N//2\n# get the one side frequency\nk_oneside = freq[:n_oneside]\nF_oneside = F[:n_oneside]\nfig, ax = plt.subplots()\nax.plot(k_oneside, np.abs(F_oneside))\nax.set(xlabel='freq (Hz)',\n       ylabel='|F(freq)|')\n\n\n\n\n\n\n\n\nThe first peak corresponds to very low frequencies (day), and the second peak is probably what we need. Let’s focus on that.\n\n# ignore periods longer then 120 min\ncutoff = 1 / (120*60)\nmask = np.where(k_oneside &gt; cutoff)\nk_oneside = k_oneside[mask]\nF_oneside = F_oneside[mask]\n\nindex_max = np.argmax(np.abs(F_oneside))\nk_max = k_oneside[index_max]\nF_max = np.abs(F_oneside[index_max])\nperiod = 1 / k_max\n\nfig, ax = plt.subplots()\nax.plot(k_oneside, np.abs(F_oneside))\nax.plot([k_max], [F_max], 'ro')\nax.text(k_max, F_max, f\"period = {period / 60:.1f} min\")\nax.set(xlabel='freq (Hz)',\n       ylabel='|F(freq)|')",
+    "text": "57.1 Look at the oscillations\nHow often does a grapevine leaf’s transpiration rise and fall?\nYotam Zait shared these measurements from a LI-COR 6400. Use grapevine_E.csv from the practice data.\nimport numpy as np\nimport pandas as pd\nimport matplotlib.pyplot as plt\nfrom scipy.fft import rfft, rfftfreq\ndf = pd.read_csv(\"grapevine_E.csv\",\n                 index_col=\"date\", parse_dates=True)\ndf.head()\n\n\n\n\n\n\n\n\nE\n\n\ndate\n\n\n\n\n\n2023-07-10 10:37:30\n0.004116\n\n\n2023-07-10 10:38:30\n0.004012\n\n\n2023-07-10 10:39:30\n0.003694\n\n\n2023-07-10 10:40:30\n0.003506\n\n\n2023-07-10 10:41:30\n0.003361\nWe’ll use July 12–13. The measurements are roughly a minute apart, with a few gaps. For the FFT we put them on an evenly spaced one-minute grid. We flag values below 4.5e-5 and carry the last reading forward across short gaps.\nE = df.loc[\"2023-07-12\":\"2023-07-13\", \"E\"]\nE = E.mask(E &lt; 4.5e-5)\nE = E.resample(\"1min\").mean().ffill()\nfig, axes = plt.subplots(2, 1, figsize=(9, 5))\nE.plot(ax=axes[0], lw=1)\nzoom = E.loc[\"2023-07-12 10:00\":\"2023-07-12 13:00\"]\naxes[0].axvspan(zoom.index[0], zoom.index[-1],\n                color=\"tab:orange\", alpha=0.15)\nzoom.plot(ax=axes[1], color=\"tab:orange\")\n\naxes[0].set(xlabel=\"\", ylabel=\"Transpiration\")\naxes[1].set(xlabel=\"Time on July 12\",\n            ylabel=\"Transpiration\")\nfig.tight_layout()",
     "crumbs": [
       "frequency",
       "<span class='chapter-number'>57</span>  <span class='chapter-title'>practice 2</span>"
@@ -2578,7 +2578,7 @@
     "href": "frequency/fft_practice_stayin_alive.html",
     "title": "58  practice 3",
     "section": "",
-    "text": "58.1 apply FFT\nHere we will find the tempo of a song.\nFirst let’s listen to the song:\nLink to the full song on youtube.\nImport audio timeseries\nStandardize and plot.\nLet’s see what is the sample rate of the song, that is, how many data points we have per second.\ndt = 1/samplerate\nt = time\nN = audio.shape[0]\nx = audio\nfft = scipy.fft.fft(x) / N\nk = scipy.fft.fftfreq(N, dt)\nfft_abs = np.abs(fft)\nkeep only positive k values\nfft_abs = fft_abs[k&gt;=0]\nk = k[k&gt;=0]\nfig, ax = plt.subplots()\nax.plot(k, fft_abs)\nax.set(xlabel=\"k (Hz)\",\n       ylabel=\"$|F|$\",\n       title=\"sqrt of power spectrum of $x(t)$\");\nThe relevant frequency spectrum for tempo is very low in the 0.5-6 Hz range. Think about it, a clock ticks at 1 Hz, that will be like a slow song. Double that speed will be 2 Hz. Actually, in the music world we don’t talk in Hz when dealing with tempo, we use beats per minute (bpm) instead. A clock ticks at 60 bpm, a song double that speed will be at 120 bpm. The conversion factor from Hz to bpm is simple, 1Hz = 60 bpm. So let’s zoom in to that range:\nbpm = k*60\nfig, ax = plt.subplots()\nax.plot(bpm, fft_abs)\nax.set(xlabel=\"pbm\",\n       ylabel=\"$|F|$\",\n       title=\"sqrt of power spectrum of $x(t)$\");\nax.set_xlim(-100,600);\nax.set_ylim(-0.0001,0.002);\nWe don’t see any significant peak. That is because the samplerate is very high and it is picking on the actual notes that are being played at every beat making the peak not clear. Lets filter the timeseries to show the beat peaks more clearly. We will do that by resampling the max values of stagered pools of values.\nfactor = 200\ndata_reshaped = audio.reshape(int(len(audio)/factor), factor)\nmax_values = np.max(data_reshaped, axis=1)\nmax_values = (max_values - np.mean(max_values))/np.std(max_values)\nnew_samplerate = samplerate/factor\nN = max_values.shape[0]\nnew_length = N / new_samplerate\nnew_time = np.linspace(0., new_length, N)\nfig, ax = plt.subplots()\nax.plot(time, audio, alpha=0.5, label='original')\nax.plot(new_time, max_values, alpha=0.5,label='resampled')\nax.set_xlabel(\"Time [s]\")\nax.set_ylabel(\"Amplitude\")\nax.set_xlim(0,4)\nax.legend()",
+    "text": "58.1 Listen for the beat\nHow fast is Stayin’ Alive? Play the clip and tap along at least five times. Use the space bar or the button. Each mark shows one tap.\nListen to the full song · Download the practice data",
     "crumbs": [
       "frequency",
       "<span class='chapter-number'>58</span>  <span class='chapter-title'>practice 3</span>"
@@ -2588,8 +2588,8 @@
     "objectID": "frequency/fft_practice_stayin_alive.html#apply-fft-on-resampled-timeseries",
     "href": "frequency/fft_practice_stayin_alive.html#apply-fft-on-resampled-timeseries",
     "title": "58  practice 3",
-    "section": "58.2 Apply FFT on resampled timeseries",
-    "text": "58.2 Apply FFT on resampled timeseries\n\ndt = 1/new_samplerate\nt = new_time\nx = max_values\n\n\nfft = scipy.fft.fft(x) / N\nk = scipy.fft.fftfreq(N, dt)\nfft_abs = np.abs(fft)\n\nfft_abs = fft_abs[k&gt;=0]\nk = k[k&gt;=0]\n\n\nbpm = k*60\nfig, ax = plt.subplots()\nax.plot(bpm, fft_abs)\nax.set(xlabel=\"bpm\",\n       ylabel=\"$|F|$\",\n       title=r\"sqrt of power spectrum of $x(t)$\");\n\n\n\n\n\n\n\n\nLets zoom into the relevant range:\n\nbpm = k*60\nfig, ax = plt.subplots()\nax.plot(bpm, fft_abs)\nax.set(xlabel=\"bpm\",\n       ylabel=\"$|F|$\",\n       title=r\"sqrt of power spectrum of $x(t)$\");\nax.set_xlim(-100,600);\nprint(f'Highest peak at {bpm[fft_abs.argmax()]:.2f} bpm')\n\nHighest peak at 208.24 bpm\n\n\n\n\n\n\n\n\n\nWe got a strong peak on 208.24 pbm.\nLet’s check what is the “agreed” bpm of the song, we will do it in two ways:\n\ngoogle search: stayin alive bpm\nusing the site bpmfinder that computes the pbm for a given youtube link. They don’t use fft, you can read about their method here.",
+    "section": "58.5 Which peak stands out in the FFT?",
+    "text": "58.5 Which peak stands out in the FFT?\nRun the same FFT on the power series. Look at the same range of 30–450 cycles per minute as before.\n\nxi, magnitude = spectrum(power - power.mean(), rate)\nper_minute = 60 * xi\nkeep = (per_minute &gt;= 30) & (per_minute &lt;= 450)\nrates = per_minute[keep]\nheight = magnitude[keep]\npeak = rates[np.argmax(height)]\n\n\nfig, (left, right) = plt.subplots(1, 2, figsize=(10, 3.8))\n\nleft.plot(lags, corr)\nleft.set(title=\"Autocorrelation\", xlabel=\"Lag (s)\",\n         xlim=(0, 1.3), ylim=(-0.25, 1))\nfor i in peaks:\n    left.plot(lags[i], corr[i], \"o\", color=\"teal\")\n    left.text(lags[i], corr[i] + 0.07, f\"{lags[i]:.2f}\",\n              ha=\"center\")\n\nright.plot(rates, height)\nright.set(title=\"FFT magnitude\", xlim=(30, 450),\n          xlabel=\"Cycles per minute\")\nright.axvline(peak, color=\"tab:orange\", ls=\"--\",\n              label=f\"Peak at {peak:.1f}\")\nright.axvline(peak / 2, color=\"teal\", ls=\"--\",\n              label=f\"Half that rate ({peak / 2:.1f})\")\nright.set_ylim(0, 1.45 * height.max())\nright.legend(loc=\"upper right\")\nfig.tight_layout()\n\n\n\n\n\n\n\n\nThe tallest peak is at 208.2 cycles per minute, about one pulse every 0.29 s. The autocorrelation suggests that pairs of pulses repeat every 0.58 s. Tap on every other pulse and you get 208.2 / 2 = 104.1 BPM.\nThe smaller peak near 102.4 sits just beside the dashed line. With only 17 seconds of audio, neighboring FFT bins are 60/17 \\approx 3.5 cycles per minute apart.",
     "crumbs": [
       "frequency",
       "<span class='chapter-number'>58</span>  <span class='chapter-title'>practice 3</span>"
@@ -4892,6 +4892,116 @@
     "crumbs": [
       "behind-the-scenes",
       "make your own website"
+    ]
+  },
+  {
+    "objectID": "frequency/fft_practice_stomata.html#find-the-period",
+    "href": "frequency/fft_practice_stomata.html#find-the-period",
+    "title": "57  practice 2",
+    "section": "57.2 Find the period",
+    "text": "57.2 Find the period\nCount the peaks in the three-hour view. How many minutes separate two neighboring peaks?\nWe’ll use the whole July 12–13 window for the FFT. The sampling interval is 60 seconds, so \\xi is in hertz (cycles per second).\n\nx = E.to_numpy()\ndt = 60  # seconds\nxi = rfftfreq(len(x), d=dt)\nmagnitude = np.abs(rfft(x - x.mean())) / len(x)\n\nfig, ax = plt.subplots(figsize=(9, 3))\nax.plot(xi, magnitude)\nax.set(xlabel=\"Frequency (Hz)\", ylabel=\"FFT magnitude\")\nfig.tight_layout()\n\n\n\n\n\n\n\n\nThe slow day–night variation dominates the left edge. To focus on the faster oscillation, look for the largest peak with a period shorter than two hours. Convert its period from seconds to minutes using P = 1/(60\\,\\xi).\n\nkeep = xi &gt; 1 / (120 * 60)\nminutes = 1 / (60 * xi[keep])\nheight = magnitude[keep]\ni = np.argmax(height)\n\nfig, ax = plt.subplots(figsize=(9, 3))\nax.plot(minutes, height)\nax.plot(minutes[i], height[i], \"o\", color=\"tab:orange\")\nax.annotate(f\"{minutes[i]:.1f} min\",\n            (minutes[i], height[i]),\n            xytext=(12, 0), textcoords=\"offset points\")\nax.set(xlim=(0, 120), xlabel=\"Period (minutes per cycle)\",\n       ylabel=\"FFT magnitude\")\nax.margins(y=0.15)\nfig.tight_layout()\n\n\n\n\n\n\n\n\nThe strongest peak in this range is near 34 minutes. That gives about five cycles in three hours. Does that match your count?",
+    "crumbs": [
+      "frequency",
+      "<span class='chapter-number'>57</span>  <span class='chapter-title'>practice 2</span>"
+    ]
+  },
+  {
+    "objectID": "frequency/fft_practice_stayin_alive.html#listen-for-the-beat",
+    "href": "frequency/fft_practice_stayin_alive.html#listen-for-the-beat",
+    "title": "58  practice 3",
+    "section": "",
+    "text": "Tap the beat Space\n\n\nYour tempo— BPM\n\n\n\n\n\n\n0 taps Reset Tap at least five times Compare my taps ↓\n\n\nCount your taps for ten seconds and multiply by six to estimate your BPM.",
+    "crumbs": [
+      "frequency",
+      "<span class='chapter-number'>58</span>  <span class='chapter-title'>practice 3</span>"
+    ]
+  },
+  {
+    "objectID": "frequency/fft_practice_stayin_alive.html#apply-fft",
+    "href": "frequency/fft_practice_stayin_alive.html#apply-fft",
+    "title": "58  practice 3",
+    "section": "58.2 What does the microphone pick up?",
+    "text": "58.2 What does the microphone pick up?\nThe recording is stereo. We’ll use the left channel, standardize it and plot the waveform. Zoom in to see how waves from different sounds overlap.\n\nimport numpy as np\nimport matplotlib.pyplot as plt\nfrom scipy.io import wavfile\nfrom scipy.fft import rfft, rfftfreq\nfrom scipy.signal import find_peaks\nfrom statsmodels.tsa.stattools import acf\n\n\nsample_rate, stereo = wavfile.read(\"stayin_alive.wav\")\naudio = stereo[:, 0].astype(float)\naudio = (audio - audio.mean()) / audio.std()\ntime = np.arange(len(audio)) / sample_rate\n\nduration = len(audio) / sample_rate\nprint(f\"{sample_rate:,} samples per second\")\nprint(f\"{duration:.0f} seconds\")\n\n# For a close-up, try xlim=(0.881, 0.891) below.\nfig, ax = plt.subplots(figsize=(9, 2.8))\nax.plot(time, audio, lw=0.4)\nax.set(xlabel=\"Time (s)\", ylabel=\"Amplitude\",\n       xlim=(0, duration))\nfig.tight_layout()\n\n48,000 samples per second\n17 seconds\n\n\n\n\n\n\n\n\n\n\n\nZoom −  + Reset\n\n\nPosition ‹  ›\n\n0 s\n\n\n\n\n\n\n\n\n\n\nZoom in, then move the Position slider or drag the waveform. Use the arrows for small steps.\n\n\n\n\nTwo taps per second give 2 \\times 60 = 120 beats per minute (BPM). Let’s zoom in on the slow part of the spectrum. Can you spot a peak near your tapping rate?\n\ndef spectrum(x, rate):\n    xi = rfftfreq(len(x), d=1 / rate)\n    magnitude = np.abs(rfft(x)) / len(x)\n    return xi, magnitude\n\nxi, magnitude = spectrum(audio, sample_rate)\n\n\nfig, axes = plt.subplots(1, 2, figsize=(10, 3.4))\naxes[0].plot(xi, magnitude)\naxes[0].set(xlabel=\"Frequency (Hz)\", ylabel=\"FFT magnitude\",\n            title=\"Full spectrum of the waveform\")\n\nper_minute = 60 * xi\nslow = (per_minute &gt;= 30) & (per_minute &lt;= 450)\naxes[1].plot(per_minute[slow], magnitude[slow])\naxes[1].set(xlim=(30, 450), xlabel=\"Cycles per minute\",\n            title=\"Slow part of the same spectrum\")\nfig.tight_layout()",
+    "crumbs": [
+      "frequency",
+      "<span class='chapter-number'>58</span>  <span class='chapter-title'>practice 3</span>"
+    ]
+  },
+  {
+    "objectID": "frequency/fft_practice_stayin_alive.html#measure-the-sound-power",
+    "href": "frequency/fft_practice_stayin_alive.html#measure-the-sound-power",
+    "title": "58  practice 3",
+    "section": "58.3 Measure the sound power",
+    "text": "58.3 Measure the sound power\nA note can vibrate hundreds of times per second. When we tap along, we follow the bursts of sound. How can we see those bursts?\nAveraging the waveform can hide a loud sound. For example, +3 and -3 average to zero. Square first, and both become 9.\nLet’s put the samples into 10 ms blocks and take the mean of the squared values in each block. This gives us a time series of relative sound power.\n\nblock_ms = 10\nblock = round(sample_rate * block_ms / 1000)\nn = len(audio) // block  # keep complete blocks\nblocks = audio[:n * block].reshape(n, block)\npower = (blocks ** 2).mean(axis=1)\n\nrate = sample_rate / block\nt = (np.arange(n) + 0.5) / rate  # block centers\nprint(f\"{block} samples per block\")\nprint(f\"{rate:g} power readings per second\")\n\n480 samples per block\n100 power readings per second\n\n\n\nfig, axes = plt.subplots(2, 1, figsize=(9, 4), sharex=True)\naxes[0].plot(time, audio, color=\"0.45\", lw=0.4)\naxes[0].set(ylabel=\"Amplitude\", xlim=(0, 4))\naxes[1].plot(t, power, color=\"teal\", lw=1.3)\naxes[1].set(xlabel=\"Time (s)\", ylabel=\"Sound power\")\nfig.tight_layout()",
+    "crumbs": [
+      "frequency",
+      "<span class='chapter-number'>58</span>  <span class='chapter-title'>practice 3</span>"
+    ]
+  },
+  {
+    "objectID": "frequency/fft_practice_stayin_alive.html#how-often-does-the-pattern-repeat",
+    "href": "frequency/fft_practice_stayin_alive.html#how-often-does-the-pattern-repeat",
+    "title": "58  practice 3",
+    "section": "58.4 How often does the pattern repeat?",
+    "text": "58.4 How often does the pattern repeat?\nRemember how we looked for a seasonal period? Shift the power series and see when it lines up with itself. We’ll use all 17 seconds and look at autocorrelation for lags up to 1.3 seconds.\n\ncorr = acf(power, nlags=round(1.3 * rate))\nlags = np.arange(len(corr)) / rate\npeaks, _ = find_peaks(corr, height=0.1)\n\nfig, ax = plt.subplots(figsize=(9, 3))\nax.axhline(0, color=\"0.7\", lw=1)\nax.vlines(lags, 0, corr, lw=1.2)\nax.plot(lags[peaks], corr[peaks], \"o\", color=\"teal\")\nfor i in peaks:\n    ax.text(lags[i], corr[i] + 0.06, f\"{lags[i]:.2f} s\",\n            ha=\"center\")\nax.set(xlabel=\"Lag (s)\", ylabel=\"Autocorrelation\",\n       xlim=(-0.01, 1.3))\nfig.tight_layout()\n\n\n\n\n\n\n\n\nThe correlation rises from 0.17 at a lag of 0.29 s to 0.71 at 0.58 s. If we tap once every 0.58 s, we get 60 / 0.58 \\approx 103 BPM.",
+    "crumbs": [
+      "frequency",
+      "<span class='chapter-number'>58</span>  <span class='chapter-title'>practice 3</span>"
+    ]
+  },
+  {
+    "objectID": "frequency/fft_practice_stayin_alive.html#change-the-block-length",
+    "href": "frequency/fft_practice_stayin_alive.html#change-the-block-length",
+    "title": "58  practice 3",
+    "section": "58.6 Change the block length",
+    "text": "58.6 Change the block length\nTry 10, 100 and 500 ms. Longer blocks smooth the power series and give us fewer readings per second. When does the peak at 208 cycles per minute disappear?\n\n\nBlock length\n\n10 ms\n\n Reset\n\n\nRun the Python cells above to explore the clip offline.\n\n\n\nSound power\n\n\n\n\nAutocorrelation\n\n\n\n\nFFT magnitude",
+    "crumbs": [
+      "frequency",
+      "<span class='chapter-number'>58</span>  <span class='chapter-title'>practice 3</span>"
+    ]
+  },
+  {
+    "objectID": "frequency/fft_practice_stayin_alive.html#compare-with-your-taps",
+    "href": "frequency/fft_practice_stayin_alive.html#compare-with-your-taps",
+    "title": "58  practice 3",
+    "section": "58.7 Compare with your taps",
+    "text": "58.7 Compare with your taps\nWith 10 ms blocks, the strongest FFT peak gives 208.2 pulses per minute. Listen again and count one-and, two-and. Tap on the numbers and listen for the extra pulse on and.\n\n\n\nYour taps—\n\n\nACF at 0.58 s103.4 BPM\n\n\nHalf the FFT peak104.1 BPM\n\n\n\nTap along at the start of the page to add your estimate.\n\n\n\nBack to the tapper\n\n\n\n\n\n\n\n\n\nA fitting title\n\n\n\nIn 2012, the American Heart Association built a Hands-Only CPR campaign around the Bee Gees’ Stayin’ Alive. Singing the chorus in your head can help you remember the pace for chest compressions.\nRemember one-and, two-and? Tapping on the numbers gives about 104 beats per minute. One compression per beat falls within the recommended range of 100–120 chest compressions per minute for adults in cardiac arrest.",
+    "crumbs": [
+      "frequency",
+      "<span class='chapter-number'>58</span>  <span class='chapter-title'>practice 3</span>"
+    ]
+  },
+  {
+    "objectID": "frequency/fft_practice_temperature.html#apply-fft",
+    "href": "frequency/fft_practice_temperature.html#apply-fft",
+    "title": "56  practice 1",
+    "section": "56.2 Look for peaks in the FFT",
+    "text": "56.2 Look for peaks in the FFT\nWe standardize the temperature as before. For a real signal, rfft gives the nonnegative half of the spectrum. Since \\Delta t is in hours, the frequency \\xi is in cycles per hour.\n\ndt = 2  # hours\nx = df[\"T\"].to_numpy()\nx = (x - x.mean()) / x.std()\nN = len(x)\n\nxi = rfftfreq(N, d=dt)\nmagnitude = np.abs(rfft(x)) / N\n\n\nfig, ax = plt.subplots(figsize=(9, 3))\nax.plot(xi, magnitude)\nax.set(xlabel=\"Frequency (cycles per hour)\",\n       ylabel=\"FFT magnitude\")\nfig.tight_layout()",
+    "crumbs": [
+      "frequency",
+      "<span class='chapter-number'>56</span>  <span class='chapter-title'>practice 1</span>"
+    ]
+  },
+  {
+    "objectID": "frequency/fft_practice_temperature.html#switch-from-frequency-to-period",
+    "href": "frequency/fft_practice_temperature.html#switch-from-frequency-to-period",
+    "title": "56  practice 1",
+    "section": "56.3 Switch from frequency to period",
+    "text": "56.3 Switch from frequency to period\nThe tallest peak is so close to zero that it is hard to read. For each positive frequency, the period is\nP = \\frac{1}{\\xi}.\nFor example, 1/24 cycles per hour means 24 hours per cycle. Skip the zero-frequency term, which represents the mean.\nA logarithmic axis gives equal space to equal ratios. We can now see hours and years on the same plot. We’ll mark the peaks above 0.05 and label the two strongest.\n\nhours = 1 / xi[1:]\nheight = magnitude[1:]\npeaks, _ = find_peaks(height, height=0.05)\nstrongest = peaks[np.argsort(height[peaks])[-2:]]\n\nfig, ax = plt.subplots(figsize=(9, 3.6))\nax.semilogx(hours, height)\nax.plot(hours[peaks], height[peaks], \"o\",\n        color=\"tab:orange\")\nfor i in strongest:\n    ax.annotate(f\"{hours[i]:,.0f} h\", (hours[i], height[i]),\n                xytext=(0, 8), textcoords=\"offset points\",\n                ha=\"center\")\n\nticks = [4, 12, 24, 100, 1000, 10000, 100000]\nax.set_xticks(ticks, [f\"{t:,}\" for t in ticks])\nax.set(xlabel=\"Period (hours per cycle, log scale)\",\n       ylabel=\"FFT magnitude\")\nax.margins(y=0.18)\nax.set_ylim(bottom=0)\nfig.tight_layout()",
+    "crumbs": [
+      "frequency",
+      "<span class='chapter-number'>56</span>  <span class='chapter-title'>practice 1</span>"
+    ]
+  },
+  {
+    "objectID": "frequency/fft_practice_temperature.html#zoom-in-on-a-day-and-a-year",
+    "href": "frequency/fft_practice_temperature.html#zoom-in-on-a-day-and-a-year",
+    "title": "56  practice 1",
+    "section": "56.4 Zoom in on a day and a year",
+    "text": "56.4 Zoom in on a day and a year\nSeveral peaks around 24 hours still look like one. Zoom in on that small interval, then divide hours by 24 to read the longer periods in days.\n\ndays = hours / 24\nfig, axes = plt.subplots(1, 2, figsize=(10, 3.8),\n                         sharey=True)\n\nfor ax, period, unit, limits in [\n    (axes[0], hours, \"hours\", (23.88, 24.12)),\n    (axes[1], days, \"days\", (100, 450)),\n]:\n    ax.plot(period, height)\n    for i in peaks:\n        p = period[i]\n        if limits[0] &lt; p &lt; limits[1]:\n            ax.plot(p, height[i], \"o\", color=\"tab:orange\")\n            ax.annotate(f\"{p:.2f}\", (p, height[i]),\n                        xytext=(0, 8), ha=\"center\",\n                        textcoords=\"offset points\")\n    ax.set(xlim=limits, xlabel=f\"Period ({unit} per cycle)\")\n    ax.locator_params(axis=\"x\", nbins=5)\n    ax.margins(y=0.18)\n\naxes[0].set_ylim(bottom=0)\naxes[0].set_ylabel(\"FFT magnitude\")\nfig.tight_layout()\n\n\n\n\n\n\n\n\nWhy 365.29 days? With six leap days in 21 years, we get 365 + 6/21 \\approx 365.29 days per year. The smaller peak near 183 days is close to half a year.\nWhy three peaks near 24 hours? At Shani, the day–night temperature swing grows in summer and shrinks in winter. This yearly change in amplitude produces two sidebands at 23.93 h and 24.07 h. Each sits one cycle per year away from the daily frequency.\nTry it with a simple 24-hour wave. Set the seasonal change to zero. Which peaks disappear?\n\n\nSeasonal change in amplitude \n\n\n\n\n\nDaily cycle (°C)  60−6   0 h6 h12 h18 h24 h\n\n\nFFT magnitude (°C)  210   24 h\n\n\n\n\n\n\n\nA peak can also spread across nearby frequencies if a wave doesn’t fit a whole number of times in the record. That’s spectral leakage. Here the 24-hour wave fits exactly.\nTry changing the first pair of limits to (8, 16). What period do you find? How many times a day does that cycle repeat?",
+    "crumbs": [
+      "frequency",
+      "<span class='chapter-number'>56</span>  <span class='chapter-title'>practice 1</span>"
     ]
   }
 ]

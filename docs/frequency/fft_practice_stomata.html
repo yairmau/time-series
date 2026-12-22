@@ -149,6 +149,49 @@ document.addEventListener("DOMContentLoaded", function() {
 
 <script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
 
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () {
+ var mathElements = document.getElementsByClassName("math");
+ var macros = [];
+ for (var i = 0; i < mathElements.length; i++) {
+  var texText = mathElements[i].firstChild;
+  if (mathElements[i].tagName == "SPAN") {
+   katex.render(texText.data, mathElements[i], {
+    displayMode: mathElements[i].classList.contains('display'),
+    throwOnError: false,
+    macros: macros,
+    fleqn: false
+   });
+}}});
+  </script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.css">
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 </head>
 
@@ -937,8 +980,15 @@ document.addEventListener("DOMContentLoaded", function() {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#look-at-the-oscillations" id="toc-look-at-the-oscillations" class="nav-link active" data-scroll-target="#look-at-the-oscillations"><span class="header-section-number">57.1</span> Look at the oscillations</a></li>
+  <li><a href="#find-the-period" id="toc-find-the-period" class="nav-link" data-scroll-target="#find-the-period"><span class="header-section-number">57.2</span> Find the period</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
@@ -962,21 +1012,20 @@ document.addEventListener("DOMContentLoaded", function() {
 </header>
 
 
-<p>In this practice we will find the frequency of an interesting oscillation in transpiration measured from a grapevine leaf using a LICOR 6400. We thank <a href="https://plantscience.agri.huji.ac.il/yotam-zait">Yotam Zait</a> for providing us this interesting measurement.</p>
+<p>How often does a grapevine leaf’s transpiration rise and fall?</p>
+<p><a href="https://plantscience.agri.huji.ac.il/yotam-zait">Yotam Zait</a> shared these measurements from a LI-COR 6400. Use <code>grapevine_E.csv</code> from the <a href="fft_practice.zip" download="">practice data</a>.</p>
+<section id="look-at-the-oscillations" class="level2" data-number="57.1">
+<h2 data-number="57.1" class="anchored" data-anchor-id="look-at-the-oscillations"><span class="header-section-number">57.1</span> Look at the oscillations</h2>
 <div id="cell-2" class="cell" data-execution_count="1">
-<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
-<span id="cb1-2"><a href="#cb1-2"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb1-3"><a href="#cb1-3"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="cb1-4"><a href="#cb1-4"></a><span class="im">import</span> scipy</span>
-<span id="cb1-5"><a href="#cb1-5"></a><span class="im">import</span> seaborn <span class="im">as</span> sns</span>
-<span id="cb1-6"><a href="#cb1-6"></a>sns.<span class="bu">set</span>(style<span class="op">=</span><span class="st">"ticks"</span>, font_scale<span class="op">=</span><span class="fl">1.1</span>)</span>
-<span id="cb1-7"><a href="#cb1-7"></a>pd.set_option(<span class="st">'mode.chained_assignment'</span>, <span class="va">None</span>)</span>
-<span id="cb1-8"><a href="#cb1-8"></a><span class="co"># %matplotlib widget</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-3"><a href="#cb1-3"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb1-4"><a href="#cb1-4"></a><span class="im">from</span> scipy.fft <span class="im">import</span> rfft, rfftfreq</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <div id="cell-3" class="cell" data-execution_count="2">
 <div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1"></a>df <span class="op">=</span> pd.read_csv(<span class="st">"grapevine_E.csv"</span>,</span>
-<span id="cb2-2"><a href="#cb2-2"></a>                 index_col<span class="op">=</span><span class="st">'date'</span>, parse_dates<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb2-3"><a href="#cb2-3"></a>df</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb2-2"><a href="#cb2-2"></a>                 index_col<span class="op">=</span><span class="st">"date"</span>, parse_dates<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb2-3"><a href="#cb2-3"></a>df.head()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display" data-execution_count="2">
 <div>
 
@@ -1013,48 +1062,30 @@ document.addEventListener("DOMContentLoaded", function() {
 <td data-quarto-table-cell-role="th">2023-07-10 10:41:30</td>
 <td>0.003361</td>
 </tr>
-<tr class="even">
-<td data-quarto-table-cell-role="th">...</td>
-<td>...</td>
-</tr>
-<tr class="odd">
-<td data-quarto-table-cell-role="th">2023-07-13 20:14:23</td>
-<td>0.000059</td>
-</tr>
-<tr class="even">
-<td data-quarto-table-cell-role="th">2023-07-13 20:15:23</td>
-<td>0.000069</td>
-</tr>
-<tr class="odd">
-<td data-quarto-table-cell-role="th">2023-07-13 20:16:23</td>
-<td>0.000061</td>
-</tr>
-<tr class="even">
-<td data-quarto-table-cell-role="th">2023-07-13 20:17:23</td>
-<td>0.000063</td>
-</tr>
-<tr class="odd">
-<td data-quarto-table-cell-role="th">2023-07-13 20:18:23</td>
-<td>0.000061</td>
-</tr>
 </tbody>
 </table>
 
-<p>4886 rows × 1 columns</p>
 </div>
 </div>
 </div>
-<div id="cell-4" class="cell" data-execution_count="3">
-<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1"></a>start <span class="op">=</span> <span class="st">'2023-07-12'</span></span>
-<span id="cb3-2"><a href="#cb3-2"></a>end <span class="op">=</span> <span class="st">'2023-07-13'</span></span>
-<span id="cb3-3"><a href="#cb3-3"></a>df <span class="op">=</span> df[start:end]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>We’ll use July 12–13. The measurements are roughly a minute apart, with a few gaps. For the FFT we put them on an evenly spaced one-minute grid. We flag values below <code>4.5e-5</code> and carry the last reading forward across short gaps.</p>
+<div id="cell-5" class="cell" data-execution_count="3">
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1"></a>E <span class="op">=</span> df.loc[<span class="st">"2023-07-12"</span>:<span class="st">"2023-07-13"</span>, <span class="st">"E"</span>]</span>
+<span id="cb3-2"><a href="#cb3-2"></a>E <span class="op">=</span> E.mask(E <span class="op">&lt;</span> <span class="fl">4.5e-5</span>)</span>
+<span id="cb3-3"><a href="#cb3-3"></a>E <span class="op">=</span> E.resample(<span class="st">"1min"</span>).mean().ffill()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<div id="cell-5" class="cell" data-execution_count="4">
-<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
-<span id="cb4-2"><a href="#cb4-2"></a>df[<span class="st">'E'</span>].loc[df[<span class="st">'E'</span>]<span class="op">&lt;</span><span class="fl">4.5e-5</span>] <span class="op">=</span> np.nan</span>
-<span id="cb4-3"><a href="#cb4-3"></a>df[<span class="st">'E'</span>].ffill(inplace<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb4-4"><a href="#cb4-4"></a>df[<span class="st">'E'</span>].plot()</span>
-<span id="cb4-5"><a href="#cb4-5"></a>ax.<span class="bu">set</span>(ylabel<span class="op">=</span><span class="st">"transpiration"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div id="cell-6" class="cell" data-execution_count="4">
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">2</span>, <span class="dv">1</span>, figsize<span class="op">=</span>(<span class="dv">9</span>, <span class="dv">5</span>))</span>
+<span id="cb4-2"><a href="#cb4-2"></a>E.plot(ax<span class="op">=</span>axes[<span class="dv">0</span>], lw<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb4-3"><a href="#cb4-3"></a>zoom <span class="op">=</span> E.loc[<span class="st">"2023-07-12 10:00"</span>:<span class="st">"2023-07-12 13:00"</span>]</span>
+<span id="cb4-4"><a href="#cb4-4"></a>axes[<span class="dv">0</span>].axvspan(zoom.index[<span class="dv">0</span>], zoom.index[<span class="op">-</span><span class="dv">1</span>],</span>
+<span id="cb4-5"><a href="#cb4-5"></a>                color<span class="op">=</span><span class="st">"tab:orange"</span>, alpha<span class="op">=</span><span class="fl">0.15</span>)</span>
+<span id="cb4-6"><a href="#cb4-6"></a>zoom.plot(ax<span class="op">=</span>axes[<span class="dv">1</span>], color<span class="op">=</span><span class="st">"tab:orange"</span>)</span>
+<span id="cb4-7"><a href="#cb4-7"></a></span>
+<span id="cb4-8"><a href="#cb4-8"></a>axes[<span class="dv">0</span>].<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">""</span>, ylabel<span class="op">=</span><span class="st">"Transpiration"</span>)</span>
+<span id="cb4-9"><a href="#cb4-9"></a>axes[<span class="dv">1</span>].<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"Time on July 12"</span>,</span>
+<span id="cb4-10"><a href="#cb4-10"></a>            ylabel<span class="op">=</span><span class="st">"Transpiration"</span>)</span>
+<span id="cb4-11"><a href="#cb4-11"></a>fig.tight_layout()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
@@ -1063,25 +1094,21 @@ document.addEventListener("DOMContentLoaded", function() {
 </div>
 </div>
 </div>
-<p>The measurements shown above suggest that there is a clear oscillatory pattern in the grapevine transpiration. Zooming in, we see that the oscillation period is about once every half hour. Let’s find out exactly what the period is.</p>
-<div id="cell-7" class="cell" data-execution_count="5">
-<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1"></a>N <span class="op">=</span> <span class="bu">len</span>(df)</span>
-<span id="cb5-2"><a href="#cb5-2"></a>F <span class="op">=</span> scipy.fft.fft(df[<span class="st">'E'</span>].values) <span class="op">/</span> N</span>
-<span id="cb5-3"><a href="#cb5-3"></a>n <span class="op">=</span> np.arange(N)</span>
-<span id="cb5-4"><a href="#cb5-4"></a><span class="co"># the basic time unit here is "second"</span></span>
-<span id="cb5-5"><a href="#cb5-5"></a><span class="co"># measurements every 60 seconds</span></span>
-<span id="cb5-6"><a href="#cb5-6"></a>dt <span class="op">=</span> <span class="dv">60</span>  <span class="co"># seconds</span></span>
-<span id="cb5-7"><a href="#cb5-7"></a>freq <span class="op">=</span> scipy.fft.fftfreq(N, d<span class="op">=</span>dt)</span>
-<span id="cb5-8"><a href="#cb5-8"></a></span>
-<span id="cb5-9"><a href="#cb5-9"></a><span class="co"># Get the one-sided spectrum</span></span>
-<span id="cb5-10"><a href="#cb5-10"></a>n_oneside <span class="op">=</span> N<span class="op">//</span><span class="dv">2</span></span>
-<span id="cb5-11"><a href="#cb5-11"></a><span class="co"># get the one side frequency</span></span>
-<span id="cb5-12"><a href="#cb5-12"></a>k_oneside <span class="op">=</span> freq[:n_oneside]</span>
-<span id="cb5-13"><a href="#cb5-13"></a>F_oneside <span class="op">=</span> F[:n_oneside]</span>
-<span id="cb5-14"><a href="#cb5-14"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
-<span id="cb5-15"><a href="#cb5-15"></a>ax.plot(k_oneside, np.<span class="bu">abs</span>(F_oneside))</span>
-<span id="cb5-16"><a href="#cb5-16"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">'freq (Hz)'</span>,</span>
-<span id="cb5-17"><a href="#cb5-17"></a>       ylabel<span class="op">=</span><span class="st">'|F(freq)|'</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</section>
+<section id="find-the-period" class="level2" data-number="57.2">
+<h2 data-number="57.2" class="anchored" data-anchor-id="find-the-period"><span class="header-section-number">57.2</span> Find the period</h2>
+<p>Count the peaks in the three-hour view. How many minutes separate two neighboring peaks?</p>
+<p>We’ll use the <strong>whole July 12–13 window</strong> for the FFT. The sampling interval is 60 seconds, so <span class="math inline">\xi</span> is in hertz (cycles per second).</p>
+<div id="cell-8" class="cell" data-execution_count="5">
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1"></a>x <span class="op">=</span> E.to_numpy()</span>
+<span id="cb5-2"><a href="#cb5-2"></a>dt <span class="op">=</span> <span class="dv">60</span>  <span class="co"># seconds</span></span>
+<span id="cb5-3"><a href="#cb5-3"></a>xi <span class="op">=</span> rfftfreq(<span class="bu">len</span>(x), d<span class="op">=</span>dt)</span>
+<span id="cb5-4"><a href="#cb5-4"></a>magnitude <span class="op">=</span> np.<span class="bu">abs</span>(rfft(x <span class="op">-</span> x.mean())) <span class="op">/</span> <span class="bu">len</span>(x)</span>
+<span id="cb5-5"><a href="#cb5-5"></a></span>
+<span id="cb5-6"><a href="#cb5-6"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">9</span>, <span class="dv">3</span>))</span>
+<span id="cb5-7"><a href="#cb5-7"></a>ax.plot(xi, magnitude)</span>
+<span id="cb5-8"><a href="#cb5-8"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"Frequency (Hz)"</span>, ylabel<span class="op">=</span><span class="st">"FFT magnitude"</span>)</span>
+<span id="cb5-9"><a href="#cb5-9"></a>fig.tight_layout()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
@@ -1090,25 +1117,23 @@ document.addEventListener("DOMContentLoaded", function() {
 </div>
 </div>
 </div>
-<p>The first peak corresponds to very low frequencies (day), and the second peak is probably what we need. Let’s focus on that.</p>
-<div id="cell-9" class="cell" data-execution_count="6">
-<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1"></a><span class="co"># ignore periods longer then 120 min</span></span>
-<span id="cb6-2"><a href="#cb6-2"></a>cutoff <span class="op">=</span> <span class="dv">1</span> <span class="op">/</span> (<span class="dv">120</span><span class="op">*</span><span class="dv">60</span>)</span>
-<span id="cb6-3"><a href="#cb6-3"></a>mask <span class="op">=</span> np.where(k_oneside <span class="op">&gt;</span> cutoff)</span>
-<span id="cb6-4"><a href="#cb6-4"></a>k_oneside <span class="op">=</span> k_oneside[mask]</span>
-<span id="cb6-5"><a href="#cb6-5"></a>F_oneside <span class="op">=</span> F_oneside[mask]</span>
-<span id="cb6-6"><a href="#cb6-6"></a></span>
-<span id="cb6-7"><a href="#cb6-7"></a>index_max <span class="op">=</span> np.argmax(np.<span class="bu">abs</span>(F_oneside))</span>
-<span id="cb6-8"><a href="#cb6-8"></a>k_max <span class="op">=</span> k_oneside[index_max]</span>
-<span id="cb6-9"><a href="#cb6-9"></a>F_max <span class="op">=</span> np.<span class="bu">abs</span>(F_oneside[index_max])</span>
-<span id="cb6-10"><a href="#cb6-10"></a>period <span class="op">=</span> <span class="dv">1</span> <span class="op">/</span> k_max</span>
-<span id="cb6-11"><a href="#cb6-11"></a></span>
-<span id="cb6-12"><a href="#cb6-12"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
-<span id="cb6-13"><a href="#cb6-13"></a>ax.plot(k_oneside, np.<span class="bu">abs</span>(F_oneside))</span>
-<span id="cb6-14"><a href="#cb6-14"></a>ax.plot([k_max], [F_max], <span class="st">'ro'</span>)</span>
-<span id="cb6-15"><a href="#cb6-15"></a>ax.text(k_max, F_max, <span class="ss">f"period = </span><span class="sc">{</span>period <span class="op">/</span> <span class="dv">60</span><span class="sc">:.1f}</span><span class="ss"> min"</span>)</span>
-<span id="cb6-16"><a href="#cb6-16"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">'freq (Hz)'</span>,</span>
-<span id="cb6-17"><a href="#cb6-17"></a>       ylabel<span class="op">=</span><span class="st">'|F(freq)|'</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>The slow day–night variation dominates the left edge. To focus on the faster oscillation, look for the largest peak with a period shorter than two hours. Convert its period from seconds to minutes using <span class="math inline">P = 1/(60\,\xi)</span>.</p>
+<div id="cell-10" class="cell" data-execution_count="6">
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1"></a>keep <span class="op">=</span> xi <span class="op">&gt;</span> <span class="dv">1</span> <span class="op">/</span> (<span class="dv">120</span> <span class="op">*</span> <span class="dv">60</span>)</span>
+<span id="cb6-2"><a href="#cb6-2"></a>minutes <span class="op">=</span> <span class="dv">1</span> <span class="op">/</span> (<span class="dv">60</span> <span class="op">*</span> xi[keep])</span>
+<span id="cb6-3"><a href="#cb6-3"></a>height <span class="op">=</span> magnitude[keep]</span>
+<span id="cb6-4"><a href="#cb6-4"></a>i <span class="op">=</span> np.argmax(height)</span>
+<span id="cb6-5"><a href="#cb6-5"></a></span>
+<span id="cb6-6"><a href="#cb6-6"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">9</span>, <span class="dv">3</span>))</span>
+<span id="cb6-7"><a href="#cb6-7"></a>ax.plot(minutes, height)</span>
+<span id="cb6-8"><a href="#cb6-8"></a>ax.plot(minutes[i], height[i], <span class="st">"o"</span>, color<span class="op">=</span><span class="st">"tab:orange"</span>)</span>
+<span id="cb6-9"><a href="#cb6-9"></a>ax.annotate(<span class="ss">f"</span><span class="sc">{</span>minutes[i]<span class="sc">:.1f}</span><span class="ss"> min"</span>,</span>
+<span id="cb6-10"><a href="#cb6-10"></a>            (minutes[i], height[i]),</span>
+<span id="cb6-11"><a href="#cb6-11"></a>            xytext<span class="op">=</span>(<span class="dv">12</span>, <span class="dv">0</span>), textcoords<span class="op">=</span><span class="st">"offset points"</span>)</span>
+<span id="cb6-12"><a href="#cb6-12"></a>ax.<span class="bu">set</span>(xlim<span class="op">=</span>(<span class="dv">0</span>, <span class="dv">120</span>), xlabel<span class="op">=</span><span class="st">"Period (minutes per cycle)"</span>,</span>
+<span id="cb6-13"><a href="#cb6-13"></a>       ylabel<span class="op">=</span><span class="st">"FFT magnitude"</span>)</span>
+<span id="cb6-14"><a href="#cb6-14"></a>ax.margins(y<span class="op">=</span><span class="fl">0.15</span>)</span>
+<span id="cb6-15"><a href="#cb6-15"></a>fig.tight_layout()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
@@ -1117,8 +1142,10 @@ document.addEventListener("DOMContentLoaded", function() {
 </div>
 </div>
 </div>
+<p>The strongest peak in this range is near <strong>34 minutes</strong>. That gives about five cycles in three hours. Does that match your count?</p>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
