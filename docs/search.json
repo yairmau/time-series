@@ -2600,7 +2600,7 @@
     "href": "frequency/filtering_temp.html",
     "title": "59  filtering 1",
     "section": "",
-    "text": "59.0.1 Apply FFT\nDownload this csv file before you start. It contains the dataset used in this notebook.\nIn this practice we will filter frequencies in our data.\nImport data\nplot\ndt = 2 # 2hr interval is like 1/12 of a day\nN = len(df)\nt = np.arange(0,int(len(df)),dt)\nx = df['T'].values\n# standardize x:\nx = (x - np.mean(x))/np.std(x)\nfft = scipy.fft.fft(x) / N\nk = scipy.fft.fftfreq(N, dt)\nfft_abs = np.abs(fft)\nKeep only positive k values\nfft_abs = fft_abs[k&gt;=0]\nk = k[k&gt;=0]\npeaks, _ = find_peaks(fft_abs, threshold=0.05)\nnp.seterr(divide='ignore')\n\nfig, ax = plt.subplots()\nax.plot(k, fft_abs)\nax.set(xlabel=\"hours/cycle\",\n       ylabel=r\"$|F|$\")\nax.plot(k[peaks], fft_abs[peaks], \"x\")\n# ax.set_xscale('log')\n# ax.set_xlim(-50,450)\nfor peak in peaks:\n    ax.text(k[peak], fft_abs[peak], f'{k[peak]:.6f}', ha='center', va='bottom')\nNone\n# print(1/k[peaks])",
+    "text": "59.1 Apply FFT\nCan we remove the daily cycle from the Shani temperature record?\nStart with the 26 h low-pass filter. The two plots show the same spectrum. Point at the 24-hour peak to find it at 0.04167 cycles per hour. Drag either cutoff past that peak and watch the red filtered curve.\nTry 24 h only and All 3 peaks. How much of the daily cycle is left?\nOpen the experiment in a full tab ↗\nDownload the Shani temperature data and save the CSV next to your notebook.\nWe measured temperature every two hours from 2000 to 2020. We filter the entire record, then zoom in on a week.\nimport numpy as np\nimport pandas as pd\nimport matplotlib.pyplot as plt\nfrom scipy.fft import rfft, rfftfreq, irfft\n\ndf = pd.read_csv(\"shani_temperature.csv\",\n                 index_col=\"datetime\", parse_dates=True)\nx = df[\"T\"].to_numpy()\ndt = 2  # hours between measurements\nxi = rfftfreq(len(x), d=dt)\nF = rfft(x)\nFrequency \\xi is in cycles per hour. The daily peak is at 1/24 \\approx 0.0417. Both views above omit the mean at \\xi=0. Both start with FFT magnitude, as in the plot below.\nfig, ax = plt.subplots(figsize=(9, 3))\nax.semilogx(xi[1:], np.abs(F[1:]) / len(x))\nax.set(xlabel=\"Frequency (cycles per hour)\", ylabel=\"FFT magnitude (°C)\")\nax.axvline(1/24, color=\"tab:orange\", ls=\"--\", label=\"24 hours\")\nax.legend()\nfig.tight_layout()",
     "crumbs": [
       "frequency",
       "<span class='chapter-number'>59</span>  <span class='chapter-title'>filtering 1</span>"
@@ -2610,8 +2610,8 @@
     "objectID": "frequency/filtering_temp.html#filtering",
     "href": "frequency/filtering_temp.html#filtering",
     "title": "59  filtering 1",
-    "section": "59.1 filtering",
-    "text": "59.1 filtering\nBy transforming our signal into an array of frequencies, each with its own weight, we’ve prepared it for manipulation. This array represents the composite frequencies that construct our original signal. Through manipulation—specifically, filtering—we can adjust the weights of these frequencies, often zeroing some out. Filtering allows us to modify the original signal in a controlled manner.\n\ndef fft_filter(array, condition):\n    # this function recieves 2 arguments:\n    #  array - np array of the timeseries that needs filtering\n    # condition - np array of a mask of boolean values \n    # true values will be kept and false values will be set to 0\n    \n    # FFT the signal\n    sig_fft = scipy.fft.fft(array)\n\n    # copy the FFT results\n    sig_fft_filtered = sig_fft.copy()\n    sig_fft_filtered[~condition] = 0\n\n    # get the filtered signal in time domain\n    filtered = scipy.fft.ifft(sig_fft_filtered) \n    return filtered\n\n\nx = df['T'].values\nfreq = scipy.fft.fftfreq(N, dt)",
+    "section": "59.2 Filtering",
+    "text": "59.2 Filtering\nChoose which frequencies to keep. Set the other FFT coefficients to zero, then use irfft to return to the time series.\n\ndef fft_filter(keep):\n    filtered = F.copy()\n    filtered[~keep] = 0\n    return irfft(filtered, n=len(x))\n\nFor each filter, we plot the original, the part we kept and the difference. The three plots have separate vertical scales.\n\ndef show(kept):\n    parts = pd.DataFrame({\"Original\": x, \"Kept\": kept, \"Removed\": x - kept},\n                         index=df.index)\n    week = parts.loc[\"2018-07-01\":\"2018-07-07\"]\n    axes = week.plot(subplots=True, figsize=(9, 5), legend=False,\n                     color=[\"#425f89\", \"#00776f\", \"#c14c25\"])\n    for name, ax in zip(week.columns, axes):\n        ax.set_ylabel(f\"{name} (°C)\")\n    axes[-1].set_xlabel(\"July 2018\")\n    plt.tight_layout()",
     "crumbs": [
       "frequency",
       "<span class='chapter-number'>59</span>  <span class='chapter-title'>filtering 1</span>"
@@ -2621,8 +2621,8 @@
     "objectID": "frequency/filtering_temp.html#low-pass-filter",
     "href": "frequency/filtering_temp.html#low-pass-filter",
     "title": "59  filtering 1",
-    "section": "59.2 low-pass filter",
-    "text": "59.2 low-pass filter\n\ncut_off = 0.005\n\nfig, ax = plt.subplots()\nax.plot(k, fft_abs)\nax.set(xlabel=\"frequency (1/hour)\",\n       ylabel=r\"$|F|$\",\n       title=r\"lowpass\")\n\n\nax.axvspan(0, cut_off, color='lightblue', alpha=0.5, label='passed frequencies')\nax.legend()\n\n\n\n\n\n\n\n\n\nfig, ax = plt.subplots()\nax.plot(x)\ncondition = np.abs(freq) &lt; cut_off\nax.plot(fft_filter(x, condition))\n\n/opt/anaconda3/lib/python3.9/site-packages/matplotlib/cbook/__init__.py:1298: ComplexWarning: Casting complex values to real discards the imaginary part\n  return np.asarray(x, float)\n\n\n\n\n\n\n\n\n\nBy applying a lowpass filter we removed the high frequency daily signal while keeping the low frequency signal of the yearly oscillation.",
+    "section": "59.3 Low-pass filter",
+    "text": "59.3 Low-pass filter\nKeep frequencies below 0.005 cycles per hour. That means periods longer than 1/0.005=200 hours, or about 8 days.\n\ncutoff = 0.005\nslow = xi &lt; cutoff\nshow(fft_filter(slow))",
     "crumbs": [
       "frequency",
       "<span class='chapter-number'>59</span>  <span class='chapter-title'>filtering 1</span>"
@@ -2632,8 +2632,8 @@
     "objectID": "frequency/filtering_temp.html#high-pass-filter",
     "href": "frequency/filtering_temp.html#high-pass-filter",
     "title": "59  filtering 1",
-    "section": "59.3 high-pass filter",
-    "text": "59.3 high-pass filter\n\ncut_off = 0.005\n\nfig, ax = plt.subplots()\nax.plot(k, fft_abs)\nax.set(xlabel=\"frequency (1/hour)\",\n       ylabel=r\"$|F|$\",\n       title=r\"highpass\")\n\n# ax.axvspan(0, cut_off, color='lightblue', alpha=0.5)\nax.axvspan(cut_off, np.max(k), color='lightblue', alpha=0.5, label='passed frequencies')\nax.legend()\n\n\n\n\n\n\n\n\n\nfig, ax = plt.subplots()\nax.plot(x)\ncondition = np.abs(freq) &gt; cut_off\nax.plot(fft_filter(x, condition) + np.mean(x))\n\n\n\n\n\n\n\n\nBy applying a highpass filter we removed the low frequency signal of the yearly oscillation while keeping the high frequency daily signal",
+    "section": "59.4 High-pass filter",
+    "text": "59.4 High-pass filter\nReverse the selection with ~. The daily cycle comes back. Why is the kept signal now centered near zero?\n\nshow(fft_filter(~slow))\n\n\n\n\n\n\n\n\nThe mean is the zero-frequency term. It went into the removed signal.",
     "crumbs": [
       "frequency",
       "<span class='chapter-number'>59</span>  <span class='chapter-title'>filtering 1</span>"
@@ -2643,8 +2643,8 @@
     "objectID": "frequency/filtering_temp.html#band-pass-filter",
     "href": "frequency/filtering_temp.html#band-pass-filter",
     "title": "59  filtering 1",
-    "section": "59.4 band-pass filter",
-    "text": "59.4 band-pass filter\n\nlow_thresh = 0.005\nhigh_thresh = 0.1\n\nfig, ax = plt.subplots()\nax.plot(k, fft_abs)\nax.set(xlabel=\"frequency (1/hour)\",\n       ylabel=r\"$|F|$\",\n       title=r\"bandpass\")\n\nax.axvspan(low_thresh, high_thresh, color='lightblue', alpha=0.5, label='passed frequencies')\nax.legend()\n\n\n\n\n\n\n\n\n\nfig, ax = plt.subplots()\nax.plot(x)\ncondition = (np.abs(freq) &gt; low_thresh) & (np.abs(freq) &lt; high_thresh)\nax.plot(fft_filter(x, condition) + np.mean(x))\n\n\n\n\n\n\n\n\nBy applying a bandpass filter we removed the low frequency signal of the yearly oscillation, and smoothed the daily signal by removing high frequencies. The results are a smooth daily signal without the yearly seasonal component.",
+    "section": "59.5 Band-pass filter",
+    "text": "59.5 Band-pass filter\nKeep periods between 10 and 200 hours. This includes the 24-hour cycle and some slower weather changes.\n\nlow, high = 0.005, 0.1\nband = (xi &gt; low) & (xi &lt; high)\npassed = fft_filter(band)\nshow(passed)",
     "crumbs": [
       "frequency",
       "<span class='chapter-number'>59</span>  <span class='chapter-title'>filtering 1</span>"
@@ -2654,8 +2654,8 @@
     "objectID": "frequency/filtering_temp.html#band-stop-filter",
     "href": "frequency/filtering_temp.html#band-stop-filter",
     "title": "59  filtering 1",
-    "section": "59.5 band-stop filter",
-    "text": "59.5 band-stop filter\nThe fourth common type of filter, alongside low-pass, high-pass, and band-pass filters, is the band-stop filter (also known as a notch filter). A band-stop filter attenuates frequencies within a certain range, allowing frequencies outside of that range to pass through. It’s essentially the opposite of a band-pass filter, which allows frequencies within a certain range to pass while attenuating frequencies outside of that range.\n\nlow_thresh = 0.005\nhigh_thresh = 0.1\n\nfig, ax = plt.subplots()\nax.plot(k, fft_abs)\nax.set(xlabel=\"frequency (1/hour)\",\n       ylabel=r\"$|F|$\",\n       title=r\"bandstop\")\n\nax.axvspan(0, low_thresh, color='lightblue', alpha=0.5)\nax.axvspan(high_thresh, np.max(k), color='lightblue', alpha=0.5, label='passed frequencies')\nax.legend()\n\n\n\n\n\n\n\n\n\nfig, ax = plt.subplots()\nax.plot(x)\ncondition = ~(np.abs(freq) &gt; low_thresh) & (np.abs(freq) &lt; high_thresh)\nax.plot(fft_filter(x, condition))\n\n\n\n\n\n\n\n\nBy applying a bandstop filter we keep the low frequency signal of the yearly oscillation, and the high frequency noise, but we remove the daily signal by removing the band that corresponds with daily oscillation.",
+    "section": "59.6 Band-stop filter",
+    "text": "59.6 Band-stop filter\nRemove the same band. Keep the slow changes and the fast fluctuations. Look at the difference between this result and the low-pass result.\n\nstopped = fft_filter(~band)\nshow(stopped)\n\n\n\n\n\n\n\n\nThe two complementary parts should add back up to the original temperature.\n\nnp.allclose(passed + stopped, x)\n\nTrue",
     "crumbs": [
       "frequency",
       "<span class='chapter-number'>59</span>  <span class='chapter-title'>filtering 1</span>"
@@ -2666,7 +2666,7 @@
     "href": "frequency/filtering_scipy.html",
     "title": "60  filtering 2",
     "section": "",
-    "text": "60.1 lowpass\nThe subject of frequency filtering and signal processing is an integral part of our day to day life. It is being used in audio processing, wired and wireless communication, electronics and many more. So, obviously there are many tools in python to apply such filters.\nIts Important to note that the manual filtering method we applied in the previous notebook is rarely used as the sharp cuts in the frequencies introduce undesired “ringing” (Gibbs phenomenon) (more info). Many different filters have been developed to overcome this phenomenon by moderating the “cut”. Here are a few famous ones: .\nIn this notebook, we will be using the butterworth filter from the scipy.signal.butter package. Later we will need to specify the order for the filter. What does that mean? The order controls the slope of the decent in the filter as seen here:\nImport data\nplot\nfrequency_sample = 0.5 # in units of 1/hr. we choose 0.5 because we sample every 2hrs.\ncut_off = 0.005\n\nsos = butter(4,             #filter order = how steep is the slope\n             cut_off,       # cutof value in units of the frequency sample\n             btype='low',   #type of filter\n             output='sos',  # \"sos\" stands for \"Second-Order Sections.\" \n             fs=0.5         #frequency sample = how many samples per 1 unit.\n             )\n\n# apply filter to the data:\ny = sosfiltfilt(sos, x) \n\nfig, ax = plt.subplots()\nax.plot(x, label='original')\nax.plot(y, label='filtered')\nax.legend()",
+    "text": "60.1 Why does the curve overshoot?\nSuppose the temperature suddenly jumps from 20°C to 30°C. Can a smoothing filter produce a value above 30°C?\nStart with order 1, then try 4 and 8. Compare the slope of the frequency response with the ripples around the jump.\nOpen the experiment in a full tab ↗\nA sharp cutoff in frequency can create ripples near an abrupt change in time. We call this ringing.\nA Butterworth filter makes the transition more gradual. A higher order gives a steeper transition and can bring back some of the ringing.",
     "crumbs": [
       "frequency",
       "<span class='chapter-number'>60</span>  <span class='chapter-title'>filtering 2</span>"
@@ -2676,8 +2676,8 @@
     "objectID": "frequency/filtering_scipy.html#highpass",
     "href": "frequency/filtering_scipy.html#highpass",
     "title": "60  filtering 2",
-    "section": "60.2 highpass",
-    "text": "60.2 highpass\n\nfrequency_sample = 0.5 # in units of 1/hr. we choose 0.5 because we sample every 2hrs.\ncut_off = 0.005\n\nsos = butter(4,             #filter order = how steep is the slope\n             cut_off,       # cutof value in units of the frequency sample\n             btype='high',   #type of filter\n             output='sos',  # \"sos\" stands for \"Second-Order Sections.\" \n             fs=0.5         #frequency sample = how many samples per 1 unit.\n             )\n\n# apply filter to the data:\ny = sosfiltfilt(sos, x) + np.mean(x)\n\nfig, ax = plt.subplots()\nax.plot(x, label='original')\nax.plot(y, label='filtered')\nax.legend()",
+    "section": "60.5 High-pass",
+    "text": "60.5 High-pass\nKeep the faster changes, including the daily cycle.\n\nsos = butter(order, cutoff, btype=\"highpass\", fs=fs, output=\"sos\")\nshow(sosfiltfilt(sos, x))",
     "crumbs": [
       "frequency",
       "<span class='chapter-number'>60</span>  <span class='chapter-title'>filtering 2</span>"
@@ -2687,8 +2687,8 @@
     "objectID": "frequency/filtering_scipy.html#bandpass",
     "href": "frequency/filtering_scipy.html#bandpass",
     "title": "60  filtering 2",
-    "section": "60.3 bandpass",
-    "text": "60.3 bandpass\n\nfrequency_sample = 0.5 # in units of 1/hr. we choose 0.5 because we sample every 2hrs.\ncut_off = 0.005\nlow = 0.005\nhigh = 0.1\n\nsos = butter(4,             #filter order = how steep is the slope\n             [low, high],       # cutof value in units of the frequency sample\n             btype='band',   #type of filter\n             output='sos',  # \"sos\" stands for \"Second-Order Sections.\" \n             fs=0.5         #frequency sample = how many samples per 1 unit.\n             )\n\n# apply filter to the data:\ny = sosfiltfilt(sos, x) + np.mean(x)\n\nfig, ax = plt.subplots()\nax.plot(x, label='original')\nax.plot(y, label='filtered')\nax.legend()",
+    "section": "60.6 Band-pass",
+    "text": "60.6 Band-pass\nUse two cutoffs to keep a band of frequencies around the daily cycle.\n\nband = [0.005, 0.1]  # cycles per hour\nsos = butter(order, band, btype=\"bandpass\", fs=fs, output=\"sos\")\nshow(sosfiltfilt(sos, x))",
     "crumbs": [
       "frequency",
       "<span class='chapter-number'>60</span>  <span class='chapter-title'>filtering 2</span>"
@@ -2698,8 +2698,8 @@
     "objectID": "frequency/filtering_scipy.html#bandstop",
     "href": "frequency/filtering_scipy.html#bandstop",
     "title": "60  filtering 2",
-    "section": "60.4 bandstop",
-    "text": "60.4 bandstop\n\nfrequency_sample = 0.5 # in units of 1/hr. we choose 0.5 because we sample every 2hrs.\ncut_off = 0.005\nlow = 0.005\nhigh = 0.1\n\nsos = butter(4,             #filter order = how steep is the slope\n             [low, high],       # cutof value in units of the frequency sample\n             btype='bandstop',   #type of filter\n             output='sos',  # \"sos\" stands for \"Second-Order Sections.\" \n             fs=0.5         #frequency sample = how many samples per 1 unit.\n             )\n\n# apply filter to the data:\ny = sosfiltfilt(sos, x)\n\nfig, ax = plt.subplots()\nax.plot(x, label='original')\nax.plot(y, label='filtered')\nax.legend()",
+    "section": "60.7 Band-stop",
+    "text": "60.7 Band-stop\nAttenuate that band. Compare the fast fluctuations that survive here with the smoother low-pass curve.\n\nsos = butter(order, band, btype=\"bandstop\", fs=fs, output=\"sos\")\nshow(sosfiltfilt(sos, x))",
     "crumbs": [
       "frequency",
       "<span class='chapter-number'>60</span>  <span class='chapter-title'>filtering 2</span>"
@@ -2710,7 +2710,7 @@
     "href": "frequency/filtering_hummus.html",
     "title": "61  filtering 3",
     "section": "",
-    "text": "61.1 apply FFT\nNow lets apply filtering to another dataset. Do you remember the phrase “I like to eat hummus”? When we applied dynamic time warping to that recording we messesed up with the samplerate to make the computation faster but the end result didn’t sound that clear. No that we know FFT and filtering, lets try to make it sound clearer by removing unwanted frequencies.\nx = data1\ndt = 1/samplerate \nN = len(x)\nt=time\nfft = scipy.fft.fft(x) / N\nk = scipy.fft.fftfreq(N, dt)\nfft_abs = np.abs(fft)\nKeep only positive k values\nfft_abs = fft_abs[k&gt;=0]\nk = k[k&gt;=0]\nfig, ax = plt.subplots()\nax.plot(k, fft_abs)\nax.set(xlabel=\"frequency (Hz)\",\n       ylabel=r\"$|F|$\",\n       title=r\"sqrt of power spectrum of $x(t)$\")\n\n[Text(0.5, 0, 'frequency (Hz)'),\n Text(0, 0.5, '$|F|$'),\n Text(0.5, 1.0, 'sqrt of power spectrum of $x(t)$')]",
+    "text": "61.1 Listen in Python\nRemember “I like to eat hummus” from dynamic time warping? Our starting point is the warped recording.\nPress Play and switch between the three tracks. Try lowering the upper cutoff to 1,000 Hz. Which parts of the phrase can you still understand in What we removed?\nOpen the experiment in a full tab ↗\nDownload the warped recording and save it next to your notebook. This time we measure frequency in hertz (cycles per second).\nimport numpy as np\nimport matplotlib.pyplot as plt\nfrom scipy.io import wavfile\nfrom scipy.fft import rfft, rfftfreq\nfrom scipy.signal import butter, sosfiltfilt\nfrom IPython.display import Audio\n\nfs, samples = wavfile.read(\"hummus2_warped.wav\")\nx = samples.astype(float) / 32768  # 16-bit PCM\ntime = np.arange(len(x)) / fs\nprint(f\"{fs:,} samples per second, {len(x) / fs:.2f} seconds\")\n\n48,000 samples per second, 7.10 seconds\nfig, ax = plt.subplots(figsize=(9, 2.5))\nax.plot(time, x, lw=0.6)\nax.set(xlabel=\"Time (s)\", ylabel=\"Amplitude\")\nfig.tight_layout()",
     "crumbs": [
       "frequency",
       "<span class='chapter-number'>61</span>  <span class='chapter-title'>filtering 3</span>"
@@ -5002,6 +5002,72 @@
     "crumbs": [
       "frequency",
       "<span class='chapter-number'>56</span>  <span class='chapter-title'>practice 1</span>"
+    ]
+  },
+  {
+    "objectID": "frequency/filtering_temp.html#what-if-we-remove-only-the-24-hour-peak",
+    "href": "frequency/filtering_temp.html#what-if-we-remove-only-the-24-hour-peak",
+    "title": "59  filtering 1",
+    "section": "59.7 What if we remove only the 24-hour peak?",
+    "text": "59.7 What if we remove only the 24-hour peak?\nIn Practice 1 we saw two smaller peaks near 24 hours. The daily temperature swing changes with the season.\nFind the daily peak and the two peaks one cycle per year away. Compare the average July day before and after filtering.\n\nday = np.argmin(abs(xi - 1/24))\nyear = np.argmin(abs(xi - 1/(365.25 * 24)))\npeaks = [day - year, day, day + year]\nprint(\"Periods in hours:\", np.round(1 / xi[peaks], 2))\n\nPeriods in hours: [24.07 24.   23.93]\n\n\n\nkeep = np.ones(len(xi), dtype=bool)\nkeep[day] = False\nwithout_day = fft_filter(keep)\n\nkeep[peaks] = False\nwithout_three = fft_filter(keep)\n\nAverage all July measurements at each hour. The range is the warmest point on that curve minus the coolest.\n\ncurves = pd.DataFrame({\"Original\": x, \"Remove 24 h\": without_day,\n                       \"Remove all three\": without_three}, index=df.index)\njuly = curves.loc[curves.index.month == 7]\nprofile = july.groupby(july.index.hour).mean()\n\nax = profile.plot(figsize=(9, 3), marker=\"o\", xticks=profile.index)\nax.set(xlabel=\"Hour of day\", ylabel=\"Mean July temperature (°C)\")\nplt.tight_layout()\ndaily_range = profile.max() - profile.min()\nprint(daily_range.round(1).to_string())\n\nOriginal            11.8\nRemove 24 h          4.7\nRemove all three     2.9\n\n\n\n\n\n\n\n\n\nRemoving the 24-hour peak reduces the July range from 11.8°C to 4.7°C. Removing all three brings it down to 2.9°C. Other frequencies, including the 12-hour harmonic, still contribute to the shape of the day.",
+    "crumbs": [
+      "frequency",
+      "<span class='chapter-number'>59</span>  <span class='chapter-title'>filtering 1</span>"
+    ]
+  },
+  {
+    "objectID": "frequency/filtering_scipy.html#try-the-jump-in-python",
+    "href": "frequency/filtering_scipy.html#try-the-jump-in-python",
+    "title": "60  filtering 2",
+    "section": "60.2 Try the jump in Python",
+    "text": "60.2 Try the jump in Python\nWe take one observation every two hours. A long, warm interval in the middle puts both ends of the record at 20°C. We zoom in on the first jump.\n\nimport numpy as np\nimport pandas as pd\nimport matplotlib.pyplot as plt\nfrom scipy.fft import rfft, rfftfreq, irfft\nfrom scipy.signal import butter, sosfiltfilt\n\nfs = 0.5  # samples per hour\ncutoff = 0.005  # cycles per hour\ntemperature = np.full(1024, 20.0)\ntemperature[256:768] = 30.0\n\nFirst apply the sharp low-pass filter from Filtering 1.\n\nxi = rfftfreq(len(temperature), d=1/fs)\nF = rfft(temperature)\nF[xi &gt;= cutoff] = 0\nsharp = irfft(F, n=len(temperature))\n\nNow design a Butterworth filter with butter. The sos format stores the filter in small sections. sosfiltfilt applies it forward and backward, so the result has no time shift. This uses future observations, too.\n\norder = 4\nsos = butter(order, cutoff, btype=\"lowpass\", fs=fs, output=\"sos\")\nsmooth = sosfiltfilt(sos, temperature)\n\n\ndays = (np.arange(len(temperature)) - 256) / (24 * fs)\nfig, ax = plt.subplots(figsize=(9, 3.5))\nax.plot(days, temperature, label=\"Original\")\nax.plot(days, sharp, \"--\", label=\"Sharp FFT\")\nax.plot(days, smooth, label=f\"Butterworth, order {order}\")\nax.set(xlim=(-15, 15), xlabel=\"Days from the jump\", ylabel=\"Temperature (°C)\")\nax.legend()\nfig.tight_layout()\nprint(f\"Maximum after filtering: {sharp.max():.2f}°C and {smooth.max():.2f}°C\")\n\nMaximum after filtering: 30.91°C and 30.68°C\n\n\n\n\n\n\n\n\n\nAt the cutoff, one pass keeps about 71% of the amplitude. Two passes keep about 50%. The upper plot in the experiment shows the combined response.",
+    "crumbs": [
+      "frequency",
+      "<span class='chapter-number'>60</span>  <span class='chapter-title'>filtering 2</span>"
+    ]
+  },
+  {
+    "objectID": "frequency/filtering_scipy.html#apply-it-to-shani",
+    "href": "frequency/filtering_scipy.html#apply-it-to-shani",
+    "title": "60  filtering 2",
+    "section": "60.3 Apply it to Shani",
+    "text": "60.3 Apply it to Shani\nDownload the Shani temperature data and save the CSV next to your notebook.\nUse the same cutoffs and July week as in Filtering 1. Change order to compare the results.\n\ndf = pd.read_csv(\"shani_temperature.csv\",\n                 index_col=\"datetime\", parse_dates=True)\nx = df[\"T\"].to_numpy()\n\ndef show(kept):\n    parts = pd.DataFrame({\"Original\": x, \"Kept\": kept, \"Removed\": x - kept},\n                         index=df.index)\n    week = parts.loc[\"2018-07-01\":\"2018-07-07\"]\n    axes = week.plot(subplots=True, figsize=(9, 5), legend=False,\n                     color=[\"#425f89\", \"#00776f\", \"#c14c25\"])\n    for name, ax in zip(week.columns, axes):\n        ax.set_ylabel(f\"{name} (°C)\")\n    axes[-1].set_xlabel(\"July 2018\")\n    plt.tight_layout()",
+    "crumbs": [
+      "frequency",
+      "<span class='chapter-number'>60</span>  <span class='chapter-title'>filtering 2</span>"
+    ]
+  },
+  {
+    "objectID": "frequency/filtering_scipy.html#lowpass",
+    "href": "frequency/filtering_scipy.html#lowpass",
+    "title": "60  filtering 2",
+    "section": "60.4 Low-pass",
+    "text": "60.4 Low-pass\nKeep the slow variation. How much of the day–night swing is left?\n\nsos = butter(order, cutoff, btype=\"lowpass\", fs=fs, output=\"sos\")\nshow(sosfiltfilt(sos, x))",
+    "crumbs": [
+      "frequency",
+      "<span class='chapter-number'>60</span>  <span class='chapter-title'>filtering 2</span>"
+    ]
+  },
+  {
+    "objectID": "frequency/filtering_hummus.html#apply-fft",
+    "href": "frequency/filtering_hummus.html#apply-fft",
+    "title": "61  filtering 3",
+    "section": "61.2 Apply FFT",
+    "text": "61.2 Apply FFT\nZoom in on the first 6,000 Hz. Where are the strongest peaks?\n\nxi = rfftfreq(len(x), d=1/fs)\n\ndef spectrum(signal):\n    return np.abs(rfft(signal)) / len(signal)\n\nfig, ax = plt.subplots(figsize=(9, 3))\nax.plot(xi, spectrum(x), lw=0.7)\nax.set(xlim=(0, 6000), xlabel=\"Frequency (Hz)\", ylabel=\"FFT magnitude\")\nfig.tight_layout()",
+    "crumbs": [
+      "frequency",
+      "<span class='chapter-number'>61</span>  <span class='chapter-title'>filtering 3</span>"
+    ]
+  },
+  {
+    "objectID": "frequency/filtering_hummus.html#apply-band-pass-filter",
+    "href": "frequency/filtering_hummus.html#apply-band-pass-filter",
+    "title": "61  filtering 3",
+    "section": "61.3 Apply band-pass filter",
+    "text": "61.3 Apply band-pass filter\nStart with 300–3,000 Hz. These are experimental cutoffs. A narrower band may remove unwanted sound and parts of the voice at the same time.\n\nlow, high = 300, 3000\nsos = butter(4, [low, high], btype=\"bandpass\", fs=fs, output=\"sos\")\nfiltered = sosfiltfilt(sos, x)\nremoved = x - filtered\n\n\nfig, ax = plt.subplots(figsize=(9, 3))\nax.axvspan(low, high, color=\"teal\", alpha=0.1, label=\"Passband\")\nax.plot(xi, spectrum(x), lw=0.7, label=\"Original\")\nax.plot(xi, spectrum(filtered), lw=0.7, label=\"Filtered\")\nax.set(xlim=(0, 6000), xlabel=\"Frequency (Hz)\", ylabel=\"FFT magnitude\")\nax.legend()\nfig.tight_layout()\n\n\n\n\n\n\n\n\nListen at the same volume scale. In your notebook, change filtered to x or removed and run this cell again.\n\nAudio(filtered, rate=fs, normalize=False)\n\n\n                \n                    \n                    Your browser does not support the audio element.\n                \n              \n\n\nCompare that result with the input.\n\n\nTry low = 100 and high = 5000. Does the voice sound clearer? Filtering changes the balance of frequencies. The timing from dynamic time warping stays in the recording.",
+    "crumbs": [
+      "frequency",
+      "<span class='chapter-number'>61</span>  <span class='chapter-title'>filtering 3</span>"
     ]
   }
 ]

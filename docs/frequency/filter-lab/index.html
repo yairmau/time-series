@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Filtering · Time Series Analysis</title>
+  <link rel="stylesheet" href="styles.css?v=20261229-overlay">
+  <script defer src="engine.js?v=20261229-overlay"></script>
+  <script defer src="app.js?v=20261229-overlay"></script>
+</head>
+<body>
+<main>
+  <nav aria-label="Filtering practices">
+    <a href="?view=temperature" data-view="temperature">1 · Temperature</a>
+    <a href="?view=butterworth" data-view="butterworth">2 · Butterworth</a>
+    <a href="?view=audio" data-view="audio">3 · Speech</a>
+  </nav>
+  <p role="status" id="status">Loading the experiment…</p>
+  <noscript>Use the Python examples in the practice notebook to reproduce the experiment.</noscript>
+
+  <section id="temperature" hidden>
+    <header><h1>Which frequencies should we keep?</h1><button class="reset">Reset</button></header>
+    <div class="workspace">
+      <aside>
+        <h2>Filter</h2>
+        <div class="buttons two" role="group" aria-label="Filter type">
+          <button data-filter="low">Low-pass</button><button data-filter="high">High-pass</button>
+          <button data-filter="band">Band-pass</button><button data-filter="stop">Band-stop</button>
+        </div>
+        <div id="cutoffs">
+          <label for="lower"><span id="lower-label">Cutoff</span><output for="lower" id="lower-value"></output></label>
+          <input type="range" id="lower" min="0" max="10000">
+          <div id="upper-field">
+            <label for="upper">Upper<output for="upper" id="upper-value"></output></label>
+            <input type="range" id="upper" min="0" max="10000">
+          </div>
+          <p class="note">Cycles per hour and period</p>
+          <div id="period-presets" class="buttons two" role="group" aria-label="Cutoff period">
+            <button data-period="26">26 h</button><button data-period="200">200 h</button>
+          </div>
+        </div>
+        <hr>
+        <h2>Remove daily peaks</h2>
+        <div class="buttons two" role="group" aria-label="Remove selected FFT peaks">
+          <button data-filter="one">24 h only</button><button data-filter="three">All 3 peaks</button>
+        </div>
+        <p class="note" id="peak-note">Compare the average July day across all 21 years.</p>
+        <div class="readouts" id="daily"><span>July range · original → kept</span><strong id="july"></strong></div>
+        <hr>
+        <label for="zoom">Window<output id="days" for="zoom"></output></label>
+        <input id="zoom" type="range" min="0" max="1000">
+        <label for="position">Start<output id="date" for="position"></output></label>
+        <input id="position" type="range" min="0" step="1">
+        <p class="note">Zoom changes the view. The filter always uses all 21 years.</p>
+      </aside>
+      <div class="plots">
+        <article>
+          <div class="heading">
+            <div class="switch" role="group" aria-label="Vertical scale on both spectra">
+              <button data-measure="magnitude">FFT magnitude · °C</button>
+              <button data-measure="power">Power · °C²</button>
+            </div>
+            <span id="pass-key" class="key shade">Kept</span>
+          </div>
+          <svg id="temp-spectrum" role="img" aria-label="Logarithmic frequency axis marked with equivalent periods"></svg>
+          <svg id="linear-spectrum" role="img" aria-label="The same spectrum on a linear frequency axis in cycles per hour"></svg>
+          <div class="heading probe-row">
+            <output id="probe"></output>
+            <span id="temp-caption"></span>
+          </div>
+        </article>
+        <article>
+          <div class="heading">
+            <h2>Shani · °C</h2>
+            <span id="dates"></span>
+            <div class="switch" role="group" aria-label="Temperature plot layout">
+              <button data-layout="overlay">Overlay</button><button data-layout="separate">3 panels</button>
+            </div>
+          </div>
+          <div id="series-key" class="legend">
+            <span class="key raw">Original</span><span class="key" id="kept-key">Filtered</span>
+            <label id="align-field" hidden><input id="align" type="checkbox"> Align means in view</label>
+          </div>
+          <svg id="series" role="img" aria-label="Original and kept temperatures on the same axes"></svg>
+          <p class="note" id="series-note"></p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="butterworth" hidden>
+    <header><h1>Can smoothing create a new maximum?</h1><button class="reset">Reset</button></header>
+    <div class="workspace">
+      <aside>
+        <label for="order">Butterworth order<output for="order" id="order-value"></output></label>
+        <input id="order" type="range" min="1" max="16" value="4">
+        <div class="buttons four" role="group" aria-label="Compare orders">
+          <button data-order="1">1</button><button data-order="2">2</button><button data-order="4">4</button><button data-order="8">8</button>
+        </div>
+        <hr>
+        <h2>Maximum temperature</h2>
+        <div class="readouts maxima">
+          <span class="key raw">Original</span><strong>30.00 °C</strong>
+          <span class="key sharp">Sharp FFT</span><strong id="sharp-max"></strong>
+          <span class="key kept">Butterworth</span><strong id="smooth-max"></strong>
+        </div>
+        <hr>
+        <p>Increase the order. Watch the slope at the cutoff and the ripples near the jump.</p>
+        <p class="note">Both filters use a cutoff of 0.005 cycles per hour (200 h).</p>
+      </aside>
+      <div class="plots">
+        <article>
+          <div class="heading"><h2>Frequency response</h2><span>Gain · two passes for Butterworth</span></div>
+          <svg id="gain" role="img" aria-label="Sharp cutoff and Butterworth gain versus cycles per hour"></svg>
+          <p class="note">At the cutoff, the two passes together leave half the amplitude.</p>
+        </article>
+        <article>
+          <div class="heading"><h2>Temperature · °C</h2><span>Simulated jump from 20 to 30 °C</span></div>
+          <svg id="jump" role="img" aria-label="Temperature before and after the jump, with both filtered curves"></svg>
+          <p class="note">The shaded area spans 20 to 30 °C. Where do the filtered curves cross those limits?</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="audio" hidden>
+    <header><h1>What did the filter remove?</h1><button class="reset">Reset</button></header>
+    <div class="workspace">
+      <aside>
+        <h2>Listen to the same phrase</h2>
+        <div class="buttons tracks" role="group" aria-label="Listen to">
+          <button data-track="original">Original</button>
+          <button data-track="kept">Filtered</button>
+          <button data-track="removed">What we removed</button>
+        </div>
+        <div class="transport">
+          <button id="play">▶ Play</button><label><input type="checkbox" id="loop" checked> Loop</label>
+        </div>
+        <hr>
+        <label for="bass">Lower cutoff<output for="bass" id="bass-value"></output></label>
+        <input id="bass" type="range" min="50" max="2000" step="10" value="300">
+        <label for="treble">Upper cutoff<output for="treble" id="treble-value"></output></label>
+        <input id="treble" type="range" min="300" max="10000" step="50" value="3000">
+        <div class="buttons two" role="group" aria-label="Frequency presets in Hz">
+          <button data-band="300,3000">300–3,000</button><button data-band="100,5000">100–5,000</button>
+        </div>
+        <p class="note">Keep the loop playing as you change the cutoffs. Can you still hear the words in the removed sound?</p>
+      </aside>
+      <div class="plots">
+        <article>
+          <div class="heading"><h2>Spectrum · dB</h2>
+            <div class="legend">
+              <span class="key raw">Original</span>
+              <span class="key" id="other-track">Filtered</span>
+              <span class="key shade">Passband</span>
+            </div>
+          </div>
+          <svg id="speech-spectrum" role="img" aria-label="Speech spectrum and band-pass cutoffs in hertz"></svg>
+          <p class="note">Average spectrum of the phrase. The original peak sets 0 dB.</p>
+        </article>
+        <article>
+          <div class="heading"><h2 id="wave-title">Filtered</h2><span id="audio-info"></span></div>
+          <svg id="wave" role="img" aria-label="Audio waveform with playback position"></svg>
+          <label for="seek">Position<output id="seconds" for="seek"></output></label>
+          <input id="seek" type="range" min="0" step="0.01" value="0">
+          <p class="note">All three tracks use the same scale. Removed = original − filtered.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

@@ -58,7 +58,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </style>
 
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.min.js" integrity="sha512-bLT0Qm9VnAYZDflyKcBaQ2gg0hSYNQrJ8RilYldYQ1FxQYoCLtUjuuRuZo+fjqhx/qtq/1itJ0C2ejDxltZVFg==" crossorigin="anonymous"></script><script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
 <script src="../site_libs/quarto-nav/headroom.min.js"></script>
 <script src="../site_libs/clipboard/clipboard.min.js"></script>
 <script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
@@ -145,10 +145,50 @@ document.addEventListener("DOMContentLoaded", function() {
   }, 1000); 
 });
 </script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" integrity="sha512-c3Nl8+7g4LMSTdrm621y7kf9v3SDPnhxLNhcjFJbKECVnmZHTdo+IRO05sNLTH/D3vA6u1X32ehoLC7WFVdheg==" crossorigin="anonymous"></script>
 
-<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () {
+ var mathElements = document.getElementsByClassName("math");
+ var macros = [];
+ for (var i = 0; i < mathElements.length; i++) {
+  var texText = mathElements[i].firstChild;
+  if (mathElements[i].tagName == "SPAN") {
+   katex.render(texText.data, mathElements[i], {
+    displayMode: mathElements[i].classList.contains('display'),
+    throwOnError: false,
+    macros: macros,
+    fleqn: false
+   });
+}}});
+  </script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.css">
 
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 </head>
 
@@ -942,12 +982,13 @@ document.addEventListener("DOMContentLoaded", function() {
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
-  <li><a href="#apply-fft" id="toc-apply-fft" class="nav-link active" data-scroll-target="#apply-fft"><span class="header-section-number">59.0.1</span> Apply FFT</a></li>
-  <li><a href="#filtering" id="toc-filtering" class="nav-link" data-scroll-target="#filtering"><span class="header-section-number">59.1</span> filtering</a></li>
-  <li><a href="#low-pass-filter" id="toc-low-pass-filter" class="nav-link" data-scroll-target="#low-pass-filter"><span class="header-section-number">59.2</span> low-pass filter</a></li>
-  <li><a href="#high-pass-filter" id="toc-high-pass-filter" class="nav-link" data-scroll-target="#high-pass-filter"><span class="header-section-number">59.3</span> high-pass filter</a></li>
-  <li><a href="#band-pass-filter" id="toc-band-pass-filter" class="nav-link" data-scroll-target="#band-pass-filter"><span class="header-section-number">59.4</span> band-pass filter</a></li>
-  <li><a href="#band-stop-filter" id="toc-band-stop-filter" class="nav-link" data-scroll-target="#band-stop-filter"><span class="header-section-number">59.5</span> band-stop filter</a></li>
+  <li><a href="#apply-fft" id="toc-apply-fft" class="nav-link active" data-scroll-target="#apply-fft"><span class="header-section-number">59.1</span> Apply FFT</a></li>
+  <li><a href="#filtering" id="toc-filtering" class="nav-link" data-scroll-target="#filtering"><span class="header-section-number">59.2</span> Filtering</a></li>
+  <li><a href="#low-pass-filter" id="toc-low-pass-filter" class="nav-link" data-scroll-target="#low-pass-filter"><span class="header-section-number">59.3</span> Low-pass filter</a></li>
+  <li><a href="#high-pass-filter" id="toc-high-pass-filter" class="nav-link" data-scroll-target="#high-pass-filter"><span class="header-section-number">59.4</span> High-pass filter</a></li>
+  <li><a href="#band-pass-filter" id="toc-band-pass-filter" class="nav-link" data-scroll-target="#band-pass-filter"><span class="header-section-number">59.5</span> Band-pass filter</a></li>
+  <li><a href="#band-stop-filter" id="toc-band-stop-filter" class="nav-link" data-scroll-target="#band-stop-filter"><span class="header-section-number">59.6</span> Band-stop filter</a></li>
+  <li><a href="#what-if-we-remove-only-the-24-hour-peak" id="toc-what-if-we-remove-only-the-24-hour-peak" class="nav-link" data-scroll-target="#what-if-we-remove-only-the-24-hour-peak"><span class="header-section-number">59.7</span> What if we remove only the 24-hour peak?</a></li>
   </ul>
 </nav>
     </div>
@@ -973,143 +1014,135 @@ document.addEventListener("DOMContentLoaded", function() {
 </header>
 
 
-<p>Download <a href="shani_temperature.csv" download="">this csv</a> file before you start. It contains the dataset used in this notebook.</p>
-<p>In this practice we will filter frequencies in our data.</p>
-<div id="cell-2" class="cell" data-execution_count="1">
-<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="cb1-2"><a href="#cb1-2"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb1-3"><a href="#cb1-3"></a><span class="im">from</span> matplotlib <span class="im">import</span> pyplot <span class="im">as</span> plt</span>
-<span id="cb1-4"><a href="#cb1-4"></a><span class="im">import</span> seaborn <span class="im">as</span> sns</span>
-<span id="cb1-5"><a href="#cb1-5"></a><span class="im">import</span> scipy.stats <span class="im">as</span> stats</span>
-<span id="cb1-6"><a href="#cb1-6"></a><span class="im">from</span> sklearn.ensemble <span class="im">import</span> RandomForestRegressor</span>
-<span id="cb1-7"><a href="#cb1-7"></a><span class="im">import</span> concurrent.futures</span>
-<span id="cb1-8"><a href="#cb1-8"></a><span class="im">from</span> datetime <span class="im">import</span> datetime, timedelta</span>
-<span id="cb1-9"><a href="#cb1-9"></a><span class="im">from</span> sklearn.cluster <span class="im">import</span> KMeans</span>
-<span id="cb1-10"><a href="#cb1-10"></a><span class="im">import</span> math</span>
-<span id="cb1-11"><a href="#cb1-11"></a><span class="im">import</span> scipy</span>
-<span id="cb1-12"><a href="#cb1-12"></a><span class="im">from</span> scipy.signal <span class="im">import</span> find_peaks</span>
-<span id="cb1-13"><a href="#cb1-13"></a></span>
-<span id="cb1-14"><a href="#cb1-14"></a><span class="co"># %matplotlib widget</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Can we remove the daily cycle from the Shani temperature record?</p>
+<p>Start with the <strong>26 h low-pass</strong> filter. The two plots show the same spectrum. Point at the 24-hour peak to find it at 0.04167 cycles per hour. Drag either cutoff past that peak and watch the red filtered curve.</p>
+<p>Try <strong>24 h only</strong> and <strong>All 3 peaks</strong>. How much of the daily cycle is left?</p>
+<p><a href="filter-lab/index.html?view=temperature" target="_blank" rel="noopener">Open the experiment in a full tab ↗</a></p>
+<iframe id="filter-temperature" src="filter-lab/index.html?view=temperature" title="Filter the Shani temperature record" loading="lazy" style="width:100%;height:850px;border:1px solid #dce4e8;border-radius:12px;">
+</iframe>
+<script>
+window.addEventListener("message", function (event) {
+  const frame = document.getElementById("filter-temperature");
+  if (event.source === frame.contentWindow && event.origin === window.location.origin &&
+      event.data && event.data.type === "filter-lab-height" && Number.isFinite(event.data.height)) {
+    frame.style.height = Math.max(500, Math.min(5000, event.data.height)) + "px";
+  }
+});
+</script>
+<noscript>
+Use the Python example and downloadable data below.
+</noscript>
+<section id="apply-fft" class="level2" data-number="59.1">
+<h2 data-number="59.1" class="anchored" data-anchor-id="apply-fft"><span class="header-section-number">59.1</span> Apply FFT</h2>
+<p>Download <a href="shani_temperature.csv" download="">the Shani temperature data</a> and save the CSV next to your notebook.</p>
+<p>We measured temperature every two hours from 2000 to 2020. We filter the entire record, then zoom in on a week.</p>
+<div id="cell-5" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-29T09:34:54.469087Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-29T09:34:54.468793Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-29T09:34:55.517147Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-29T09:34:55.516832Z&quot;}}" data-execution_count="1">
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-3"><a href="#cb1-3"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb1-4"><a href="#cb1-4"></a><span class="im">from</span> scipy.fft <span class="im">import</span> rfft, rfftfreq, irfft</span>
+<span id="cb1-5"><a href="#cb1-5"></a></span>
+<span id="cb1-6"><a href="#cb1-6"></a>df <span class="op">=</span> pd.read_csv(<span class="st">"shani_temperature.csv"</span>,</span>
+<span id="cb1-7"><a href="#cb1-7"></a>                 index_col<span class="op">=</span><span class="st">"datetime"</span>, parse_dates<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb1-8"><a href="#cb1-8"></a>x <span class="op">=</span> df[<span class="st">"T"</span>].to_numpy()</span>
+<span id="cb1-9"><a href="#cb1-9"></a>dt <span class="op">=</span> <span class="dv">2</span>  <span class="co"># hours between measurements</span></span>
+<span id="cb1-10"><a href="#cb1-10"></a>xi <span class="op">=</span> rfftfreq(<span class="bu">len</span>(x), d<span class="op">=</span>dt)</span>
+<span id="cb1-11"><a href="#cb1-11"></a>F <span class="op">=</span> rfft(x)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<p>Import data</p>
-<div id="cell-4" class="cell" data-execution_count="2">
-<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1"></a>df <span class="op">=</span> pd.read_csv(<span class="st">'shani_temperature.csv'</span>, index_col<span class="op">=</span><span class="st">'datetime'</span>, parse_dates<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb2-2"><a href="#cb2-2"></a>df</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-display" data-execution_count="2">
-<div>
-
-
-<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
-<thead>
-<tr class="header">
-<th data-quarto-table-cell-role="th"></th>
-<th data-quarto-table-cell-role="th">T</th>
-</tr>
-<tr class="even">
-<th data-quarto-table-cell-role="th">datetime</th>
-<th data-quarto-table-cell-role="th"></th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td data-quarto-table-cell-role="th">2000-01-01 00:00:00</td>
-<td>16.791667</td>
-</tr>
-<tr class="even">
-<td data-quarto-table-cell-role="th">2000-01-01 02:00:00</td>
-<td>16.975000</td>
-</tr>
-<tr class="odd">
-<td data-quarto-table-cell-role="th">2000-01-01 04:00:00</td>
-<td>16.825000</td>
-</tr>
-<tr class="even">
-<td data-quarto-table-cell-role="th">2000-01-01 06:00:00</td>
-<td>17.050000</td>
-</tr>
-<tr class="odd">
-<td data-quarto-table-cell-role="th">2000-01-01 08:00:00</td>
-<td>19.900000</td>
-</tr>
-<tr class="even">
-<td data-quarto-table-cell-role="th">...</td>
-<td>...</td>
-</tr>
-<tr class="odd">
-<td data-quarto-table-cell-role="th">2020-12-31 14:00:00</td>
-<td>17.341667</td>
-</tr>
-<tr class="even">
-<td data-quarto-table-cell-role="th">2020-12-31 16:00:00</td>
-<td>14.900000</td>
-</tr>
-<tr class="odd">
-<td data-quarto-table-cell-role="th">2020-12-31 18:00:00</td>
-<td>13.308333</td>
-</tr>
-<tr class="even">
-<td data-quarto-table-cell-role="th">2020-12-31 20:00:00</td>
-<td>12.925000</td>
-</tr>
-<tr class="odd">
-<td data-quarto-table-cell-role="th">2020-12-31 22:00:00</td>
-<td>12.983333</td>
-</tr>
-</tbody>
-</table>
-
-<p>92052 rows × 1 columns</p>
-</div>
-</div>
-</div>
-<p>plot</p>
-<div id="cell-6" class="cell" data-execution_count="3">
-<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1"></a>df[<span class="st">'T'</span>].plot()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Frequency <span class="math inline">\xi</span> is in cycles per hour. The daily peak is at <span class="math inline">1/24 \approx 0.0417</span>. Both views above omit the mean at <span class="math inline">\xi=0</span>. Both start with <strong>FFT magnitude</strong>, as in the plot below.</p>
+<div id="cell-7" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-29T09:34:55.518948Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-29T09:34:55.518836Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-29T09:34:55.853721Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-29T09:34:55.853140Z&quot;}}" data-execution_count="2">
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">9</span>, <span class="dv">3</span>))</span>
+<span id="cb2-2"><a href="#cb2-2"></a>ax.semilogx(xi[<span class="dv">1</span>:], np.<span class="bu">abs</span>(F[<span class="dv">1</span>:]) <span class="op">/</span> <span class="bu">len</span>(x))</span>
+<span id="cb2-3"><a href="#cb2-3"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"Frequency (cycles per hour)"</span>, ylabel<span class="op">=</span><span class="st">"FFT magnitude (°C)"</span>)</span>
+<span id="cb2-4"><a href="#cb2-4"></a>ax.axvline(<span class="dv">1</span><span class="op">/</span><span class="dv">24</span>, color<span class="op">=</span><span class="st">"tab:orange"</span>, ls<span class="op">=</span><span class="st">"--"</span>, label<span class="op">=</span><span class="st">"24 hours"</span>)</span>
+<span id="cb2-5"><a href="#cb2-5"></a>ax.legend()</span>
+<span id="cb2-6"><a href="#cb2-6"></a>fig.tight_layout()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="filtering_temp_files/figure-html/cell-4-output-1.png" class="img-fluid figure-img"></p>
+<p><img src="filtering_temp_files/figure-html/cell-3-output-1.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
 </div>
 </div>
-<section id="apply-fft" class="level3" data-number="59.0.1">
-<h3 data-number="59.0.1" class="anchored" data-anchor-id="apply-fft"><span class="header-section-number">59.0.1</span> Apply FFT</h3>
-<div id="cell-8" class="cell" data-execution_count="4">
-<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1"></a>dt <span class="op">=</span> <span class="dv">2</span> <span class="co"># 2hr interval is like 1/12 of a day</span></span>
-<span id="cb4-2"><a href="#cb4-2"></a>N <span class="op">=</span> <span class="bu">len</span>(df)</span>
-<span id="cb4-3"><a href="#cb4-3"></a>t <span class="op">=</span> np.arange(<span class="dv">0</span>,<span class="bu">int</span>(<span class="bu">len</span>(df)),dt)</span>
-<span id="cb4-4"><a href="#cb4-4"></a>x <span class="op">=</span> df[<span class="st">'T'</span>].values</span>
-<span id="cb4-5"><a href="#cb4-5"></a><span class="co"># standardize x:</span></span>
-<span id="cb4-6"><a href="#cb4-6"></a>x <span class="op">=</span> (x <span class="op">-</span> np.mean(x))<span class="op">/</span>np.std(x)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</section>
+<section id="filtering" class="level2" data-number="59.2">
+<h2 data-number="59.2" class="anchored" data-anchor-id="filtering"><span class="header-section-number">59.2</span> Filtering</h2>
+<p>Choose which frequencies to keep. Set the other FFT coefficients to zero, then use <code>irfft</code> to return to the time series.</p>
+<div id="cell-9" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-29T09:34:55.880367Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-29T09:34:55.880237Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-29T09:34:55.882100Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-29T09:34:55.881878Z&quot;}}" data-execution_count="3">
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1"></a><span class="kw">def</span> fft_filter(keep):</span>
+<span id="cb3-2"><a href="#cb3-2"></a>    filtered <span class="op">=</span> F.copy()</span>
+<span id="cb3-3"><a href="#cb3-3"></a>    filtered[<span class="op">~</span>keep] <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb3-4"><a href="#cb3-4"></a>    <span class="cf">return</span> irfft(filtered, n<span class="op">=</span><span class="bu">len</span>(x))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<div id="cell-9" class="cell" data-execution_count="5">
-<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1"></a>fft <span class="op">=</span> scipy.fft.fft(x) <span class="op">/</span> N</span>
-<span id="cb5-2"><a href="#cb5-2"></a>k <span class="op">=</span> scipy.fft.fftfreq(N, dt)</span>
-<span id="cb5-3"><a href="#cb5-3"></a>fft_abs <span class="op">=</span> np.<span class="bu">abs</span>(fft)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>For each filter, we plot the original, the part we kept and the difference. The three plots have separate vertical scales.</p>
+<div id="cell-11" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-29T09:34:55.883530Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-29T09:34:55.883440Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-29T09:34:55.885746Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-29T09:34:55.885517Z&quot;}}" data-execution_count="4">
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1"></a><span class="kw">def</span> show(kept):</span>
+<span id="cb4-2"><a href="#cb4-2"></a>    parts <span class="op">=</span> pd.DataFrame({<span class="st">"Original"</span>: x, <span class="st">"Kept"</span>: kept, <span class="st">"Removed"</span>: x <span class="op">-</span> kept},</span>
+<span id="cb4-3"><a href="#cb4-3"></a>                         index<span class="op">=</span>df.index)</span>
+<span id="cb4-4"><a href="#cb4-4"></a>    week <span class="op">=</span> parts.loc[<span class="st">"2018-07-01"</span>:<span class="st">"2018-07-07"</span>]</span>
+<span id="cb4-5"><a href="#cb4-5"></a>    axes <span class="op">=</span> week.plot(subplots<span class="op">=</span><span class="va">True</span>, figsize<span class="op">=</span>(<span class="dv">9</span>, <span class="dv">5</span>), legend<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb4-6"><a href="#cb4-6"></a>                     color<span class="op">=</span>[<span class="st">"#425f89"</span>, <span class="st">"#00776f"</span>, <span class="st">"#c14c25"</span>])</span>
+<span id="cb4-7"><a href="#cb4-7"></a>    <span class="cf">for</span> name, ax <span class="kw">in</span> <span class="bu">zip</span>(week.columns, axes):</span>
+<span id="cb4-8"><a href="#cb4-8"></a>        ax.set_ylabel(<span class="ss">f"</span><span class="sc">{</span>name<span class="sc">}</span><span class="ss"> (°C)"</span>)</span>
+<span id="cb4-9"><a href="#cb4-9"></a>    axes[<span class="op">-</span><span class="dv">1</span>].set_xlabel(<span class="st">"July 2018"</span>)</span>
+<span id="cb4-10"><a href="#cb4-10"></a>    plt.tight_layout()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<p>Keep only positive k values</p>
-<div id="cell-11" class="cell" data-execution_count="6">
-<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1"></a>fft_abs <span class="op">=</span> fft_abs[k<span class="op">&gt;=</span><span class="dv">0</span>]</span>
-<span id="cb6-2"><a href="#cb6-2"></a>k <span class="op">=</span> k[k<span class="op">&gt;=</span><span class="dv">0</span>]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</section>
+<section id="low-pass-filter" class="level2" data-number="59.3">
+<h2 data-number="59.3" class="anchored" data-anchor-id="low-pass-filter"><span class="header-section-number">59.3</span> Low-pass filter</h2>
+<p>Keep frequencies below <span class="math inline">0.005</span> cycles per hour. That means periods longer than <span class="math inline">1/0.005=200</span> hours, or about 8 days.</p>
+<div id="cell-13" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-29T09:34:55.887355Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-29T09:34:55.887259Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-29T09:34:56.044700Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-29T09:34:56.044432Z&quot;}}" data-execution_count="5">
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1"></a>cutoff <span class="op">=</span> <span class="fl">0.005</span></span>
+<span id="cb5-2"><a href="#cb5-2"></a>slow <span class="op">=</span> xi <span class="op">&lt;</span> cutoff</span>
+<span id="cb5-3"><a href="#cb5-3"></a>show(fft_filter(slow))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="filtering_temp_files/figure-html/cell-6-output-1.png" class="img-fluid figure-img"></p>
+</figure>
 </div>
-<div id="cell-12" class="cell" data-execution_count="7">
-<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1"></a>peaks, _ <span class="op">=</span> find_peaks(fft_abs, threshold<span class="op">=</span><span class="fl">0.05</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<div id="cell-13" class="cell" data-execution_count="8">
-<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1"></a>np.seterr(divide<span class="op">=</span><span class="st">'ignore'</span>)</span>
-<span id="cb8-2"><a href="#cb8-2"></a></span>
-<span id="cb8-3"><a href="#cb8-3"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
-<span id="cb8-4"><a href="#cb8-4"></a>ax.plot(k, fft_abs)</span>
-<span id="cb8-5"><a href="#cb8-5"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"hours/cycle"</span>,</span>
-<span id="cb8-6"><a href="#cb8-6"></a>       ylabel<span class="op">=</span><span class="vs">r"</span><span class="dv">$</span><span class="cf">|</span><span class="vs">F</span><span class="cf">|</span><span class="dv">$</span><span class="vs">"</span>)</span>
-<span id="cb8-7"><a href="#cb8-7"></a>ax.plot(k[peaks], fft_abs[peaks], <span class="st">"x"</span>)</span>
-<span id="cb8-8"><a href="#cb8-8"></a><span class="co"># ax.set_xscale('log')</span></span>
-<span id="cb8-9"><a href="#cb8-9"></a><span class="co"># ax.set_xlim(-50,450)</span></span>
-<span id="cb8-10"><a href="#cb8-10"></a><span class="cf">for</span> peak <span class="kw">in</span> peaks:</span>
-<span id="cb8-11"><a href="#cb8-11"></a>    ax.text(k[peak], fft_abs[peak], <span class="ss">f'</span><span class="sc">{</span>k[peak]<span class="sc">:.6f}</span><span class="ss">'</span>, ha<span class="op">=</span><span class="st">'center'</span>, va<span class="op">=</span><span class="st">'bottom'</span>)</span>
-<span id="cb8-12"><a href="#cb8-12"></a><span class="va">None</span></span>
-<span id="cb8-13"><a href="#cb8-13"></a><span class="co"># print(1/k[peaks])</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+<section id="high-pass-filter" class="level2" data-number="59.4">
+<h2 data-number="59.4" class="anchored" data-anchor-id="high-pass-filter"><span class="header-section-number">59.4</span> High-pass filter</h2>
+<p>Reverse the selection with <code>~</code>. The daily cycle comes back. Why is the kept signal now centered near zero?</p>
+<div id="cell-15" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-29T09:34:56.046243Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-29T09:34:56.046065Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-29T09:34:56.221420Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-29T09:34:56.221172Z&quot;}}" data-execution_count="6">
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1"></a>show(fft_filter(<span class="op">~</span>slow))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="filtering_temp_files/figure-html/cell-7-output-1.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The mean is the zero-frequency term. It went into the removed signal.</p>
+</section>
+<section id="band-pass-filter" class="level2" data-number="59.5">
+<h2 data-number="59.5" class="anchored" data-anchor-id="band-pass-filter"><span class="header-section-number">59.5</span> Band-pass filter</h2>
+<p>Keep periods between 10 and 200 hours. This includes the 24-hour cycle and some slower weather changes.</p>
+<div id="cell-17" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-29T09:34:56.222887Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-29T09:34:56.222793Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-29T09:34:56.364218Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-29T09:34:56.363959Z&quot;}}" data-execution_count="7">
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1"></a>low, high <span class="op">=</span> <span class="fl">0.005</span>, <span class="fl">0.1</span></span>
+<span id="cb7-2"><a href="#cb7-2"></a>band <span class="op">=</span> (xi <span class="op">&gt;</span> low) <span class="op">&amp;</span> (xi <span class="op">&lt;</span> high)</span>
+<span id="cb7-3"><a href="#cb7-3"></a>passed <span class="op">=</span> fft_filter(band)</span>
+<span id="cb7-4"><a href="#cb7-4"></a>show(passed)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="filtering_temp_files/figure-html/cell-8-output-1.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="band-stop-filter" class="level2" data-number="59.6">
+<h2 data-number="59.6" class="anchored" data-anchor-id="band-stop-filter"><span class="header-section-number">59.6</span> Band-stop filter</h2>
+<p>Remove the same band. Keep the slow changes <strong>and</strong> the fast fluctuations. Look at the difference between this result and the low-pass result.</p>
+<div id="cell-19" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-29T09:34:56.365757Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-29T09:34:56.365653Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-29T09:34:56.506791Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-29T09:34:56.506531Z&quot;}}" data-execution_count="8">
+<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1"></a>stopped <span class="op">=</span> fft_filter(<span class="op">~</span>band)</span>
+<span id="cb8-2"><a href="#cb8-2"></a>show(stopped)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
@@ -1118,63 +1151,51 @@ document.addEventListener("DOMContentLoaded", function() {
 </div>
 </div>
 </div>
-</section>
-<section id="filtering" class="level2" data-number="59.1">
-<h2 data-number="59.1" class="anchored" data-anchor-id="filtering"><span class="header-section-number">59.1</span> filtering</h2>
-<p>By transforming our signal into an array of frequencies, each with its own weight, we’ve prepared it for manipulation. This array represents the composite frequencies that construct our original signal. Through manipulation—specifically, filtering—we can adjust the weights of these frequencies, often zeroing some out. Filtering allows us to modify the original signal in a controlled manner.</p>
-<div id="cell-15" class="cell" data-execution_count="9">
-<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1"></a><span class="kw">def</span> fft_filter(array, condition):</span>
-<span id="cb9-2"><a href="#cb9-2"></a>    <span class="co"># this function recieves 2 arguments:</span></span>
-<span id="cb9-3"><a href="#cb9-3"></a>    <span class="co">#  array - np array of the timeseries that needs filtering</span></span>
-<span id="cb9-4"><a href="#cb9-4"></a>    <span class="co"># condition - np array of a mask of boolean values </span></span>
-<span id="cb9-5"><a href="#cb9-5"></a>    <span class="co"># true values will be kept and false values will be set to 0</span></span>
-<span id="cb9-6"><a href="#cb9-6"></a>    </span>
-<span id="cb9-7"><a href="#cb9-7"></a>    <span class="co"># FFT the signal</span></span>
-<span id="cb9-8"><a href="#cb9-8"></a>    sig_fft <span class="op">=</span> scipy.fft.fft(array)</span>
-<span id="cb9-9"><a href="#cb9-9"></a></span>
-<span id="cb9-10"><a href="#cb9-10"></a>    <span class="co"># copy the FFT results</span></span>
-<span id="cb9-11"><a href="#cb9-11"></a>    sig_fft_filtered <span class="op">=</span> sig_fft.copy()</span>
-<span id="cb9-12"><a href="#cb9-12"></a>    sig_fft_filtered[<span class="op">~</span>condition] <span class="op">=</span> <span class="dv">0</span></span>
-<span id="cb9-13"><a href="#cb9-13"></a></span>
-<span id="cb9-14"><a href="#cb9-14"></a>    <span class="co"># get the filtered signal in time domain</span></span>
-<span id="cb9-15"><a href="#cb9-15"></a>    filtered <span class="op">=</span> scipy.fft.ifft(sig_fft_filtered) </span>
-<span id="cb9-16"><a href="#cb9-16"></a>    <span class="cf">return</span> filtered</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>The two complementary parts should add back up to the original temperature.</p>
+<div id="cell-21" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-29T09:34:56.508301Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-29T09:34:56.508201Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-29T09:34:56.510782Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-29T09:34:56.510555Z&quot;}}" data-execution_count="9">
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1"></a>np.allclose(passed <span class="op">+</span> stopped, x)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="9">
+<pre><code>True</code></pre>
 </div>
-<div id="cell-16" class="cell" data-execution_count="10">
-<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1"></a>x <span class="op">=</span> df[<span class="st">'T'</span>].values</span>
-<span id="cb10-2"><a href="#cb10-2"></a>freq <span class="op">=</span> scipy.fft.fftfreq(N, dt)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 </section>
-<section id="low-pass-filter" class="level2" data-number="59.2">
-<h2 data-number="59.2" class="anchored" data-anchor-id="low-pass-filter"><span class="header-section-number">59.2</span> low-pass filter</h2>
-<div id="cell-18" class="cell" data-execution_count="11">
-<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1"></a>cut_off <span class="op">=</span> <span class="fl">0.005</span></span>
-<span id="cb11-2"><a href="#cb11-2"></a></span>
-<span id="cb11-3"><a href="#cb11-3"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
-<span id="cb11-4"><a href="#cb11-4"></a>ax.plot(k, fft_abs)</span>
-<span id="cb11-5"><a href="#cb11-5"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"frequency (1/hour)"</span>,</span>
-<span id="cb11-6"><a href="#cb11-6"></a>       ylabel<span class="op">=</span><span class="vs">r"</span><span class="dv">$</span><span class="cf">|</span><span class="vs">F</span><span class="cf">|</span><span class="dv">$</span><span class="vs">"</span>,</span>
-<span id="cb11-7"><a href="#cb11-7"></a>       title<span class="op">=</span><span class="vs">r"lowpass"</span>)</span>
-<span id="cb11-8"><a href="#cb11-8"></a></span>
-<span id="cb11-9"><a href="#cb11-9"></a></span>
-<span id="cb11-10"><a href="#cb11-10"></a>ax.axvspan(<span class="dv">0</span>, cut_off, color<span class="op">=</span><span class="st">'lightblue'</span>, alpha<span class="op">=</span><span class="fl">0.5</span>, label<span class="op">=</span><span class="st">'passed frequencies'</span>)</span>
-<span id="cb11-11"><a href="#cb11-11"></a>ax.legend()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-display">
-<div>
-<figure class="figure">
-<p><img src="filtering_temp_files/figure-html/cell-12-output-1.png" class="img-fluid figure-img"></p>
-</figure>
+<section id="what-if-we-remove-only-the-24-hour-peak" class="level2" data-number="59.7">
+<h2 data-number="59.7" class="anchored" data-anchor-id="what-if-we-remove-only-the-24-hour-peak"><span class="header-section-number">59.7</span> What if we remove only the 24-hour peak?</h2>
+<p>In <a href="../frequency/fft_practice_temperature.html">Practice 1</a> we saw two smaller peaks near 24 hours. The daily temperature swing changes with the season.</p>
+<p>Find the daily peak and the two peaks one cycle per year away. Compare the average July day before and after filtering.</p>
+<div id="cell-23" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-29T09:34:56.512089Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-29T09:34:56.511999Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-29T09:34:56.514321Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-29T09:34:56.514096Z&quot;}}" data-execution_count="10">
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1"></a>day <span class="op">=</span> np.argmin(<span class="bu">abs</span>(xi <span class="op">-</span> <span class="dv">1</span><span class="op">/</span><span class="dv">24</span>))</span>
+<span id="cb11-2"><a href="#cb11-2"></a>year <span class="op">=</span> np.argmin(<span class="bu">abs</span>(xi <span class="op">-</span> <span class="dv">1</span><span class="op">/</span>(<span class="fl">365.25</span> <span class="op">*</span> <span class="dv">24</span>)))</span>
+<span id="cb11-3"><a href="#cb11-3"></a>peaks <span class="op">=</span> [day <span class="op">-</span> year, day, day <span class="op">+</span> year]</span>
+<span id="cb11-4"><a href="#cb11-4"></a><span class="bu">print</span>(<span class="st">"Periods in hours:"</span>, np.<span class="bu">round</span>(<span class="dv">1</span> <span class="op">/</span> xi[peaks], <span class="dv">2</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Periods in hours: [24.07 24.   23.93]</code></pre>
 </div>
 </div>
+<div id="cell-24" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-29T09:34:56.515555Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-29T09:34:56.515460Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-29T09:34:56.525632Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-29T09:34:56.525353Z&quot;}}" data-execution_count="11">
+<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1"></a>keep <span class="op">=</span> np.ones(<span class="bu">len</span>(xi), dtype<span class="op">=</span><span class="bu">bool</span>)</span>
+<span id="cb13-2"><a href="#cb13-2"></a>keep[day] <span class="op">=</span> <span class="va">False</span></span>
+<span id="cb13-3"><a href="#cb13-3"></a>without_day <span class="op">=</span> fft_filter(keep)</span>
+<span id="cb13-4"><a href="#cb13-4"></a></span>
+<span id="cb13-5"><a href="#cb13-5"></a>keep[peaks] <span class="op">=</span> <span class="va">False</span></span>
+<span id="cb13-6"><a href="#cb13-6"></a>without_three <span class="op">=</span> fft_filter(keep)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<div id="cell-19" class="cell" data-execution_count="12">
-<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
-<span id="cb12-2"><a href="#cb12-2"></a>ax.plot(x)</span>
-<span id="cb12-3"><a href="#cb12-3"></a>condition <span class="op">=</span> np.<span class="bu">abs</span>(freq) <span class="op">&lt;</span> cut_off</span>
-<span id="cb12-4"><a href="#cb12-4"></a>ax.plot(fft_filter(x, condition))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-stderr">
-<pre><code>/opt/anaconda3/lib/python3.9/site-packages/matplotlib/cbook/__init__.py:1298: ComplexWarning: Casting complex values to real discards the imaginary part
-  return np.asarray(x, float)</code></pre>
+<p>Average all July measurements at each hour. The range is the warmest point on that curve minus the coolest.</p>
+<div id="cell-26" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-29T09:34:56.527156Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-29T09:34:56.527079Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-29T09:34:56.606501Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-29T09:34:56.606240Z&quot;}}" data-execution_count="12">
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1"></a>curves <span class="op">=</span> pd.DataFrame({<span class="st">"Original"</span>: x, <span class="st">"Remove 24 h"</span>: without_day,</span>
+<span id="cb14-2"><a href="#cb14-2"></a>                       <span class="st">"Remove all three"</span>: without_three}, index<span class="op">=</span>df.index)</span>
+<span id="cb14-3"><a href="#cb14-3"></a>july <span class="op">=</span> curves.loc[curves.index.month <span class="op">==</span> <span class="dv">7</span>]</span>
+<span id="cb14-4"><a href="#cb14-4"></a>profile <span class="op">=</span> july.groupby(july.index.hour).mean()</span>
+<span id="cb14-5"><a href="#cb14-5"></a></span>
+<span id="cb14-6"><a href="#cb14-6"></a>ax <span class="op">=</span> profile.plot(figsize<span class="op">=</span>(<span class="dv">9</span>, <span class="dv">3</span>), marker<span class="op">=</span><span class="st">"o"</span>, xticks<span class="op">=</span>profile.index)</span>
+<span id="cb14-7"><a href="#cb14-7"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"Hour of day"</span>, ylabel<span class="op">=</span><span class="st">"Mean July temperature (°C)"</span>)</span>
+<span id="cb14-8"><a href="#cb14-8"></a>plt.tight_layout()</span>
+<span id="cb14-9"><a href="#cb14-9"></a>daily_range <span class="op">=</span> profile.<span class="bu">max</span>() <span class="op">-</span> profile.<span class="bu">min</span>()</span>
+<span id="cb14-10"><a href="#cb14-10"></a><span class="bu">print</span>(daily_range.<span class="bu">round</span>(<span class="dv">1</span>).to_string())</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Original            11.8
+Remove 24 h          4.7
+Remove all three     2.9</code></pre>
 </div>
 <div class="cell-output cell-output-display">
 <div>
@@ -1184,120 +1205,7 @@ document.addEventListener("DOMContentLoaded", function() {
 </div>
 </div>
 </div>
-<p>By applying a lowpass filter we removed the high frequency daily signal while keeping the low frequency signal of the yearly oscillation.</p>
-</section>
-<section id="high-pass-filter" class="level2" data-number="59.3">
-<h2 data-number="59.3" class="anchored" data-anchor-id="high-pass-filter"><span class="header-section-number">59.3</span> high-pass filter</h2>
-<div id="cell-22" class="cell" data-execution_count="13">
-<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1"></a>cut_off <span class="op">=</span> <span class="fl">0.005</span></span>
-<span id="cb14-2"><a href="#cb14-2"></a></span>
-<span id="cb14-3"><a href="#cb14-3"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
-<span id="cb14-4"><a href="#cb14-4"></a>ax.plot(k, fft_abs)</span>
-<span id="cb14-5"><a href="#cb14-5"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"frequency (1/hour)"</span>,</span>
-<span id="cb14-6"><a href="#cb14-6"></a>       ylabel<span class="op">=</span><span class="vs">r"</span><span class="dv">$</span><span class="cf">|</span><span class="vs">F</span><span class="cf">|</span><span class="dv">$</span><span class="vs">"</span>,</span>
-<span id="cb14-7"><a href="#cb14-7"></a>       title<span class="op">=</span><span class="vs">r"highpass"</span>)</span>
-<span id="cb14-8"><a href="#cb14-8"></a></span>
-<span id="cb14-9"><a href="#cb14-9"></a><span class="co"># ax.axvspan(0, cut_off, color='lightblue', alpha=0.5)</span></span>
-<span id="cb14-10"><a href="#cb14-10"></a>ax.axvspan(cut_off, np.<span class="bu">max</span>(k), color<span class="op">=</span><span class="st">'lightblue'</span>, alpha<span class="op">=</span><span class="fl">0.5</span>, label<span class="op">=</span><span class="st">'passed frequencies'</span>)</span>
-<span id="cb14-11"><a href="#cb14-11"></a>ax.legend()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-display">
-<div>
-<figure class="figure">
-<p><img src="filtering_temp_files/figure-html/cell-14-output-1.png" class="img-fluid figure-img"></p>
-</figure>
-</div>
-</div>
-</div>
-<div id="cell-23" class="cell" data-execution_count="14">
-<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
-<span id="cb15-2"><a href="#cb15-2"></a>ax.plot(x)</span>
-<span id="cb15-3"><a href="#cb15-3"></a>condition <span class="op">=</span> np.<span class="bu">abs</span>(freq) <span class="op">&gt;</span> cut_off</span>
-<span id="cb15-4"><a href="#cb15-4"></a>ax.plot(fft_filter(x, condition) <span class="op">+</span> np.mean(x))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-display">
-<div>
-<figure class="figure">
-<p><img src="filtering_temp_files/figure-html/cell-15-output-1.png" class="img-fluid figure-img"></p>
-</figure>
-</div>
-</div>
-</div>
-<p>By applying a highpass filter we removed the low frequency signal of the yearly oscillation while keeping the high frequency daily signal</p>
-</section>
-<section id="band-pass-filter" class="level2" data-number="59.4">
-<h2 data-number="59.4" class="anchored" data-anchor-id="band-pass-filter"><span class="header-section-number">59.4</span> band-pass filter</h2>
-<div id="cell-26" class="cell" data-execution_count="15">
-<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1"></a>low_thresh <span class="op">=</span> <span class="fl">0.005</span></span>
-<span id="cb16-2"><a href="#cb16-2"></a>high_thresh <span class="op">=</span> <span class="fl">0.1</span></span>
-<span id="cb16-3"><a href="#cb16-3"></a></span>
-<span id="cb16-4"><a href="#cb16-4"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
-<span id="cb16-5"><a href="#cb16-5"></a>ax.plot(k, fft_abs)</span>
-<span id="cb16-6"><a href="#cb16-6"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"frequency (1/hour)"</span>,</span>
-<span id="cb16-7"><a href="#cb16-7"></a>       ylabel<span class="op">=</span><span class="vs">r"</span><span class="dv">$</span><span class="cf">|</span><span class="vs">F</span><span class="cf">|</span><span class="dv">$</span><span class="vs">"</span>,</span>
-<span id="cb16-8"><a href="#cb16-8"></a>       title<span class="op">=</span><span class="vs">r"bandpass"</span>)</span>
-<span id="cb16-9"><a href="#cb16-9"></a></span>
-<span id="cb16-10"><a href="#cb16-10"></a>ax.axvspan(low_thresh, high_thresh, color<span class="op">=</span><span class="st">'lightblue'</span>, alpha<span class="op">=</span><span class="fl">0.5</span>, label<span class="op">=</span><span class="st">'passed frequencies'</span>)</span>
-<span id="cb16-11"><a href="#cb16-11"></a>ax.legend()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-display">
-<div>
-<figure class="figure">
-<p><img src="filtering_temp_files/figure-html/cell-16-output-1.png" class="img-fluid figure-img"></p>
-</figure>
-</div>
-</div>
-</div>
-<div id="cell-27" class="cell" data-execution_count="16">
-<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
-<span id="cb17-2"><a href="#cb17-2"></a>ax.plot(x)</span>
-<span id="cb17-3"><a href="#cb17-3"></a>condition <span class="op">=</span> (np.<span class="bu">abs</span>(freq) <span class="op">&gt;</span> low_thresh) <span class="op">&amp;</span> (np.<span class="bu">abs</span>(freq) <span class="op">&lt;</span> high_thresh)</span>
-<span id="cb17-4"><a href="#cb17-4"></a>ax.plot(fft_filter(x, condition) <span class="op">+</span> np.mean(x))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-display">
-<div>
-<figure class="figure">
-<p><img src="filtering_temp_files/figure-html/cell-17-output-1.png" class="img-fluid figure-img"></p>
-</figure>
-</div>
-</div>
-</div>
-<p>By applying a bandpass filter we removed the low frequency signal of the yearly oscillation, and smoothed the daily signal by removing high frequencies. The results are a smooth daily signal without the yearly seasonal component.</p>
-</section>
-<section id="band-stop-filter" class="level2" data-number="59.5">
-<h2 data-number="59.5" class="anchored" data-anchor-id="band-stop-filter"><span class="header-section-number">59.5</span> band-stop filter</h2>
-<p>The fourth common type of filter, alongside low-pass, high-pass, and band-pass filters, is the band-stop filter (also known as a notch filter). A band-stop filter attenuates frequencies within a certain range, allowing frequencies outside of that range to pass through. It’s essentially the opposite of a band-pass filter, which allows frequencies within a certain range to pass while attenuating frequencies outside of that range.</p>
-<div id="cell-30" class="cell" data-execution_count="17">
-<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1"></a>low_thresh <span class="op">=</span> <span class="fl">0.005</span></span>
-<span id="cb18-2"><a href="#cb18-2"></a>high_thresh <span class="op">=</span> <span class="fl">0.1</span></span>
-<span id="cb18-3"><a href="#cb18-3"></a></span>
-<span id="cb18-4"><a href="#cb18-4"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
-<span id="cb18-5"><a href="#cb18-5"></a>ax.plot(k, fft_abs)</span>
-<span id="cb18-6"><a href="#cb18-6"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"frequency (1/hour)"</span>,</span>
-<span id="cb18-7"><a href="#cb18-7"></a>       ylabel<span class="op">=</span><span class="vs">r"</span><span class="dv">$</span><span class="cf">|</span><span class="vs">F</span><span class="cf">|</span><span class="dv">$</span><span class="vs">"</span>,</span>
-<span id="cb18-8"><a href="#cb18-8"></a>       title<span class="op">=</span><span class="vs">r"bandstop"</span>)</span>
-<span id="cb18-9"><a href="#cb18-9"></a></span>
-<span id="cb18-10"><a href="#cb18-10"></a>ax.axvspan(<span class="dv">0</span>, low_thresh, color<span class="op">=</span><span class="st">'lightblue'</span>, alpha<span class="op">=</span><span class="fl">0.5</span>)</span>
-<span id="cb18-11"><a href="#cb18-11"></a>ax.axvspan(high_thresh, np.<span class="bu">max</span>(k), color<span class="op">=</span><span class="st">'lightblue'</span>, alpha<span class="op">=</span><span class="fl">0.5</span>, label<span class="op">=</span><span class="st">'passed frequencies'</span>)</span>
-<span id="cb18-12"><a href="#cb18-12"></a>ax.legend()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-display">
-<div>
-<figure class="figure">
-<p><img src="filtering_temp_files/figure-html/cell-18-output-1.png" class="img-fluid figure-img"></p>
-</figure>
-</div>
-</div>
-</div>
-<div id="cell-31" class="cell" data-execution_count="18">
-<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
-<span id="cb19-2"><a href="#cb19-2"></a>ax.plot(x)</span>
-<span id="cb19-3"><a href="#cb19-3"></a>condition <span class="op">=</span> <span class="op">~</span>(np.<span class="bu">abs</span>(freq) <span class="op">&gt;</span> low_thresh) <span class="op">&amp;</span> (np.<span class="bu">abs</span>(freq) <span class="op">&lt;</span> high_thresh)</span>
-<span id="cb19-4"><a href="#cb19-4"></a>ax.plot(fft_filter(x, condition))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-display">
-<div>
-<figure class="figure">
-<p><img src="filtering_temp_files/figure-html/cell-19-output-1.png" class="img-fluid figure-img"></p>
-</figure>
-</div>
-</div>
-</div>
-<p>By applying a bandstop filter we keep the low frequency signal of the yearly oscillation, and the high frequency noise, but we remove the daily signal by removing the band that corresponds with daily oscillation.</p>
+<p>Removing the 24-hour peak reduces the July range from <strong>11.8°C to 4.7°C</strong>. Removing all three brings it down to <strong>2.9°C</strong>. Other frequencies, including the 12-hour harmonic, still contribute to the shape of the day.</p>
 
 
 </section>

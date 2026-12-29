@@ -1,0 +1,115 @@
+:root {
+  color-scheme:light;
+  --ink:#203748; --muted:#506878; --accent:#00776f; --line:#d8e3e8;
+  --surface:#fff; --bg:#f3f7f8; --tint:#e1f4f0; --raw:#425f89; --warm:#c14c25;
+  --focus:#da8525; --faint:#a7b7c4;
+  font:15px/1.45 system-ui,-apple-system,sans-serif; color:var(--ink); background:var(--bg);
+}
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+body,h1,h2,p {margin:0}
+main {max-width:1210px; margin:auto; padding:clamp(12px,2vw,26px)}
+nav,header,.heading,.transport,label,.buttons {display:flex; align-items:center; gap:8px}
+nav {border-bottom:1px solid var(--line); margin-bottom:16px; gap:22px}
+nav a {padding:0 0 9px; color:var(--muted); text-decoration:none; font-weight:600; border-bottom:3px solid transparent}
+nav a[aria-current],nav a:hover {color:var(--accent); border-color:var(--accent)}
+header,.heading,label {justify-content:space-between}
+header {margin-bottom:14px}
+h1 {font-size:clamp(1.22rem,2.25vw,1.8rem); line-height:1.16; letter-spacing:-.03em}
+h2 {font-size:1rem; font-weight:680}
+button,input {font:inherit; cursor:pointer; accent-color:var(--accent)}
+button {font-size:.88rem; font-weight:600; background:var(--surface); color:var(--ink); border-radius:7px; border:1px solid var(--faint); padding:7px 10px; min-height:36px}
+button:hover {border-color:var(--accent); background:var(--tint)}
+button[aria-pressed=true],#play {color:var(--surface); background:var(--accent); border-color:var(--accent)}
+[data-track=removed][aria-pressed=true] {background:var(--warm); border-color:var(--warm)}
+[data-track=original][aria-pressed=true] {background:var(--raw); border-color:var(--raw)}
+:focus-visible {outline:3px solid var(--focus); outline-offset:3px}
+.workspace {display:grid; grid-template-columns:clamp(238px,26%,300px) minmax(0,1fr); gap:14px; align-items:start}
+.plots {min-width:0; display:grid; gap:12px}
+aside,article {border:1px solid var(--line); border-radius:12px; background:var(--surface); padding:16px; min-width:0}
+article {padding:12px 16px}
+aside {position:sticky; top:10px}
+hr {border:none; border-top:1px solid var(--line); margin:14px 0}
+.buttons {display:grid; grid-template-columns:1fr; gap:6px; margin:7px 0 10px}
+.buttons button {padding:5px 3px}
+.two {grid-template-columns:repeat(2,1fr)}
+.four {grid-template-columns:repeat(4,1fr)}
+label {font-weight:650; font-size:.89rem; flex-wrap:wrap; gap:3px}
+output,.readouts strong,#dates {font-variant-numeric:tabular-nums}
+output {color:var(--accent); font-weight:600}
+input[type=range] {width:100%; margin:1px 0 5px; height:25px; display:block}
+input:disabled {opacity:.45; cursor:default}
+.note,.heading>span,.readouts span,nav {color:var(--muted); font-size:.84rem}
+p+p {margin-top:8px}
+.heading {flex-wrap:wrap; gap:1px 10px; margin-bottom:5px}
+.legend {display:flex; flex-wrap:wrap; gap:4px 12px; font-size:.79rem; color:var(--muted)}
+.key {display:inline-flex; align-items:center; gap:6px}
+.key:before {content:""; width:17px; height:3px; background:var(--color,var(--accent))}
+.raw {--color:var(--raw)}
+.sharp {--color:var(--warm)}
+#pass-key:not(.shade):before {display:none}
+.shade:before {height:10px; background:var(--tint); border-left:2px solid var(--accent)}
+.readouts {margin-top:9px; padding:9px 12px; background:var(--bg); border-radius:7px; display:grid}
+.readouts strong {font-size:1.07rem}
+.maxima {grid-template-columns:1fr auto; align-items:center; gap:10px 3px; padding:12px 8px}
+.maxima strong {font-size:.95rem}
+.transport {justify-content:space-between; gap:20px}
+.transport label {gap:6px; margin-right:6px}
+#play {flex:1}
+svg {width:100%; height:auto; display:block; overflow:visible; font-family:inherit; margin-bottom:4px}
+svg text {font-size:12px; fill:var(--muted); font-variant-numeric:tabular-nums}
+svg .caption {font-size:13px; font-weight:650}
+.handle {cursor:ew-resize; touch-action:none}
+#status {padding:15px; text-align:center}
+.embedded main {padding:12px}
+.embedded nav {display:none}
+.embedded h1 {font-size:1.25rem}
+@media (max-width:880px) {
+  .workspace {gap:10px;grid-template-columns:226px minmax(0,1fr)}
+  aside,article {padding:11px}
+  .buttons button {font-size:.82rem}
+  .maxima strong,.readouts strong {font-size:.88rem}
+  .maxima span {font-size:.77rem}
+  .note,.heading>span {font-size:.79rem}
+  hr {margin:10px 0}
+}
+@media (max-height:670px) {aside {position:static}}
+@media (max-width:555px) {
+  .workspace {display:block}
+  aside {position:static; margin-bottom:10px}
+  .tracks {grid-template-columns:1fr 1fr 1.65fr}
+  nav {gap:10px; justify-content:space-between; font-size:.76rem}
+  #temperature aside>h2:first-child,#audio aside h2 {display:none}
+  .buttons {margin:3px 0 7px}
+  .maxima {grid-template-columns:repeat(3,1fr);gap:5px}
+  .maxima strong {grid-row:2}
+  .maxima .key:before {width:10px}
+  .maxima span {font-size:.74rem}
+  #daily {grid-template-columns:1fr; align-items:center; gap:5px; padding:6px}
+  #daily span {font-size:.74rem}
+  #cutoffs .note,#peak-note {display:none}
+  label {font-size:.84rem}
+  input[type=range] {margin-bottom:2px}
+  .embedded main {padding:8px}
+}
+
+.switch {display:inline-flex; gap:3px}
+.switch button,#period-presets button {min-height:29px; padding:4px 8px; font-size:.79rem}
+#temperature {--observed:#6a83a4; --filtered:#e82b08}
+#temperature .heading {row-gap:5px}
+#series-key .raw {--color:var(--observed)}
+#series-key .raw:before {height:2px}
+#kept-key {--color:var(--filtered); color:var(--ink); font-weight:700}
+#kept-key:before {height:4px; width:22px}
+#series-key {margin:4px 0 0; align-items:center}
+#series-key label {margin-left:auto; font-size:.8rem; cursor:pointer}
+#series-key input {margin:0 3px 0 0; width:15px; height:15px}
+#probe {font-size:.83rem; color:var(--raw); font-variant-numeric:tabular-nums}
+#probe:before {content:""; display:inline-block; width:8px; height:8px; margin-right:6px; border-radius:50%; background:var(--raw)}
+#temperature .probe-row {margin:4px 0 0}
+#temp-spectrum,#linear-spectrum {cursor:crosshair; margin-bottom:0}
+@media (max-width:700px) {
+  #temperature .switch button {font-size:.75rem; padding:3px 6px}
+  #temperature #dates {order:1; width:100%}
+  #temperature .heading {gap:3px 6px}
+}

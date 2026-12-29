@@ -58,7 +58,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </style>
 
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.min.js" integrity="sha512-bLT0Qm9VnAYZDflyKcBaQ2gg0hSYNQrJ8RilYldYQ1FxQYoCLtUjuuRuZo+fjqhx/qtq/1itJ0C2ejDxltZVFg==" crossorigin="anonymous"></script><script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
 <script src="../site_libs/quarto-nav/headroom.min.js"></script>
 <script src="../site_libs/clipboard/clipboard.min.js"></script>
 <script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
@@ -145,9 +145,6 @@ document.addEventListener("DOMContentLoaded", function() {
   }, 1000); 
 });
 </script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" integrity="sha512-c3Nl8+7g4LMSTdrm621y7kf9v3SDPnhxLNhcjFJbKECVnmZHTdo+IRO05sNLTH/D3vA6u1X32ehoLC7WFVdheg==" crossorigin="anonymous"></script>
-
-<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
 
 
 </head>
@@ -942,10 +939,13 @@ document.addEventListener("DOMContentLoaded", function() {
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
-  <li><a href="#lowpass" id="toc-lowpass" class="nav-link active" data-scroll-target="#lowpass"><span class="header-section-number">60.1</span> lowpass</a></li>
-  <li><a href="#highpass" id="toc-highpass" class="nav-link" data-scroll-target="#highpass"><span class="header-section-number">60.2</span> highpass</a></li>
-  <li><a href="#bandpass" id="toc-bandpass" class="nav-link" data-scroll-target="#bandpass"><span class="header-section-number">60.3</span> bandpass</a></li>
-  <li><a href="#bandstop" id="toc-bandstop" class="nav-link" data-scroll-target="#bandstop"><span class="header-section-number">60.4</span> bandstop</a></li>
+  <li><a href="#why-does-the-curve-overshoot" id="toc-why-does-the-curve-overshoot" class="nav-link active" data-scroll-target="#why-does-the-curve-overshoot"><span class="header-section-number">60.1</span> Why does the curve overshoot?</a></li>
+  <li><a href="#try-the-jump-in-python" id="toc-try-the-jump-in-python" class="nav-link" data-scroll-target="#try-the-jump-in-python"><span class="header-section-number">60.2</span> Try the jump in Python</a></li>
+  <li><a href="#apply-it-to-shani" id="toc-apply-it-to-shani" class="nav-link" data-scroll-target="#apply-it-to-shani"><span class="header-section-number">60.3</span> Apply it to Shani</a></li>
+  <li><a href="#lowpass" id="toc-lowpass" class="nav-link" data-scroll-target="#lowpass"><span class="header-section-number">60.4</span> Low-pass</a></li>
+  <li><a href="#highpass" id="toc-highpass" class="nav-link" data-scroll-target="#highpass"><span class="header-section-number">60.5</span> High-pass</a></li>
+  <li><a href="#bandpass" id="toc-bandpass" class="nav-link" data-scroll-target="#bandpass"><span class="header-section-number">60.6</span> Band-pass</a></li>
+  <li><a href="#bandstop" id="toc-bandstop" class="nav-link" data-scroll-target="#bandstop"><span class="header-section-number">60.7</span> Band-stop</a></li>
   </ul>
 </nav>
     </div>
@@ -971,176 +971,106 @@ document.addEventListener("DOMContentLoaded", function() {
 </header>
 
 
-<div id="cell-1" class="cell" data-execution_count="2">
-<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="cb1-2"><a href="#cb1-2"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb1-3"><a href="#cb1-3"></a><span class="im">from</span> matplotlib <span class="im">import</span> pyplot <span class="im">as</span> plt</span>
-<span id="cb1-4"><a href="#cb1-4"></a><span class="im">import</span> seaborn <span class="im">as</span> sns</span>
-<span id="cb1-5"><a href="#cb1-5"></a><span class="im">import</span> scipy.stats <span class="im">as</span> stats</span>
-<span id="cb1-6"><a href="#cb1-6"></a><span class="im">from</span> sklearn.ensemble <span class="im">import</span> RandomForestRegressor</span>
-<span id="cb1-7"><a href="#cb1-7"></a><span class="im">import</span> concurrent.futures</span>
-<span id="cb1-8"><a href="#cb1-8"></a><span class="im">from</span> datetime <span class="im">import</span> datetime, timedelta</span>
-<span id="cb1-9"><a href="#cb1-9"></a><span class="im">from</span> sklearn.cluster <span class="im">import</span> KMeans</span>
-<span id="cb1-10"><a href="#cb1-10"></a><span class="im">import</span> math</span>
-<span id="cb1-11"><a href="#cb1-11"></a><span class="im">import</span> scipy</span>
-<span id="cb1-12"><a href="#cb1-12"></a><span class="im">from</span> scipy.signal <span class="im">import</span> find_peaks</span>
-<span id="cb1-13"><a href="#cb1-13"></a><span class="im">from</span> scipy.signal <span class="im">import</span> sosfiltfilt, butter</span>
-<span id="cb1-14"><a href="#cb1-14"></a></span>
-<span id="cb1-15"><a href="#cb1-15"></a><span class="co"># %matplotlib widget</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Suppose the temperature suddenly jumps from 20°C to 30°C. Can a smoothing filter produce a value <strong>above 30°C</strong>?</p>
+<p>Start with order 1, then try 4 and 8. Compare the slope of the frequency response with the ripples around the jump.</p>
+<p><a href="filter-lab/index.html?view=butterworth" target="_blank" rel="noopener">Open the experiment in a full tab ↗</a></p>
+<iframe id="filter-butterworth" src="filter-lab/index.html?view=butterworth" title="Compare a sharp FFT cutoff with a Butterworth filter" loading="lazy" style="width:100%;height:850px;border:1px solid #dce4e8;border-radius:12px;">
+</iframe>
+<script>
+window.addEventListener("message", function (event) {
+  const frame = document.getElementById("filter-butterworth");
+  if (event.source === frame.contentWindow && event.origin === window.location.origin &&
+      event.data && event.data.type === "filter-lab-height" && Number.isFinite(event.data.height)) {
+    frame.style.height = Math.max(500, Math.min(5000, event.data.height)) + "px";
+  }
+});
+</script>
+<noscript>
+Use the Python example and downloadable data below.
+</noscript>
+<section id="why-does-the-curve-overshoot" class="level2" data-number="60.1">
+<h2 data-number="60.1" class="anchored" data-anchor-id="why-does-the-curve-overshoot"><span class="header-section-number">60.1</span> Why does the curve overshoot?</h2>
+<p>A sharp cutoff in frequency can create ripples near an abrupt change in time. We call this <strong>ringing</strong>.</p>
+<p>A Butterworth filter makes the transition more gradual. A higher <strong>order</strong> gives a steeper transition and can bring back some of the ringing.</p>
+</section>
+<section id="try-the-jump-in-python" class="level2" data-number="60.2">
+<h2 data-number="60.2" class="anchored" data-anchor-id="try-the-jump-in-python"><span class="header-section-number">60.2</span> Try the jump in Python</h2>
+<p>We take one observation every two hours. A long, warm interval in the middle puts both ends of the record at 20°C. We zoom in on the first jump.</p>
+<div id="cell-5" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-29T09:08:36.639351Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-29T09:08:36.639164Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-29T09:08:38.246194Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-29T09:08:38.245718Z&quot;}}" data-execution_count="1">
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-3"><a href="#cb1-3"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb1-4"><a href="#cb1-4"></a><span class="im">from</span> scipy.fft <span class="im">import</span> rfft, rfftfreq, irfft</span>
+<span id="cb1-5"><a href="#cb1-5"></a><span class="im">from</span> scipy.signal <span class="im">import</span> butter, sosfiltfilt</span>
+<span id="cb1-6"><a href="#cb1-6"></a></span>
+<span id="cb1-7"><a href="#cb1-7"></a>fs <span class="op">=</span> <span class="fl">0.5</span>  <span class="co"># samples per hour</span></span>
+<span id="cb1-8"><a href="#cb1-8"></a>cutoff <span class="op">=</span> <span class="fl">0.005</span>  <span class="co"># cycles per hour</span></span>
+<span id="cb1-9"><a href="#cb1-9"></a>temperature <span class="op">=</span> np.full(<span class="dv">1024</span>, <span class="fl">20.0</span>)</span>
+<span id="cb1-10"><a href="#cb1-10"></a>temperature[<span class="dv">256</span>:<span class="dv">768</span>] <span class="op">=</span> <span class="fl">30.0</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<p>The subject of frequency filtering and signal processing is an integral part of our day to day life. It is being used in audio processing, wired and wireless communication, electronics and many more. So, obviously there are many tools in python to apply such filters.</p>
-<p>Its Important to note that the manual filtering method we applied in the previous notebook is rarely used as the sharp cuts in the frequencies introduce undesired “ringing” (Gibbs phenomenon) (<a href="https://en.wikipedia.org/wiki/Ringing_artifacts">more info</a>). Many different filters have been developed to overcome this phenomenon by moderating the “cut”. Here are a few famous ones: <img src="filter_types.png" class="img-fluid">.</p>
-<p>In this notebook, we will be using the butterworth filter from the <code>scipy.signal.butter</code> package. Later we will need to specify the order for the filter. What does that mean? The order controls the slope of the decent in the filter as seen here:</p>
-<!-- Quarto can't convert svg when rendering the website -->
-<!-- ![](Normalized-Butterworth-Filters-Frequency-Response.svg) -->
-<div id="cell-3" class="cell" data-execution_count="15">
-<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1"></a><span class="kw">def</span> bw(omega, n):</span>
-<span id="cb2-2"><a href="#cb2-2"></a>    <span class="cf">return</span> <span class="fl">1.0</span> <span class="op">/</span> np.sqrt(<span class="fl">1.0</span> <span class="op">+</span> omega<span class="op">**</span>(<span class="dv">2</span><span class="op">*</span>n))</span>
-<span id="cb2-3"><a href="#cb2-3"></a></span>
-<span id="cb2-4"><a href="#cb2-4"></a>fig, ax <span class="op">=</span> plt.subplots(<span class="dv">1</span>, figsize<span class="op">=</span>(<span class="dv">8</span>,<span class="dv">6</span>))</span>
-<span id="cb2-5"><a href="#cb2-5"></a>omega <span class="op">=</span> np.linspace(<span class="fl">0.0</span>,<span class="fl">3.0</span>,<span class="dv">101</span>)</span>
-<span id="cb2-6"><a href="#cb2-6"></a>n_list <span class="op">=</span> [<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">8</span>, <span class="dv">16</span>]</span>
-<span id="cb2-7"><a href="#cb2-7"></a><span class="cf">for</span> n <span class="kw">in</span> n_list:</span>
-<span id="cb2-8"><a href="#cb2-8"></a>    ax.plot(omega, bw(omega, n), label<span class="op">=</span><span class="vs">fr"</span><span class="dv">$</span><span class="vs">n=</span><span class="sc">{</span>n<span class="sc">}</span><span class="dv">$</span><span class="vs">"</span>)</span>
-<span id="cb2-9"><a href="#cb2-9"></a>ax.legend(frameon<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb2-10"><a href="#cb2-10"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="vs">r"normalized frequency </span><span class="dv">$</span><span class="er">\</span><span class="vs">omega</span><span class="dv">$</span><span class="vs">"</span>,</span>
-<span id="cb2-11"><a href="#cb2-11"></a>       ylabel<span class="op">=</span><span class="st">"gain"</span>)</span>
-<span id="cb2-12"><a href="#cb2-12"></a>ax.text(<span class="fl">1.2</span>, <span class="fl">0.8</span>, <span class="vs">r"Gain</span><span class="dv">$</span><span class="vs">=</span><span class="ch">\f</span><span class="vs">rac</span><span class="op">{1}</span><span class="vs">{</span><span class="dv">\s</span><span class="vs">qrt{1</span><span class="op">+</span><span class="er">\</span><span class="vs">omega</span><span class="dv">^</span><span class="vs">{2n}}}</span><span class="dv">$</span><span class="vs">"</span>, fontsize<span class="op">=</span><span class="dv">20</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-display" data-execution_count="15">
-<pre><code>Text(1.2, 0.8, 'Gain$=\\frac{1}{\\sqrt{1+\\omega^{2n}}}$')</code></pre>
+<p>First apply the sharp low-pass filter from Filtering 1.</p>
+<div id="cell-7" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-29T09:08:38.248514Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-29T09:08:38.248301Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-29T09:08:38.251288Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-29T09:08:38.250948Z&quot;}}" data-execution_count="2">
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1"></a>xi <span class="op">=</span> rfftfreq(<span class="bu">len</span>(temperature), d<span class="op">=</span><span class="dv">1</span><span class="op">/</span>fs)</span>
+<span id="cb2-2"><a href="#cb2-2"></a>F <span class="op">=</span> rfft(temperature)</span>
+<span id="cb2-3"><a href="#cb2-3"></a>F[xi <span class="op">&gt;=</span> cutoff] <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb2-4"><a href="#cb2-4"></a>sharp <span class="op">=</span> irfft(F, n<span class="op">=</span><span class="bu">len</span>(temperature))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>Now design a Butterworth filter with <code>butter</code>. The <code>sos</code> format stores the filter in small sections. <code>sosfiltfilt</code> applies it forward and backward, so the result has no time shift. This uses future observations, too.</p>
+<div id="cell-9" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-29T09:08:38.253373Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-29T09:08:38.253229Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-29T09:08:38.258002Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-29T09:08:38.257573Z&quot;}}" data-execution_count="3">
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1"></a>order <span class="op">=</span> <span class="dv">4</span></span>
+<span id="cb3-2"><a href="#cb3-2"></a>sos <span class="op">=</span> butter(order, cutoff, btype<span class="op">=</span><span class="st">"lowpass"</span>, fs<span class="op">=</span>fs, output<span class="op">=</span><span class="st">"sos"</span>)</span>
+<span id="cb3-3"><a href="#cb3-3"></a>smooth <span class="op">=</span> sosfiltfilt(sos, temperature)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div id="cell-10" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-29T09:08:38.259996Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-29T09:08:38.259840Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-29T09:08:38.501650Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-29T09:08:38.499951Z&quot;}}" data-execution_count="4">
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1"></a>days <span class="op">=</span> (np.arange(<span class="bu">len</span>(temperature)) <span class="op">-</span> <span class="dv">256</span>) <span class="op">/</span> (<span class="dv">24</span> <span class="op">*</span> fs)</span>
+<span id="cb4-2"><a href="#cb4-2"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">9</span>, <span class="fl">3.5</span>))</span>
+<span id="cb4-3"><a href="#cb4-3"></a>ax.plot(days, temperature, label<span class="op">=</span><span class="st">"Original"</span>)</span>
+<span id="cb4-4"><a href="#cb4-4"></a>ax.plot(days, sharp, <span class="st">"--"</span>, label<span class="op">=</span><span class="st">"Sharp FFT"</span>)</span>
+<span id="cb4-5"><a href="#cb4-5"></a>ax.plot(days, smooth, label<span class="op">=</span><span class="ss">f"Butterworth, order </span><span class="sc">{</span>order<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb4-6"><a href="#cb4-6"></a>ax.<span class="bu">set</span>(xlim<span class="op">=</span>(<span class="op">-</span><span class="dv">15</span>, <span class="dv">15</span>), xlabel<span class="op">=</span><span class="st">"Days from the jump"</span>, ylabel<span class="op">=</span><span class="st">"Temperature (°C)"</span>)</span>
+<span id="cb4-7"><a href="#cb4-7"></a>ax.legend()</span>
+<span id="cb4-8"><a href="#cb4-8"></a>fig.tight_layout()</span>
+<span id="cb4-9"><a href="#cb4-9"></a><span class="bu">print</span>(<span class="ss">f"Maximum after filtering: </span><span class="sc">{</span>sharp<span class="sc">.</span><span class="bu">max</span>()<span class="sc">:.2f}</span><span class="ss">°C and </span><span class="sc">{</span>smooth<span class="sc">.</span><span class="bu">max</span>()<span class="sc">:.2f}</span><span class="ss">°C"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Maximum after filtering: 30.91°C and 30.68°C</code></pre>
 </div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="filtering_scipy_files/figure-html/cell-3-output-2.png" class="img-fluid figure-img"></p>
+<p><img src="filtering_scipy_files/figure-html/cell-5-output-2.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
 </div>
 </div>
-<p>Import data</p>
-<div id="cell-5" class="cell" data-execution_count="2">
-<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1"></a>df <span class="op">=</span> pd.read_csv(<span class="st">'shani_temperature.csv'</span>, index_col<span class="op">=</span><span class="st">'datetime'</span>, parse_dates<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb4-2"><a href="#cb4-2"></a>df</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-display" data-execution_count="2">
-<div>
-
-
-<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
-<thead>
-<tr class="header">
-<th data-quarto-table-cell-role="th"></th>
-<th data-quarto-table-cell-role="th">T</th>
-</tr>
-<tr class="even">
-<th data-quarto-table-cell-role="th">datetime</th>
-<th data-quarto-table-cell-role="th"></th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td data-quarto-table-cell-role="th">2000-01-01 00:00:00</td>
-<td>16.791667</td>
-</tr>
-<tr class="even">
-<td data-quarto-table-cell-role="th">2000-01-01 02:00:00</td>
-<td>16.975000</td>
-</tr>
-<tr class="odd">
-<td data-quarto-table-cell-role="th">2000-01-01 04:00:00</td>
-<td>16.825000</td>
-</tr>
-<tr class="even">
-<td data-quarto-table-cell-role="th">2000-01-01 06:00:00</td>
-<td>17.050000</td>
-</tr>
-<tr class="odd">
-<td data-quarto-table-cell-role="th">2000-01-01 08:00:00</td>
-<td>19.900000</td>
-</tr>
-<tr class="even">
-<td data-quarto-table-cell-role="th">...</td>
-<td>...</td>
-</tr>
-<tr class="odd">
-<td data-quarto-table-cell-role="th">2020-12-31 14:00:00</td>
-<td>17.341667</td>
-</tr>
-<tr class="even">
-<td data-quarto-table-cell-role="th">2020-12-31 16:00:00</td>
-<td>14.900000</td>
-</tr>
-<tr class="odd">
-<td data-quarto-table-cell-role="th">2020-12-31 18:00:00</td>
-<td>13.308333</td>
-</tr>
-<tr class="even">
-<td data-quarto-table-cell-role="th">2020-12-31 20:00:00</td>
-<td>12.925000</td>
-</tr>
-<tr class="odd">
-<td data-quarto-table-cell-role="th">2020-12-31 22:00:00</td>
-<td>12.983333</td>
-</tr>
-</tbody>
-</table>
-
-<p>92052 rows × 1 columns</p>
-</div>
-</div>
-</div>
-<p>plot</p>
-<div id="cell-7" class="cell" data-execution_count="3">
-<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1"></a>x <span class="op">=</span> df[<span class="st">'T'</span>].values</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</div>
-<section id="lowpass" class="level2" data-number="60.1">
-<h2 data-number="60.1" class="anchored" data-anchor-id="lowpass"><span class="header-section-number">60.1</span> lowpass</h2>
-<div id="cell-9" class="cell" data-execution_count="4">
-<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1"></a>frequency_sample <span class="op">=</span> <span class="fl">0.5</span> <span class="co"># in units of 1/hr. we choose 0.5 because we sample every 2hrs.</span></span>
-<span id="cb6-2"><a href="#cb6-2"></a>cut_off <span class="op">=</span> <span class="fl">0.005</span></span>
-<span id="cb6-3"><a href="#cb6-3"></a></span>
-<span id="cb6-4"><a href="#cb6-4"></a>sos <span class="op">=</span> butter(<span class="dv">4</span>,             <span class="co">#filter order = how steep is the slope</span></span>
-<span id="cb6-5"><a href="#cb6-5"></a>             cut_off,       <span class="co"># cutof value in units of the frequency sample</span></span>
-<span id="cb6-6"><a href="#cb6-6"></a>             btype<span class="op">=</span><span class="st">'low'</span>,   <span class="co">#type of filter</span></span>
-<span id="cb6-7"><a href="#cb6-7"></a>             output<span class="op">=</span><span class="st">'sos'</span>,  <span class="co"># "sos" stands for "Second-Order Sections." </span></span>
-<span id="cb6-8"><a href="#cb6-8"></a>             fs<span class="op">=</span><span class="fl">0.5</span>         <span class="co">#frequency sample = how many samples per 1 unit.</span></span>
-<span id="cb6-9"><a href="#cb6-9"></a>             )</span>
-<span id="cb6-10"><a href="#cb6-10"></a></span>
-<span id="cb6-11"><a href="#cb6-11"></a><span class="co"># apply filter to the data:</span></span>
-<span id="cb6-12"><a href="#cb6-12"></a>y <span class="op">=</span> sosfiltfilt(sos, x) </span>
-<span id="cb6-13"><a href="#cb6-13"></a></span>
-<span id="cb6-14"><a href="#cb6-14"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
-<span id="cb6-15"><a href="#cb6-15"></a>ax.plot(x, label<span class="op">=</span><span class="st">'original'</span>)</span>
-<span id="cb6-16"><a href="#cb6-16"></a>ax.plot(y, label<span class="op">=</span><span class="st">'filtered'</span>)</span>
-<span id="cb6-17"><a href="#cb6-17"></a>ax.legend()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-display">
-<div>
-<figure class="figure">
-<p><img src="filtering_scipy_files/figure-html/cell-6-output-1.png" class="img-fluid figure-img"></p>
-</figure>
-</div>
-</div>
+<p>At the cutoff, one pass keeps about 71% of the amplitude. Two passes keep about 50%. The upper plot in the experiment shows the combined response.</p>
+</section>
+<section id="apply-it-to-shani" class="level2" data-number="60.3">
+<h2 data-number="60.3" class="anchored" data-anchor-id="apply-it-to-shani"><span class="header-section-number">60.3</span> Apply it to Shani</h2>
+<p>Download <a href="shani_temperature.csv" download="">the Shani temperature data</a> and save the CSV next to your notebook.</p>
+<p>Use the same cutoffs and July week as in Filtering 1. Change <code>order</code> to compare the results.</p>
+<div id="cell-12" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-29T09:08:38.544211Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-29T09:08:38.543886Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-29T09:08:38.615873Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-29T09:08:38.615589Z&quot;}}" data-execution_count="5">
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1"></a>df <span class="op">=</span> pd.read_csv(<span class="st">"shani_temperature.csv"</span>,</span>
+<span id="cb6-2"><a href="#cb6-2"></a>                 index_col<span class="op">=</span><span class="st">"datetime"</span>, parse_dates<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb6-3"><a href="#cb6-3"></a>x <span class="op">=</span> df[<span class="st">"T"</span>].to_numpy()</span>
+<span id="cb6-4"><a href="#cb6-4"></a></span>
+<span id="cb6-5"><a href="#cb6-5"></a><span class="kw">def</span> show(kept):</span>
+<span id="cb6-6"><a href="#cb6-6"></a>    parts <span class="op">=</span> pd.DataFrame({<span class="st">"Original"</span>: x, <span class="st">"Kept"</span>: kept, <span class="st">"Removed"</span>: x <span class="op">-</span> kept},</span>
+<span id="cb6-7"><a href="#cb6-7"></a>                         index<span class="op">=</span>df.index)</span>
+<span id="cb6-8"><a href="#cb6-8"></a>    week <span class="op">=</span> parts.loc[<span class="st">"2018-07-01"</span>:<span class="st">"2018-07-07"</span>]</span>
+<span id="cb6-9"><a href="#cb6-9"></a>    axes <span class="op">=</span> week.plot(subplots<span class="op">=</span><span class="va">True</span>, figsize<span class="op">=</span>(<span class="dv">9</span>, <span class="dv">5</span>), legend<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb6-10"><a href="#cb6-10"></a>                     color<span class="op">=</span>[<span class="st">"#425f89"</span>, <span class="st">"#00776f"</span>, <span class="st">"#c14c25"</span>])</span>
+<span id="cb6-11"><a href="#cb6-11"></a>    <span class="cf">for</span> name, ax <span class="kw">in</span> <span class="bu">zip</span>(week.columns, axes):</span>
+<span id="cb6-12"><a href="#cb6-12"></a>        ax.set_ylabel(<span class="ss">f"</span><span class="sc">{</span>name<span class="sc">}</span><span class="ss"> (°C)"</span>)</span>
+<span id="cb6-13"><a href="#cb6-13"></a>    axes[<span class="op">-</span><span class="dv">1</span>].set_xlabel(<span class="st">"July 2018"</span>)</span>
+<span id="cb6-14"><a href="#cb6-14"></a>    plt.tight_layout()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 </section>
-<section id="highpass" class="level2" data-number="60.2">
-<h2 data-number="60.2" class="anchored" data-anchor-id="highpass"><span class="header-section-number">60.2</span> highpass</h2>
-<div id="cell-11" class="cell" data-execution_count="5">
-<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1"></a>frequency_sample <span class="op">=</span> <span class="fl">0.5</span> <span class="co"># in units of 1/hr. we choose 0.5 because we sample every 2hrs.</span></span>
-<span id="cb7-2"><a href="#cb7-2"></a>cut_off <span class="op">=</span> <span class="fl">0.005</span></span>
-<span id="cb7-3"><a href="#cb7-3"></a></span>
-<span id="cb7-4"><a href="#cb7-4"></a>sos <span class="op">=</span> butter(<span class="dv">4</span>,             <span class="co">#filter order = how steep is the slope</span></span>
-<span id="cb7-5"><a href="#cb7-5"></a>             cut_off,       <span class="co"># cutof value in units of the frequency sample</span></span>
-<span id="cb7-6"><a href="#cb7-6"></a>             btype<span class="op">=</span><span class="st">'high'</span>,   <span class="co">#type of filter</span></span>
-<span id="cb7-7"><a href="#cb7-7"></a>             output<span class="op">=</span><span class="st">'sos'</span>,  <span class="co"># "sos" stands for "Second-Order Sections." </span></span>
-<span id="cb7-8"><a href="#cb7-8"></a>             fs<span class="op">=</span><span class="fl">0.5</span>         <span class="co">#frequency sample = how many samples per 1 unit.</span></span>
-<span id="cb7-9"><a href="#cb7-9"></a>             )</span>
-<span id="cb7-10"><a href="#cb7-10"></a></span>
-<span id="cb7-11"><a href="#cb7-11"></a><span class="co"># apply filter to the data:</span></span>
-<span id="cb7-12"><a href="#cb7-12"></a>y <span class="op">=</span> sosfiltfilt(sos, x) <span class="op">+</span> np.mean(x)</span>
-<span id="cb7-13"><a href="#cb7-13"></a></span>
-<span id="cb7-14"><a href="#cb7-14"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
-<span id="cb7-15"><a href="#cb7-15"></a>ax.plot(x, label<span class="op">=</span><span class="st">'original'</span>)</span>
-<span id="cb7-16"><a href="#cb7-16"></a>ax.plot(y, label<span class="op">=</span><span class="st">'filtered'</span>)</span>
-<span id="cb7-17"><a href="#cb7-17"></a>ax.legend()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<section id="lowpass" class="level2" data-number="60.4">
+<h2 data-number="60.4" class="anchored" data-anchor-id="lowpass"><span class="header-section-number">60.4</span> Low-pass</h2>
+<p>Keep the slow variation. How much of the day–night swing is left?</p>
+<div id="cell-14" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-29T09:08:38.618071Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-29T09:08:38.617943Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-29T09:08:38.834836Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-29T09:08:38.833898Z&quot;}}" data-execution_count="6">
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1"></a>sos <span class="op">=</span> butter(order, cutoff, btype<span class="op">=</span><span class="st">"lowpass"</span>, fs<span class="op">=</span>fs, output<span class="op">=</span><span class="st">"sos"</span>)</span>
+<span id="cb7-2"><a href="#cb7-2"></a>show(sosfiltfilt(sos, x))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
@@ -1150,28 +1080,12 @@ document.addEventListener("DOMContentLoaded", function() {
 </div>
 </div>
 </section>
-<section id="bandpass" class="level2" data-number="60.3">
-<h2 data-number="60.3" class="anchored" data-anchor-id="bandpass"><span class="header-section-number">60.3</span> bandpass</h2>
-<div id="cell-13" class="cell" data-execution_count="6">
-<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1"></a>frequency_sample <span class="op">=</span> <span class="fl">0.5</span> <span class="co"># in units of 1/hr. we choose 0.5 because we sample every 2hrs.</span></span>
-<span id="cb8-2"><a href="#cb8-2"></a>cut_off <span class="op">=</span> <span class="fl">0.005</span></span>
-<span id="cb8-3"><a href="#cb8-3"></a>low <span class="op">=</span> <span class="fl">0.005</span></span>
-<span id="cb8-4"><a href="#cb8-4"></a>high <span class="op">=</span> <span class="fl">0.1</span></span>
-<span id="cb8-5"><a href="#cb8-5"></a></span>
-<span id="cb8-6"><a href="#cb8-6"></a>sos <span class="op">=</span> butter(<span class="dv">4</span>,             <span class="co">#filter order = how steep is the slope</span></span>
-<span id="cb8-7"><a href="#cb8-7"></a>             [low, high],       <span class="co"># cutof value in units of the frequency sample</span></span>
-<span id="cb8-8"><a href="#cb8-8"></a>             btype<span class="op">=</span><span class="st">'band'</span>,   <span class="co">#type of filter</span></span>
-<span id="cb8-9"><a href="#cb8-9"></a>             output<span class="op">=</span><span class="st">'sos'</span>,  <span class="co"># "sos" stands for "Second-Order Sections." </span></span>
-<span id="cb8-10"><a href="#cb8-10"></a>             fs<span class="op">=</span><span class="fl">0.5</span>         <span class="co">#frequency sample = how many samples per 1 unit.</span></span>
-<span id="cb8-11"><a href="#cb8-11"></a>             )</span>
-<span id="cb8-12"><a href="#cb8-12"></a></span>
-<span id="cb8-13"><a href="#cb8-13"></a><span class="co"># apply filter to the data:</span></span>
-<span id="cb8-14"><a href="#cb8-14"></a>y <span class="op">=</span> sosfiltfilt(sos, x) <span class="op">+</span> np.mean(x)</span>
-<span id="cb8-15"><a href="#cb8-15"></a></span>
-<span id="cb8-16"><a href="#cb8-16"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
-<span id="cb8-17"><a href="#cb8-17"></a>ax.plot(x, label<span class="op">=</span><span class="st">'original'</span>)</span>
-<span id="cb8-18"><a href="#cb8-18"></a>ax.plot(y, label<span class="op">=</span><span class="st">'filtered'</span>)</span>
-<span id="cb8-19"><a href="#cb8-19"></a>ax.legend()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<section id="highpass" class="level2" data-number="60.5">
+<h2 data-number="60.5" class="anchored" data-anchor-id="highpass"><span class="header-section-number">60.5</span> High-pass</h2>
+<p>Keep the faster changes, including the daily cycle.</p>
+<div id="cell-16" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-29T09:08:38.838507Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-29T09:08:38.838213Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-29T09:08:39.022791Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-29T09:08:39.022181Z&quot;}}" data-execution_count="7">
+<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1"></a>sos <span class="op">=</span> butter(order, cutoff, btype<span class="op">=</span><span class="st">"highpass"</span>, fs<span class="op">=</span>fs, output<span class="op">=</span><span class="st">"sos"</span>)</span>
+<span id="cb8-2"><a href="#cb8-2"></a>show(sosfiltfilt(sos, x))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
@@ -1181,32 +1095,32 @@ document.addEventListener("DOMContentLoaded", function() {
 </div>
 </div>
 </section>
-<section id="bandstop" class="level2" data-number="60.4">
-<h2 data-number="60.4" class="anchored" data-anchor-id="bandstop"><span class="header-section-number">60.4</span> bandstop</h2>
-<div id="cell-15" class="cell" data-execution_count="7">
-<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1"></a>frequency_sample <span class="op">=</span> <span class="fl">0.5</span> <span class="co"># in units of 1/hr. we choose 0.5 because we sample every 2hrs.</span></span>
-<span id="cb9-2"><a href="#cb9-2"></a>cut_off <span class="op">=</span> <span class="fl">0.005</span></span>
-<span id="cb9-3"><a href="#cb9-3"></a>low <span class="op">=</span> <span class="fl">0.005</span></span>
-<span id="cb9-4"><a href="#cb9-4"></a>high <span class="op">=</span> <span class="fl">0.1</span></span>
-<span id="cb9-5"><a href="#cb9-5"></a></span>
-<span id="cb9-6"><a href="#cb9-6"></a>sos <span class="op">=</span> butter(<span class="dv">4</span>,             <span class="co">#filter order = how steep is the slope</span></span>
-<span id="cb9-7"><a href="#cb9-7"></a>             [low, high],       <span class="co"># cutof value in units of the frequency sample</span></span>
-<span id="cb9-8"><a href="#cb9-8"></a>             btype<span class="op">=</span><span class="st">'bandstop'</span>,   <span class="co">#type of filter</span></span>
-<span id="cb9-9"><a href="#cb9-9"></a>             output<span class="op">=</span><span class="st">'sos'</span>,  <span class="co"># "sos" stands for "Second-Order Sections." </span></span>
-<span id="cb9-10"><a href="#cb9-10"></a>             fs<span class="op">=</span><span class="fl">0.5</span>         <span class="co">#frequency sample = how many samples per 1 unit.</span></span>
-<span id="cb9-11"><a href="#cb9-11"></a>             )</span>
-<span id="cb9-12"><a href="#cb9-12"></a></span>
-<span id="cb9-13"><a href="#cb9-13"></a><span class="co"># apply filter to the data:</span></span>
-<span id="cb9-14"><a href="#cb9-14"></a>y <span class="op">=</span> sosfiltfilt(sos, x)</span>
-<span id="cb9-15"><a href="#cb9-15"></a></span>
-<span id="cb9-16"><a href="#cb9-16"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
-<span id="cb9-17"><a href="#cb9-17"></a>ax.plot(x, label<span class="op">=</span><span class="st">'original'</span>)</span>
-<span id="cb9-18"><a href="#cb9-18"></a>ax.plot(y, label<span class="op">=</span><span class="st">'filtered'</span>)</span>
-<span id="cb9-19"><a href="#cb9-19"></a>ax.legend()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<section id="bandpass" class="level2" data-number="60.6">
+<h2 data-number="60.6" class="anchored" data-anchor-id="bandpass"><span class="header-section-number">60.6</span> Band-pass</h2>
+<p>Use two cutoffs to keep a band of frequencies around the daily cycle.</p>
+<div id="cell-18" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-29T09:08:39.026250Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-29T09:08:39.025993Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-29T09:08:39.193680Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-29T09:08:39.192889Z&quot;}}" data-execution_count="8">
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1"></a>band <span class="op">=</span> [<span class="fl">0.005</span>, <span class="fl">0.1</span>]  <span class="co"># cycles per hour</span></span>
+<span id="cb9-2"><a href="#cb9-2"></a>sos <span class="op">=</span> butter(order, band, btype<span class="op">=</span><span class="st">"bandpass"</span>, fs<span class="op">=</span>fs, output<span class="op">=</span><span class="st">"sos"</span>)</span>
+<span id="cb9-3"><a href="#cb9-3"></a>show(sosfiltfilt(sos, x))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
 <p><img src="filtering_scipy_files/figure-html/cell-9-output-1.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="bandstop" class="level2" data-number="60.7">
+<h2 data-number="60.7" class="anchored" data-anchor-id="bandstop"><span class="header-section-number">60.7</span> Band-stop</h2>
+<p>Attenuate that band. Compare the fast fluctuations that survive here with the smoother low-pass curve.</p>
+<div id="cell-20" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;execution&quot;,&quot;value&quot;:{&quot;iopub.execute_input&quot;:&quot;2026-12-29T09:08:39.198198Z&quot;,&quot;iopub.status.busy&quot;:&quot;2026-12-29T09:08:39.197815Z&quot;,&quot;iopub.status.idle&quot;:&quot;2026-12-29T09:08:39.406051Z&quot;,&quot;shell.execute_reply&quot;:&quot;2026-12-29T09:08:39.405330Z&quot;}}" data-execution_count="9">
+<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1"></a>sos <span class="op">=</span> butter(order, band, btype<span class="op">=</span><span class="st">"bandstop"</span>, fs<span class="op">=</span>fs, output<span class="op">=</span><span class="st">"sos"</span>)</span>
+<span id="cb10-2"><a href="#cb10-2"></a>show(sosfiltfilt(sos, x))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="filtering_scipy_files/figure-html/cell-10-output-1.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
 </div>
